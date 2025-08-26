@@ -1,6 +1,8 @@
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/main.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
@@ -124,7 +126,8 @@ class _LoginFormState extends State<_LoginForm> {
       
       if (res == null) {
       showAwesomeSnackBar(context, "Login Succesful", "Login SuccesFully",  ContentType.success);
-      Navigator.push(context, MaterialPageRoute(builder: (context)=> const AccountScreen()));
+      // Navigator.push(context, MaterialPageRoute(builder: (context)=> const AccountScreen()));
+      context.go(AppPath.home);
       }
       else{
         showAwesomeSnackBar(context, "Login Failed", "$res",  ContentType.failure);
