@@ -6,9 +6,6 @@ class AppPath{
   static const welcome = "/welcome";
   static const taskDetail = "/taskDetail";
   static const auth = "/auth";
-
-
-
 }
 
 class PathName{
@@ -19,10 +16,6 @@ class PathName{
   static const welcome = "welcome";
   static const taskDetail = "taskDetail";
   static const auth = "auth";
-  
-  
-
-
 }
 
 

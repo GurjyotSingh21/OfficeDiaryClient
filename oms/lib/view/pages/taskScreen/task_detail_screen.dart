@@ -1,4 +1,3 @@
-// lib/view/pages/taskScreen/task_list_detail_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:oms/model/task_model.dart';
