@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key,  this.navigationShell});
+  const MainNavigationScreen({super.key, this.navigationShell});
   final StatefulNavigationShell? navigationShell;
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -40,23 +40,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       body: widget.navigationShell,
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.task),
-            label: 'Task',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.man),
-            label: 'Profile',
-          ),
-       
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.task), label: 'Task'),
+          BottomNavigationBarItem(icon: Icon(Icons.man), label: 'Profile'),
         ],
         currentIndex: widget.navigationShell!.currentIndex,
         selectedItemColor: Colors.amber[800],
-        unselectedItemColor: Colors.grey.shade400,
+        unselectedItemColor: Theme.of(context).brightness == Brightness.light
+            ? Colors.grey.shade800
+            : Colors.grey.shade400,
         onTap: (index) {
           _goBranch(index);
         },

@@ -1,11 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 // Make sure this import path correctly points to your router constants file
 import 'package:oms/controllers/router/router.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({Key? key}) : super(key: key);
+  const SplashScreen({super.key});
 
   @override
   _SplashScreenState createState() => _SplashScreenState();
@@ -38,12 +37,13 @@ class _SplashScreenState extends State<SplashScreen>
         curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
       ),
     );
-    _logoSlideAnimation = Tween<Offset>(
-            begin: const Offset(-0.5, 0), end: Offset.zero)
-        .animate(CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.4, curve: Curves.easeOutCubic),
-    ));
+    _logoSlideAnimation =
+        Tween<Offset>(begin: const Offset(-0.5, 0), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.0, 0.4, curve: Curves.easeOutCubic),
+          ),
+        );
 
     // Animate the text in after the logo (500ms - 1500ms)
     _textFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -54,10 +54,11 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _textSlideAnimation =
         Tween<Offset>(begin: const Offset(0.5, 0), end: Offset.zero).animate(
-            CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.2, 0.6, curve: Curves.easeOutCubic),
-    ));
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.2, 0.6, curve: Curves.easeOutCubic),
+          ),
+        );
 
     // Animate the loader in at the end (1500ms - 2500ms)
     _loaderFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -164,8 +165,7 @@ class _SplashScreenState extends State<SplashScreen>
                     width: 24,
                     height: 24,
                     child: CircularProgressIndicator(
-                      valueColor:
-                          AlwaysStoppedAnimation<Color>(Colors.white54),
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white54),
                       strokeWidth: 2.0,
                     ),
                   ),

@@ -1,36 +1,37 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthService {
-
   final supabase = Supabase.instance;
-  Future<String?> signup(String email, String password)async {
+  Future<String?> signup(String email, String password) async {
     try {
-        final response = await supabase.client.auth.signUp(email:email, password:password);
-        if (response != null){
-          return null;
-        }
+      final response = await supabase.client.auth.signUp(
+        email: email,
+        password: password,
+      );
+      return null;
       return "an Unknown Error";
     } on AuthException catch (e) {
       return e.message;
-      
     } catch (e) {
       return "Error $e";
     }
   }
-  Future<String?> login(String email, String password)async {
+
+  Future<String?> login(String email, String password) async {
     try {
-        final response = await supabase.client.auth.signInWithPassword(email:email, password:password);
-        if (response != null){
-          return null;
-        }
+      final response = await supabase.client.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+      return null;
       return "an Unknown Error";
     } on AuthException catch (e) {
       return e.message;
-      
     } catch (e) {
       return "Error $e";
     }
   }
+
   Future<String?> logout() async {
     try {
       await supabase.client.auth.signOut();
@@ -41,7 +42,6 @@ class AuthService {
     } catch (e) {
       print(e);
       return e.toString();
-      
     }
   }
 }

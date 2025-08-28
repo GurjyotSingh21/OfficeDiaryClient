@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
-import 'package:oms/view/pages/auth/account_screen.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -18,7 +17,7 @@ class AuthInstance extends StatelessWidget {
       });
       return const SizedBox.shrink();
     } else {
-      return const LoginScreen();  
+      return const LoginScreen();
     }
   }
 }

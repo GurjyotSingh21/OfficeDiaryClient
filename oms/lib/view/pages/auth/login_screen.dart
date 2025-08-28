@@ -1,31 +1,24 @@
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/auth_service.dart';
-import 'package:oms/main.dart';
-import 'package:oms/view/pages/auth/account_screen.dart';
 import 'package:oms/view/pages/auth/signup_screen.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 
 class LoginScreen extends StatelessWidget {
-  const LoginScreen({Key? key}) : super(key: key);
+  const LoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      
-      
       body: SingleChildScrollView(
         child: Container(
-          
-          
           constraints: BoxConstraints(
             minHeight: MediaQuery.of(context).size.height,
           ),
-          
-          
           child: IntrinsicHeight(
             child: SafeArea(
               child: Padding(
@@ -33,36 +26,28 @@ class LoginScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    
                     const Spacer(),
-                    const Text(
+                    Text(
                       'Welcome Back',
-                      style: TextStyle(
-                        fontSize: 32,
+                      style: theme.textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A202C), // A dark, modern color
+                        color: theme.colorScheme.onBackground,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Sign in to continue',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.grey[600],
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.textTheme.bodySmall?.color,
                       ),
                     ),
-                    SizedBox(height: 12,),
-                    Center(
-                      child: Image.asset("assets/login.png"),
-                    ),
+                    const SizedBox(height: 12),
+                    Center(child: Image.asset("assets/login.png")),
                     const SizedBox(height: 48),
 
-                    
                     const _LoginForm(),
 
-                    // Footer Section
                     const Spacer(),
-                    
                   ],
                 ),
               ),
@@ -74,23 +59,18 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-
 class _LoginForm extends StatefulWidget {
-  const _LoginForm({Key? key}) : super(key: key);
+  const _LoginForm({super.key});
 
   @override
   State<_LoginForm> createState() => _LoginFormState();
 }
 
 class _LoginFormState extends State<_LoginForm> {
-  
   final _formKey = GlobalKey<FormState>();
-
-  
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
 
-  // State variables
   bool _obscurePassword = true;
   bool _isLoading = false;
 
@@ -110,59 +90,54 @@ class _LoginFormState extends State<_LoginForm> {
     super.dispose();
   }
 
-  
   void _login() async {
-    
     if (_formKey.currentState?.validate() ?? false) {
-      setState(() {
-        _isLoading = true;
-      });
+      setState(() => _isLoading = true);
 
-      // Simulate a network request
-     final res =  await _authService.login(_emailController.text.trim(), _passwordController.text,);
-      
+      final res = await _authService.login(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
 
-      
-      
       if (res == null) {
-      showAwesomeSnackBar(context, "Login Succesful", "Login SuccesFully",  ContentType.success);
-      // Navigator.push(context, MaterialPageRoute(builder: (context)=> const AccountScreen()));
-      context.go(AppPath.home);
-      }
-      else{
-        showAwesomeSnackBar(context, "Login Failed", "$res",  ContentType.failure);
+        showAwesomeSnackBar(
+          context,
+          "Login Successful",
+          "Logged in successfully",
+          ContentType.success,
+        );
+        context.go(AppPath.home);
+      } else {
+        showAwesomeSnackBar(context, "Login Failed", res, ContentType.failure);
       }
 
-      setState(() {
-        _isLoading = false;
-      });
+      setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(
               labelText: 'Email',
               prefixIcon: Icon(Icons.email_outlined),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-              ),
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return 'Please enter your email';
               }
-              
-              final emailRegex = RegExp(r'^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+');
+              final emailRegex = RegExp(
+                r'^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+',
+              );
               if (!emailRegex.hasMatch(value)) {
                 return 'Please enter a valid email';
               }
@@ -171,25 +146,20 @@ class _LoginFormState extends State<_LoginForm> {
           ),
           const SizedBox(height: 20),
 
-          
           TextFormField(
             controller: _passwordController,
             obscureText: _obscurePassword,
             decoration: InputDecoration(
               labelText: 'Password',
               prefixIcon: const Icon(Icons.lock_outline),
-              border: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-              ),
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  _obscurePassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
                 ),
-                onPressed: () {
-                  setState(() {
-                    _obscurePassword = !_obscurePassword;
-                  });
-                },
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
               ),
             ),
             validator: (value) {
@@ -204,13 +174,12 @@ class _LoginFormState extends State<_LoginForm> {
           ),
           const SizedBox(height: 30),
 
-          
           ElevatedButton(
             onPressed: _isLoading ? null : _login,
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              backgroundColor: Colors.deepPurple,
-              foregroundColor: Colors.white,
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -219,32 +188,41 @@ class _LoginFormState extends State<_LoginForm> {
                 ? const SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 3,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 3),
                   )
-                : const Text(
+                : Text(
                     'Login',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
           ),
-          SizedBox(height: 10,),
+          const SizedBox(height: 10),
+
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Spacer(),
-              Text("Dont have Account"),
-              Spacer(),
+              Text("Don’t have an account?", style: theme.textTheme.bodyMedium),
+              const SizedBox(width: 4),
               GestureDetector(
                 onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context)=>SignUpScreen()));
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SignUpScreen(),
+                    ),
+                  );
                 },
-                child: Text("SignUp "
-                ,style: TextStyle(color: Colors.deepPurple),
+                child: Text(
+                  "Sign Up",
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              )
+              ),
             ],
-          )
+          ),
         ],
       ),
     );
