@@ -1,4 +1,3 @@
-
 // NEW: Hours Worked Card Widget
 import 'package:flutter/material.dart';
 import 'package:oms/model/hours_worked_data.dart';
@@ -12,7 +11,7 @@ class HoursWorkedCard extends StatefulWidget {
 
 class _HoursWorkedCardState extends State<HoursWorkedCard> {
   String _selectedOption = 'This Week';
-  
+
   // Sample data for the list
   final List<HoursWorkedData> _hoursData = [
     HoursWorkedData(employeeName: "User 1", hoursWorked: 40),
@@ -28,12 +27,14 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: Colors.grey.shade300, width: 1),
+        border: Border.all(color: theme.dividerColor, width: 1),
       ),
       child: Column(
         children: [
@@ -41,31 +42,46 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Hours Worked',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20.0),
-                  border: Border.all(color: Colors.grey.shade300, width: 1),
+                  border: Border.all(color: theme.dividerColor, width: 1),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _selectedOption,
-                    icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-                    items: <String>['Today', 'Yesterday', 'This Week', 'This Month', 'Custom Date']
-                        .map((String value) {
-                      return DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(value, style: TextStyle(color: Colors.grey.shade700)),
-                      );
-                    }).toList(),
+                    dropdownColor: theme.cardColor,
+                    icon: Icon(
+                      Icons.keyboard_arrow_down,
+                      color: theme.iconTheme.color,
+                    ),
+                    items:
+                        <String>[
+                          'Today',
+                          'Yesterday',
+                          'This Week',
+                          'This Month',
+                          'Custom Date',
+                        ].map((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(
+                              value,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          );
+                        }).toList(),
                     onChanged: (String? newValue) {
                       setState(() {
                         _selectedOption = newValue!;
-                        // Add logic here to fetch new data based on the selected option
+                        // TODO: fetch new data
                       });
                     },
                   ),
@@ -86,8 +102,10 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: Colors.grey.shade200,
-                    backgroundImage: NetworkImage("https://tse2.mm.bing.net/th/id/OIP.tHkKufBAhVbvD4o38lCb-wHaNK?cb=thfvnext&w=720&h=1280&rs=1&pid=ImgDetMain&o=7&rm=3"),
+                    backgroundColor: theme.colorScheme.surfaceVariant,
+                    backgroundImage: const NetworkImage(
+                      "https://tse2.mm.bing.net/th/id/OIP.tHkKufBAhVbvD4o38lCb-wHaNK?cb=thfvnext&w=720&h=1280&rs=1&pid=ImgDetMain&o=7&rm=3",
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -99,7 +117,12 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                   const SizedBox(width: 12),
                   Text(
                     '${data.hoursWorked}h',
-                    style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey.shade600),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: theme.textTheme.bodyMedium?.color?.withOpacity(
+                        0.7,
+                      ),
+                    ),
                   ),
                 ],
               );
@@ -109,14 +132,14 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
           // Load More button
           TextButton(
             onPressed: () {
-              // Add logic to load more data
+              // TODO: load more
             },
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Load More', style: TextStyle(color: Colors.grey.shade700)),
+                Text('Load More', style: theme.textTheme.bodyMedium),
                 const SizedBox(width: 4),
-                Icon(Icons.add, color: Colors.grey.shade700, size: 16),
+                Icon(Icons.add, size: 16, color: theme.iconTheme.color),
               ],
             ),
           ),
@@ -131,22 +154,19 @@ class CustomProgressBar extends StatelessWidget {
   final int value;
   final int maxValue;
 
-  const CustomProgressBar({
-    super.key,
-    required this.value,
-    this.maxValue = 40,
-  });
+  const CustomProgressBar({super.key, required this.value, this.maxValue = 40});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     double progress = value / maxValue;
-    if (progress < 0) progress = 0;
-    if (progress > 1) progress = 1;
+    progress = progress.clamp(0, 1);
 
     return Container(
       height: 8,
       decoration: BoxDecoration(
-        color: Colors.grey.shade200,
+        color: theme.dividerColor.withOpacity(0.3),
         borderRadius: BorderRadius.circular(4),
       ),
       child: FractionallySizedBox(
@@ -154,7 +174,7 @@ class CustomProgressBar extends StatelessWidget {
         widthFactor: progress,
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF6A5AE0), // Purple color from the image
+            color: theme.colorScheme.primary,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -162,4 +182,3 @@ class CustomProgressBar extends StatelessWidget {
     );
   }
 }
-

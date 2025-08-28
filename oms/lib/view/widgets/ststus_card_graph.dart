@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-
 class StatsCardGraph extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -22,15 +21,17 @@ class StatsCardGraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: Colors.grey.shade300, width: 1),
+        border: Border.all(color: theme.dividerColor, width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: theme.shadowColor.withOpacity(0.1),
             spreadRadius: 2,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -48,10 +49,13 @@ class StatsCardGraph extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
+                  color: theme.colorScheme.surfaceVariant, // 👈 neutral bg
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: Colors.grey.shade700),
+                child: Icon(
+                  icon,
+                  color: theme.iconTheme.color, // 👈 adapts
+                ),
               ),
               Expanded(
                 child: Row(
@@ -60,16 +64,13 @@ class StatsCardGraph extends StatelessWidget {
                     Expanded(
                       child: SizedBox(
                         height: 30,
-                        child: Sparkline(
-                          data: dataPoints,
-                          color: color,
-                        ),
+                        child: Sparkline(data: dataPoints, color: color),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       percentage,
-                      style: TextStyle(
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                         color: color,
@@ -85,18 +86,16 @@ class StatsCardGraph extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  fontSize: 16,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 14,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -147,6 +146,7 @@ class _SparklineState extends State<Sparkline> {
         painter: _SparklinePainter(
           widget.data,
           widget.color,
+          Theme.of(context),
           selectedIndex: _selectedIndex,
         ),
         child: Container(),
@@ -160,8 +160,9 @@ class _SparklinePainter extends CustomPainter {
   final List<double> data;
   final Color color;
   final int? selectedIndex;
+  final ThemeData theme;
 
-  _SparklinePainter(this.data, this.color, {this.selectedIndex});
+  _SparklinePainter(this.data, this.color, this.theme, {this.selectedIndex});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -181,8 +182,10 @@ class _SparklinePainter extends CustomPainter {
 
     for (int i = 0; i < data.length; i++) {
       final x = i * xStep;
-      final y = size.height -
-          ((data[i] - minVal) / (range.toDouble().isFinite && range != 0 ? range : 1) *
+      final y =
+          size.height -
+          ((data[i] - minVal) /
+              (range.toDouble().isFinite && range != 0 ? range : 1) *
               size.height);
 
       if (i == 0) {
@@ -196,18 +199,22 @@ class _SparklinePainter extends CustomPainter {
     // Draw the tooltip if an index is selected
     if (selectedIndex != null && selectedIndex! < data.length) {
       final selectedX = selectedIndex! * xStep;
-      final selectedY = size.height -
+      final selectedY =
+          size.height -
           ((data[selectedIndex!] - minVal) /
               (range.toDouble().isFinite && range != 0 ? range : 1) *
               size.height);
 
       final circlePaint = Paint()..color = color;
       canvas.drawCircle(Offset(selectedX, selectedY), 4.0, circlePaint);
-      
+
       final textSpan = TextSpan(
         text: data[selectedIndex!].toStringAsFixed(1),
         style: TextStyle(
-            color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold),
+          color: theme.textTheme.bodySmall?.color,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
       );
       final textPainter = TextPainter(
         text: textSpan,
@@ -215,9 +222,11 @@ class _SparklinePainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       );
       textPainter.layout();
-      
+
       final textOffset = Offset(
-          selectedX - (textPainter.width / 2), selectedY - textPainter.height - 8);
+        selectedX - (textPainter.width / 2),
+        selectedY - textPainter.height - 8,
+      );
       textPainter.paint(canvas, textOffset);
     }
   }
@@ -225,7 +234,7 @@ class _SparklinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SparklinePainter oldDelegate) {
     return oldDelegate.selectedIndex != selectedIndex ||
-           oldDelegate.data != data ||
-           oldDelegate.color != color;
+        oldDelegate.data != data ||
+        oldDelegate.color != color;
   }
 }

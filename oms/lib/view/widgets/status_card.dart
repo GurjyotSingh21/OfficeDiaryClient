@@ -1,7 +1,5 @@
-
 // The reusable StatusCard widget
 import 'package:flutter/material.dart';
-
 
 class StatusCard extends StatelessWidget {
   final String title;
@@ -19,25 +17,27 @@ class StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor, // adapts to dark/light
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(color: color, width: 2),
         boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 2,
-            blurRadius: 5,
-            offset: const Offset(0, 3),
-          ),
+          if (!isDark) // Only show shadow in light mode
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              spreadRadius: 2,
+              blurRadius: 5,
+              offset: const Offset(0, 3),
+            ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        // This is the key change to fix the overflow.
-        // It pushes the title to the top and the avatars to the bottom.
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Header row with title and count
@@ -45,66 +45,58 @@ class StatusCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Flexible widget allows the title to wrap if it's too long
               Flexible(
                 child: Text(
-                  
                   title,
-                  style: TextStyle(
+                  style: theme.textTheme.titleMedium?.copyWith(
                     color: color,
                     fontWeight: FontWeight.bold,
-                    fontSize: 18,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: color.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(8.0),
                 ),
                 child: Text(
                   count.toString(),
-                  style: TextStyle(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    fontSize: 16,
                     color: color,
                   ),
                 ),
               ),
             ],
           ),
+
           // Row of user avatars
           if (userImageUrls.isNotEmpty)
-            // This allows the avatars to be scrolled horizontally if they overflow
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              // ClipRRect prevents the avatars from drawing outside their bounds
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20.0),
                 child: SizedBox(
                   height: 40,
-                  // Calculate the exact width needed for the overlapping avatars
                   width: userImageUrls.length * 28.0 + 12.0,
                   child: Stack(
                     children: List.generate(
                       userImageUrls.length,
                       (index) => Positioned(
-                        left: index * 28.0, // Overlap avatars
+                        left: index * 28.0,
                         child: CircleAvatar(
                           radius: 19,
-                          
                           backgroundColor: color,
-                          
                           child: CircleAvatar(
                             radius: 18,
-                            backgroundImage:
-                                NetworkImage(userImageUrls[index]),
-                            onBackgroundImageError:
-                                (exception, stackTrace) {
-                              // Handle image loading errors gracefully
+                            backgroundImage: NetworkImage(userImageUrls[index]),
+                            onBackgroundImageError: (exception, stackTrace) {
+                              // fallback icon if error
                             },
                           ),
                         ),
@@ -115,17 +107,17 @@ class StatusCard extends StatelessWidget {
               ),
             )
           else
-            // Show a message if there are no users
             Text(
               'No users in this category.',
-              style: TextStyle(color: Colors.grey[600]),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: isDark ? Colors.grey[400] : Colors.grey[600],
+              ),
             ),
         ],
       ),
     );
   }
 }
-
 
 //   @override
 //   Widget build(BuildContext context) {

@@ -1,6 +1,68 @@
-// lib/theme.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+class StatusColors extends ThemeExtension<StatusColors> {
+  final Color clockIn;
+  final Color leave;
+  final Color breakTime;
+  final Color afterBreak;
+  final Color clockOut;
+  final Color overtimeIn;
+  final Color overtimeOut;
+  final Color notClockedIn;
+
+  const StatusColors({
+    required this.clockIn,
+    required this.leave,
+    required this.breakTime,
+    required this.afterBreak,
+    required this.clockOut,
+    required this.overtimeIn,
+    required this.overtimeOut,
+    required this.notClockedIn,
+  });
+
+  @override
+  StatusColors copyWith({
+    Color? clockIn,
+    Color? leave,
+    Color? breakTime,
+    Color? afterBreak,
+    Color? clockOut,
+    Color? overtimeIn,
+    Color? overtimeOut,
+    Color? notClockedIn,
+  }) {
+    return StatusColors(
+      clockIn: clockIn ?? this.clockIn,
+      leave: leave ?? this.leave,
+      breakTime: breakTime ?? this.breakTime,
+      afterBreak: afterBreak ?? this.afterBreak,
+      clockOut: clockOut ?? this.clockOut,
+      overtimeIn: overtimeIn ?? this.overtimeIn,
+      overtimeOut: overtimeOut ?? this.overtimeOut,
+      notClockedIn: notClockedIn ?? this.notClockedIn,
+    );
+  }
+
+  @override
+  ThemeExtension<StatusColors> lerp(
+    ThemeExtension<StatusColors>? other,
+    double t,
+  ) {
+    if (other is! StatusColors) return this;
+    return StatusColors(
+      clockIn: Color.lerp(clockIn, other.clockIn, t)!,
+      leave: Color.lerp(leave, other.leave, t)!,
+      breakTime: Color.lerp(breakTime, other.breakTime, t)!,
+      afterBreak: Color.lerp(afterBreak, other.afterBreak, t)!,
+      clockOut: Color.lerp(clockOut, other.clockOut, t)!,
+      overtimeIn: Color.lerp(overtimeIn, other.overtimeIn, t)!,
+      overtimeOut: Color.lerp(overtimeOut, other.overtimeOut, t)!,
+      notClockedIn: Color.lerp(notClockedIn, other.notClockedIn, t)!,
+    );
+  }
+}
 
 class AppTheme {
   static const Color primaryColor = Colors.deepPurple;
@@ -20,6 +82,18 @@ class AppTheme {
       filled: true,
       fillColor: Colors.grey.shade100,
     ),
+    extensions: [
+      const StatusColors(
+        clockIn: Colors.green,
+        leave: Colors.red,
+        breakTime: Colors.orange,
+        afterBreak: Colors.blue,
+        clockOut: Colors.purple,
+        overtimeIn: Colors.teal,
+        overtimeOut: Colors.indigo,
+        notClockedIn: Colors.black,
+      ),
+    ],
   );
 
   // Dark theme
@@ -38,5 +112,17 @@ class AppTheme {
       filled: true,
       fillColor: Colors.grey.shade900,
     ),
+    extensions: [
+      const StatusColors(
+        clockIn: Colors.lightGreen,
+        leave: Colors.redAccent,
+        breakTime: Colors.deepOrange,
+        afterBreak: Colors.lightBlueAccent,
+        clockOut: Colors.deepPurpleAccent,
+        overtimeIn: Colors.cyan,
+        overtimeOut: Colors.indigoAccent,
+        notClockedIn: Colors.white70,
+      ),
+    ],
   );
 }
