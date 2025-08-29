@@ -1,9 +1,11 @@
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
+import 'package:oms/main.dart';
 import 'package:go_router/go_router.dart'; // Import go_router
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/widgets/snackbars.dart';
+import 'package:oms/view/pages/profileScreen/settings_screen.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -40,12 +42,19 @@ class _AccountScreenState extends State<AccountScreen> {
       {
         'icon': Icons.settings_outlined,
         'title': 'Settings',
-        'onTap': (BuildContext context) => showAwesomeSnackBar(
-          context,
-          "Info",
-          "Settings tapped!",
-          ContentType.help,
-        ),
+        'onTap': (BuildContext context) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => SettingsPage(
+                onThemeChanged: (mode) {
+                  // ✅ Correct: use the public helper
+                  MyApp.of(context)?.changeTheme(mode);
+                },
+              ),
+            ),
+          );
+        },
       },
       {
         'icon': Icons.notifications_outlined,
