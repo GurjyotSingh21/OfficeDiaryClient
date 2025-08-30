@@ -1,7 +1,7 @@
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:oms/controllers/services/auth_service.dart';
-
+import 'package:oms/view/widgets/CustomTextField.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 
@@ -129,13 +129,11 @@ class _SignUpFormState extends State<_SignUpForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Email Field
-          TextFormField(
+          CustomTextField(
             controller: _emailController,
+            labelText: 'Email',
+            prefixIcon: Icons.email_outlined,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              prefixIcon: Icon(Icons.email_outlined),
-            ),
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return 'Please enter your email';
@@ -152,25 +150,11 @@ class _SignUpFormState extends State<_SignUpForm> {
           const SizedBox(height: 20),
 
           // Password Field
-          TextFormField(
+          CustomTextField(
             controller: _passwordController,
-            obscureText: _obscurePassword,
-            decoration: InputDecoration(
-              labelText: 'Password',
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _obscurePassword = !_obscurePassword;
-                  });
-                },
-              ),
-            ),
+            labelText: 'Password',
+            prefixIcon: Icons.lock_outline,
+            isPassword: true,
             validator: (value) {
               if (value == null || value.isEmpty) {
                 return 'Please enter your password';
@@ -181,6 +165,7 @@ class _SignUpFormState extends State<_SignUpForm> {
               return null;
             },
           ),
+
           const SizedBox(height: 30),
 
           // SignUp Button
@@ -205,8 +190,9 @@ class _SignUpFormState extends State<_SignUpForm> {
                   )
                 : Text(
                     'Sign Up',
-                    style: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
           ),

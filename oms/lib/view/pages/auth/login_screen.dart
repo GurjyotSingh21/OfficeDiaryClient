@@ -7,6 +7,7 @@ import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/pages/auth/signup_screen.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:oms/view/widgets/threeBar_loading.dart';
+import 'package:oms/view/widgets/CustomTextField.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -182,13 +183,11 @@ class _LoginFormState extends State<_LoginForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
+              CustomTextField(
                 controller: _emailController,
+                labelText: "Email",
+                prefixIcon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.email_outlined),
-                ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your email';
@@ -202,24 +201,14 @@ class _LoginFormState extends State<_LoginForm> {
                   return null;
                 },
               ),
+
               const SizedBox(height: 20),
 
-              TextFormField(
+              CustomTextField(
                 controller: _passwordController,
-                obscureText: _obscurePassword,
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                    ),
-                    onPressed: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
-                  ),
-                ),
+                labelText: "Password",
+                prefixIcon: Icons.lock_outline,
+                isPassword: true,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your password';
@@ -230,6 +219,7 @@ class _LoginFormState extends State<_LoginForm> {
                   return null;
                 },
               ),
+
               const SizedBox(height: 30),
 
               ElevatedButton(
@@ -245,7 +235,8 @@ class _LoginFormState extends State<_LoginForm> {
                 child: Text(
                   'Login',
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
