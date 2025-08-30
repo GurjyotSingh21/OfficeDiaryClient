@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/view/widgets/threeBar_loading.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,8 +18,13 @@ class _SplashScreenState extends State<SplashScreen> {
 
     // Navigate after a short delay
     Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
+      if (!mounted) return;
+
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) {
         context.go(AppPath.auth);
+      } else {
+        context.go(AppPath.home);
       }
     });
   }
