@@ -44,8 +44,8 @@ class _ThreeBarLoadingState extends State<ThreeBarLoading> {
             color: activeIndex == index
                 ? isDark
                       ? Colors.white
-                      : Colors.black
-                : Colors.grey,
+                      : Colors.white70
+                : const Color.fromARGB(255, 127, 127, 127),
             borderRadius: BorderRadius.circular(3),
           ),
         );

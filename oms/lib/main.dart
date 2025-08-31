@@ -36,6 +36,7 @@ import 'package:oms/controllers/router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:oms/themes/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,6 +47,7 @@ void main() async {
     url: "https://xceqhvlatljmjmfcykqy.supabase.co",
   );
 
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Load saved theme preference
   final prefs = await SharedPreferences.getInstance();
   final savedThemeIndex = prefs.getInt('themeMode') ?? 0; // 0 = system
