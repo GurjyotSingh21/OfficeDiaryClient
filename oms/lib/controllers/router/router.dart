@@ -1,14 +1,18 @@
-class AppPath{
+class AppPath {
   static const home = "/home";
   static const profile = "/profile";
   static const task = "/task";
   static const splash = "/splash";
-  static const welcome = "/welcome";
+  static const welcome = "welcome";
   static const taskDetail = "/taskDetail";
   static const auth = "/auth";
+  static const notClockedIn = "notClockedIn";
+  static const clockIn = "clockIn";
+  static const leave = "leave";
+  static const settings = "settings";
 }
 
-class PathName{
+class PathName {
   static const home = "home";
   static const profile = "profile";
   static const task = "task";
@@ -16,8 +20,8 @@ class PathName{
   static const welcome = "welcome";
   static const taskDetail = "taskDetail";
   static const auth = "auth";
+  static const notClockedIn = "notClockedIn";
+  static const clockIn = "clockIn";
+  static const leave = "leave";
+  static const settings = "settings";
 }
-
-
-
-

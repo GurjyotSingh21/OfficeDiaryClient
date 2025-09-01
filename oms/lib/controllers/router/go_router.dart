@@ -135,10 +135,16 @@ import 'package:oms/view/navigation_screen.dart';
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
 import 'package:oms/view/pages/homeScreen/home_screen.dart';
+import 'package:oms/view/pages/homeScreen/clockIn.dart';
+import 'package:oms/view/pages/homeScreen/notClockedIn.dart';
+import 'package:oms/view/pages/homeScreen/leave.dart';
 import 'package:oms/view/pages/homeScreen/welcome.dart';
+import 'package:oms/view/pages/profileScreen/settings_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
+import 'package:oms/view/pages/profileScreen/settings_screen.dart';
+import 'package:oms/view/pages/profileScreen/theme_selector_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
@@ -238,6 +244,21 @@ class AppGoRouter {
                     name: PathName.welcome,
                     builder: (context, state) => const WelcomeScreen(),
                   ),
+                  GoRoute(
+                    path: AppPath.notClockedIn,
+                    name: PathName.notClockedIn,
+                    builder: (context, state) => const NotClockedInPage(),
+                  ),
+                  GoRoute(
+                    path: AppPath.clockIn,
+                    name: PathName.clockIn,
+                    builder: (context, state) => const ClockInPage(),
+                  ),
+                  GoRoute(
+                    path: AppPath.leave,
+                    name: PathName.leave,
+                    builder: (context, state) => const LeavePage(),
+                  ),
                 ],
               ),
             ],
@@ -277,6 +298,17 @@ class AppGoRouter {
                 path: AppPath.profile,
                 name: PathName.profile,
                 builder: (context, state) => const AccountScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppPath.settings,
+                    name: PathName.settings,
+                    builder: (context, state) {
+                      final onThemeChanged =
+                          state.extra as ValueChanged<ThemeMode>;
+                      return SettingsPage(onThemeChanged: onThemeChanged);
+                    },
+                  ),
+                ],
               ),
             ],
           ),

@@ -19,6 +19,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       // already active. This example demonstrates how to support this behavior,
       // using the initialLocation parameter of goBranch.
       initialLocation: index == widget.navigationShell!.currentIndex,
+      //initialLocation: true,
     );
   }
 
