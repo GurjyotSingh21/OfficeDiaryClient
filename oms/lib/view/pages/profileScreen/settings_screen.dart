@@ -67,6 +67,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               onChanged: (_) => setState(() {}),
+              onTapOutside: (_) => FocusScope.of(context).unfocus(),
             ),
           ),
 

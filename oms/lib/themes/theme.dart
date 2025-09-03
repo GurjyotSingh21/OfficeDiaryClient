@@ -65,8 +65,8 @@ class StatusColors extends ThemeExtension<StatusColors> {
 }
 
 class AppTheme {
-  static const Color primaryColor = Colors.deepPurple;
-  static const Color secondaryColor = Colors.amber;
+  static const Color primaryColor = Color.fromARGB(255, 76, 66, 211);
+  static const Color secondaryColor = Color.fromARGB(255, 205, 154, 1);
 
   // Light theme
   static final ThemeData lightTheme = ThemeData(
