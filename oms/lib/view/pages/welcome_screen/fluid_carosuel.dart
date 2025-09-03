@@ -13,7 +13,8 @@ class FluidCarousel extends StatefulWidget {
   FluidCarouselState createState() => FluidCarouselState();
 }
 
-class FluidCarouselState extends State<FluidCarousel> with SingleTickerProviderStateMixin {
+class FluidCarouselState extends State<FluidCarousel>
+    with SingleTickerProviderStateMixin {
   int _index = 0;
   int? _dragIndex;
   Offset _dragOffset = Offset.zero;
@@ -46,26 +47,24 @@ class FluidCarouselState extends State<FluidCarousel> with SingleTickerProviderS
     int l = widget.children.length;
 
     return GestureDetector(
-        key: key,
-        onPanDown: (details) => _handlePanDown(details, _getSize()),
-        onPanUpdate: (details) => _handlePanUpdate(details, _getSize()),
-        onPanEnd: (details) => _handlePanEnd(details, _getSize()),
-        child: Stack(
-          children: <Widget>[
-            widget.children[_index % l],
-            _dragIndex == null
-                ? SizedBox()
-                : ClipPath(
-              clipBehavior: Clip.hardEdge,
-              clipper: FluidClipper(edge, margin: 10.0),
-              child: widget.children[_dragIndex! % l],
-            ),
-            SunAndMoon(
-              index: _dragIndex ?? 0,
-              isDragComplete: _dragCompleted,
-            )
-          ],
-        ));
+      key: key,
+      onPanDown: (details) => _handlePanDown(details, _getSize()),
+      onPanUpdate: (details) => _handlePanUpdate(details, _getSize()),
+      onPanEnd: (details) => _handlePanEnd(details, _getSize()),
+      child: Stack(
+        children: <Widget>[
+          widget.children[_index % l],
+          _dragIndex == null
+              ? SizedBox()
+              : ClipPath(
+                  clipBehavior: Clip.hardEdge,
+                  clipper: FluidClipper(edge, margin: 10.0),
+                  child: widget.children[_dragIndex! % l],
+                ),
+          SunAndMoon(index: _dragIndex ?? 0, isDragComplete: _dragCompleted),
+        ],
+      ),
+    );
   }
 
   Size _getSize() {
@@ -105,7 +104,8 @@ class FluidCarouselState extends State<FluidCarousel> with SingleTickerProviderS
 
   bool _isSwipeActive(double dx) {
     // check if a swipe is just starting:
-    if (_dragDirection == 0.0 && dx.abs() > 20.0) {
+    // Reduced threshold from 20.0 to 10.0 for easier activation
+    if (_dragDirection == 0.0 && dx.abs() > 15.0) {
       _dragDirection = dx.sign;
       edge.side = _dragDirection == 1.0 ? Side.left : Side.right;
       setState(() {
@@ -130,7 +130,8 @@ class FluidCarouselState extends State<FluidCarousel> with SingleTickerProviderS
     }
     double ratio = dx * _dragDirection / availW;
 
-    if (ratio > 0.8 && availW / width > 0.5) {
+    // Reduced threshold from 0.8 to 0.5 (50% instead of 80%)
+    if (ratio > 0.5 && availW / width > 0.5) {
       _dragCompleted = true;
       edge.farEdgeTension = 0.01;
       edge.edgeTension = 0.0;
