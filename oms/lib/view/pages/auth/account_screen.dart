@@ -31,27 +31,24 @@ class _AccountScreenState extends State<AccountScreen> {
       extendBodyBehindAppBar: true,
 
       appBar: AppBar(
-        title: const Text("My Profile"),
+        title: const Text("Profile"),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: Colors.transparent, // transparent appbar (Profile)
+        backgroundColor: Colors.transparent,
       ),
 
       body: Column(
         children: [
-          // Stack for colored header + profile image
           Stack(
             alignment: Alignment.center,
             clipBehavior: Clip.none,
             children: [
-              // --- Top background (AppBar area color) ---
               Container(
-                height: 140, // height of top section
+                height: 160, // height of top section
                 color: theme.brightness == Brightness.light
                     ? Colors.white
                     : const Color.fromARGB(255, 22, 22, 22),
               ),
-              // --- Profile Image with overlap ---
               Positioned(
                 bottom: -80, // pushes half image down
                 child: Stack(

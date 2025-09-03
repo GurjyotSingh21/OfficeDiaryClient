@@ -99,6 +99,36 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return Scaffold(
+      appBar: AppBar(
+        leading: Image.asset(
+          Theme.of(context).brightness == Brightness.dark
+              ? "assets/logos/logo_img.png"
+              : "assets/logos/oms_logo.png",
+        ),
+        title: Text(
+          'OMS',
+          style: TextStyle(
+            color:
+                Theme.of(context).appBarTheme.foregroundColor ??
+                Theme.of(context).colorScheme.onSurface,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.5,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: Icon(
+              Icons.notifications_none_outlined,
+              size: 27,
+              color:
+                  Theme.of(context).appBarTheme.foregroundColor ??
+                  Theme.of(context).iconTheme.color,
+            ),
+            onPressed: () {},
+          ),
+        ],
+      ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SingleChildScrollView(
         child: Padding(

@@ -134,6 +134,7 @@ import 'package:oms/model/task_model.dart';
 import 'package:oms/view/navigation_screen.dart';
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
+import 'package:oms/view/pages/employeeScreen/create_employee_screen.dart';
 import 'package:oms/view/pages/homeScreen/home_screen.dart';
 import 'package:oms/view/pages/homeScreen/clockIn.dart';
 import 'package:oms/view/pages/homeScreen/notClockedIn.dart';
@@ -143,9 +144,8 @@ import 'package:oms/view/pages/profileScreen/settings_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
-import 'package:oms/view/pages/profileScreen/settings_screen.dart';
-import 'package:oms/view/pages/profileScreen/theme_selector_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:oms/view/pages/employeeScreen/employee_screen.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
   GoRouterRefreshStream(Stream<AuthState> stream) {
@@ -172,6 +172,9 @@ class AppGoRouter {
   );
   static final _shellNavigatorTaskKey = GlobalKey<NavigatorState>(
     debugLabel: 'task',
+  );
+  static final _shellNavigatorEmployeeKey = GlobalKey<NavigatorState>(
+    debugLabel: 'employee',
   );
   static final _shellNavigatorProfileKey = GlobalKey<NavigatorState>(
     debugLabel: 'profile',
@@ -284,6 +287,25 @@ class AppGoRouter {
                         return const Center(child: Text("No Tasks Assigned"));
                       }
                     },
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          ///Employee Branch
+          StatefulShellBranch(
+            navigatorKey: _shellNavigatorEmployeeKey,
+            routes: [
+              GoRoute(
+                path: AppPath.employee,
+                name: PathName.employee,
+                builder: (context, state) => const EmployeeScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppPath.createEmployee,
+                    name: PathName.createEmployee,
+                    builder: (context, state) => const CreateEmployeeScreen(),
                   ),
                 ],
               ),

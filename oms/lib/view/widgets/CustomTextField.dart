@@ -9,14 +9,14 @@ class CustomTextField extends StatefulWidget {
   final String? Function(String?)? validator;
 
   const CustomTextField({
-    Key? key,
+    super.key,
     required this.controller,
     required this.labelText,
     required this.prefixIcon,
     this.keyboardType = TextInputType.text,
     this.isPassword = false,
     this.validator,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomTextField> createState() => _CustomTextFieldState();
@@ -53,7 +53,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
       ),
       validator: widget.validator,
 
-      // 👇 this is the magic line (Flutter 3.3+)
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
     );
   }
