@@ -85,7 +85,8 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
               const SizedBox(height: 20),
 
               DropdownButtonFormField<String>(
-                initialValue: _selectedRole,
+                // initialValue: _selectedRole,
+                value: _selectedRole,
                 decoration: InputDecoration(
                   labelText: "Select a Role",
                   prefixIcon: const Icon(Icons.work_outline),
