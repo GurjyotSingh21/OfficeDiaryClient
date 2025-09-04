@@ -19,7 +19,6 @@ class StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
@@ -29,7 +28,7 @@ class StatusCard extends StatelessWidget {
         boxShadow: [
           if (!isDark) // Only show shadow in light mode
             BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
+              color: Colors.grey.withValues(alpha: 0.1),
               spreadRadius: 2,
               blurRadius: 5,
               offset: const Offset(0, 3),
@@ -73,9 +72,7 @@ class StatusCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-
-          // Row of user avatars
+          ), // Row of user avatars
           if (userImageUrls.isNotEmpty)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
