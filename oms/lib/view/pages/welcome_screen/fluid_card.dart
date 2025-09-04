@@ -136,6 +136,20 @@ class _FluidCardState extends State<FluidCard> {
             color: Colors.white.withValues(alpha: 0.7),
           ),
         ),
+        if (!widget.login) ...[
+          SizedBox(height: 20,),
+            Row(
+              children: [
+                Spacer(),
+                ElevatedButton(
+                  style: ButtonStyle(backgroundColor: MaterialStateProperty.all(widget.altColor)),
+                  onPressed: (){
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => LoginScreen(),));
+                }, child: Text("Skip",style: TextStyle(color: Colors.white),)),
+              ],
+            )
+
+        ],
 
         if (widget.login) ...[
             SizedBox(height: 20,),

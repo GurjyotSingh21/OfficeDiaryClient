@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:oms/view/pages/auth/login_screen.dart';
 import 'fluid_card.dart';
 // import 'fluid_carousel.dart';
 import 'fluid_carosuel.dart';
@@ -22,20 +23,20 @@ class _ShowcaseState extends State<Showcase> {
           FluidCard(
             color: 'Red',
             altColor: Color(0xFF4259B2),
-            title: "Welcome to Your \nSmart Workplace",
-            subtitle: "Manage tasks, book resources, and collaborate with your team, all in one intelligent platform.",
+            title: "Welcome to \n PrimeDesk!",
+            subtitle: "Make Smart Decisions! Set clear timelines for projects and celebrate your achievements!",
           ),
           FluidCard(
             color: 'Yellow',
             altColor: Color(0xFF904E93),
-            title: "Effortless Task & \nProject Tracking",
-            subtitle: "Assign duties, set deadlines, and monitor progress in real-time to keep every project on track.",
+            title: "Manage Stress Effectively",
+            subtitle: "Stay Balanced! Track your workload and maintain a healthy stress level with ease.",
           ),
           FluidCard(
             color: 'Blue',
             altColor: Color(0xFFFFB138),
-            title: "Stay Connected & \n In Sync",
-            subtitle: "Receive instant announcements, book meeting rooms, and never miss an important update. Your productive day starts here.",
+            title: "You are All Set",
+            subtitle: "Please Login to Continue and manage tasks, teams, and workflows in one place.",
             login: true,
           ),
         ],

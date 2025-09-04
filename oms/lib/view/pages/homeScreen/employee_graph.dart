@@ -8,11 +8,11 @@ class EmployeeGraph extends StatelessWidget {
   static final List<StatsCardGraphData> _statsCards = [
     StatsCardGraphData(
       icon: Icons.person_add_alt_1_outlined,
-      title: 'Employees Attendance',
+      title: 'Employees \n Attendance',
       subtitle: 'Increased vs last month',
       percentage: '12.8%',
       color: Colors.green,
-      dataPoints: [1, 1.5, 1.4, 1.8, 1.6, 2.0, 1.9],
+      dataPoints: [], // graph removed
     ),
     StatsCardGraphData(
       icon: Icons.person_remove_outlined,
@@ -20,7 +20,7 @@ class EmployeeGraph extends StatelessWidget {
       subtitle: 'Decreased vs last month',
       percentage: '6.5%',
       color: Colors.red,
-      dataPoints: [2, 1.8, 1.9, 1.5, 1.7, 1.4, 1.2],
+      dataPoints: [],
     ),
     StatsCardGraphData(
       icon: Icons.article_outlined,
@@ -28,7 +28,7 @@ class EmployeeGraph extends StatelessWidget {
       subtitle: 'Increased vs last month',
       percentage: '5.9%',
       color: Colors.red,
-      dataPoints: [2, 1.8, 1.9, 1.5, 1.7, 1.4, 1.2],
+      dataPoints: [],
     ),
     StatsCardGraphData(
       icon: Icons.access_time,
@@ -36,7 +36,7 @@ class EmployeeGraph extends StatelessWidget {
       subtitle: 'Increased vs last month',
       percentage: '12.8%',
       color: Colors.green,
-      dataPoints: [1, 1.5, 1.4, 1.8, 1.6, 2.0, 1.9],
+      dataPoints: [],
     ),
   ];
 
@@ -44,17 +44,18 @@ class EmployeeGraph extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Responsive breakpoint
-        int crossAxisCount = constraints.maxWidth < 600 ? 1 : 2;
+        // Always show 2 cards per row (so 2 rows for 4 cards)
+        int crossAxisCount = 2;
+        // int crossAxisCount = constraints.maxWidth < 600 ? 1 : 2;
 
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
-            mainAxisSpacing: 11.0,
+            mainAxisSpacing: 12.0,
             crossAxisSpacing: 16.0,
-            childAspectRatio: 2.8,
+            childAspectRatio: 1.2,
           ),
           itemCount: _statsCards.length,
           itemBuilder: (context, index) {
@@ -65,7 +66,6 @@ class EmployeeGraph extends StatelessWidget {
               subtitle: cardData.subtitle,
               percentage: cardData.percentage,
               color: cardData.color,
-              dataPoints: cardData.dataPoints,
             );
           },
         );
