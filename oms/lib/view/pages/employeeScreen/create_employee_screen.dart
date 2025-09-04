@@ -171,8 +171,8 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                     "Create Employee",
                     style: TextStyle(
                       color: _isFormValid
-                          ? theme.colorScheme.onSurface
-                          : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.6),
                     ),
                   ),
                 ),

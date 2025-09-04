@@ -66,6 +66,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Employee'),
           BottomNavigationBarItem(icon: Icon(Icons.man), label: 'Profile'),
         ],
+
         currentIndex: widget.navigationShell!.currentIndex,
         selectedItemColor: Theme.of(context).colorScheme.primary,
         unselectedItemColor: Theme.of(context).brightness == Brightness.light
