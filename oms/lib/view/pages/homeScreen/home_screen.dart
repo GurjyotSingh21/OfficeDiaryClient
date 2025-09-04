@@ -102,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         leading: Image.asset(
           Theme.of(context).brightness == Brightness.dark
-              ? "assets/logos/logo_img.png"
+              ? "assets/logos/oms_logo_dark.png"
               : "assets/logos/oms_logo.png",
         ),
         title: Text(
