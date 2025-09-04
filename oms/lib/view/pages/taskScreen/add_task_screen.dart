@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+import 'package:dropdown_search/dropdown_search.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oms/view/pages/taskScreen/add_task_details_screen.dart';
+
+class AddTaskScreen extends StatefulWidget {
+  const AddTaskScreen({super.key});
+
+  @override
+  State<AddTaskScreen> createState() => _AddTaskScreenState();
+}
+
+class _AddTaskScreenState extends State<AddTaskScreen> {
+  final _titleController = TextEditingController();
+  final _descController = TextEditingController();
+  DateTime? _selectedDate;
+  String? _selectedEmployee;
+
+  final List<String> employees = [
+    "Williom Bison",
+    "Jane Doe",
+    "John Smith",
+    "Alice Johnson",
+    "Robert Brown",
+  ];
+
+  Future<void> _pickDeadline(BuildContext context) async {
+    final today = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: today,
+      firstDate: today,
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
+
+  bool get _isFormValid =>
+      _titleController.text.isNotEmpty &&
+      _descController.text.isNotEmpty &&
+      _selectedDate != null &&
+      _selectedEmployee != null;
+
+  void _submitTask() {
+    if (_isFormValid) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AddTaskDetailsScreen(
+            title: _titleController.text,
+            description: _descController.text,
+            deadline: _selectedDate!,
+            employee: _selectedEmployee!,
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Add New Task"),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+        elevation: 0,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 🔹 Section title
+              Text(
+                "Task Details",
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                "Fill in the information below to create a new task",
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // 🔹 Task Title
+              TextField(
+                controller: _titleController,
+                decoration: InputDecoration(
+                  labelText: "Task Title",
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onTapOutside: (event) => FocusScope.of(context).unfocus(),
+              ),
+              const SizedBox(height: 16),
+
+              // 🔹 Task Description
+              TextField(
+                controller: _descController,
+                maxLines: null, // expands with content
+                minLines: 4,
+                decoration: InputDecoration(
+                  labelText: "Task Description",
+                  alignLabelWithHint: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onTapOutside: (event) => FocusScope.of(context).unfocus(),
+              ),
+              const SizedBox(height: 16),
+
+              // 🔹 Deadline
+              GestureDetector(
+                onTap: () => _pickDeadline(context),
+                child: AbsorbPointer(
+                  child: TextField(
+                    decoration: InputDecoration(
+                      labelText: _selectedDate == null
+                          ? "Deadline"
+                          : "${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}",
+                      hintText: _selectedDate == null
+                          ? "Select Date"
+                          : "${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}",
+                      suffixIcon: const Icon(Icons.calendar_today),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 🔹 Employee dropdown with search
+              DropdownSearch<String>(
+                mode: Mode.form,
+                items: (filter, loadProps) => employees,
+                selectedItem: _selectedEmployee,
+                popupProps: const PopupProps.menu(
+                  showSearchBox: true,
+                  fit: FlexFit.loose,
+                ),
+                decoratorProps: DropDownDecoratorProps(
+                  decoration: InputDecoration(
+                    labelText: "Assign to Employee",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                onChanged: (value) {
+                  setState(() => _selectedEmployee = value);
+                },
+              ),
+              const SizedBox(height: 24),
+
+              // 🔹 Action buttons
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ButtonStyle(
+                        backgroundColor: WidgetStateProperty.resolveWith<Color>(
+                          (state) => theme.brightness == Brightness.light
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.primary,
+                        ),
+                      ),
+                      onPressed: () => context.pop(),
+                      child: Text(
+                        "Cancel",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ButtonStyle(
+                        backgroundColor: WidgetStateProperty.resolveWith<Color>(
+                          (state) => _isFormValid
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: 0.5,
+                                ),
+                        ),
+                      ),
+                      onPressed: _submitTask,
+                      //() {
+                      // Add task save logic here
+                      // debugPrint("Task Title: ${_titleController.text}");
+                      // debugPrint("Description: ${_descController.text}");
+                      // debugPrint("Deadline: $_selectedDate");
+                      // debugPrint("Employee: $_selectedEmployee");
+                      //},
+                      child: Text(
+                        "Add Task",
+                        style: TextStyle(
+                          color: _isFormValid
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: Text(
+                  'All fields are required to add a task',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

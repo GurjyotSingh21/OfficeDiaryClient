@@ -15,7 +15,7 @@ class TaskScreen extends StatefulWidget {
 class _TaskScreenState extends State<TaskScreen> {
   final TextEditingController _searchController = TextEditingController();
   final PageController _pageController = PageController();
-  bool showGrid = true;
+  bool showGrid = false;
 
   int _currentPage = 0;
 
@@ -147,7 +147,14 @@ class _TaskScreenState extends State<TaskScreen> {
             );
           },
         ),
-        actions: [IconButton(icon: const Icon(Icons.add), onPressed: () {})],
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () {
+              context.goNamed(AppPath.addTask);
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 30),
@@ -175,9 +182,8 @@ class _TaskScreenState extends State<TaskScreen> {
                 });
               },
               icon: Icon(
-                showGrid
-                    ? Icons.keyboard_arrow_left
-                    : Icons.keyboard_arrow_right,
+                showGrid ? Icons.keyboard_arrow_right : Icons.keyboard_arrow_up,
+                color: theme.colorScheme.onSurface,
               ),
               label: Text(
                 showGrid ? "Hide Task Overview" : "See Task Overview",
@@ -213,8 +219,7 @@ class _TaskScreenState extends State<TaskScreen> {
                   : CrossFadeState.showFirst,
               duration: const Duration(milliseconds: 300),
             ),
-            const SizedBox(height: 20),
-
+            showGrid ? const Divider(height: 30) : const SizedBox(height: 0),
             // 🔹 Project board
             Text("Project Board", style: theme.textTheme.titleLarge),
             Text(
