@@ -101,9 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: Image.asset(
-          Theme.of(context).brightness == Brightness.dark
-              ? "assets/logos/logo_img.png"
-              : "assets/logos/oms_logo.png",
+          "assets/logos/welcome_logo.png",
         ),
         title: Text(
           'OMS',

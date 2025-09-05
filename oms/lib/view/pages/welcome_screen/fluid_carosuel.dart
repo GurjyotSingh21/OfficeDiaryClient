@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'components.dart';
 import 'fluid_clipper.dart';
 import 'fluid_edge.dart';
 
@@ -62,18 +61,13 @@ class FluidCarouselState extends State<FluidCarousel>
                   clipper: FluidClipper(edge, margin: 10.0),
                   child: widget.children[_dragIndex!.clamp(0, l - 1)],
                 ),
-          SunAndMoon(
-            index: _dragIndex ?? 0,
-            isDragComplete: _dragCompleted,
-          ),
         ],
       ),
     );
   }
 
   Size _getSize() {
-    final RenderBox? box =
-        key.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? box = key.currentContext?.findRenderObject() as RenderBox?;
     return box?.size ?? Size.zero;
   }
 

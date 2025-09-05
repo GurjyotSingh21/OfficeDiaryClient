@@ -45,9 +45,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 children: [
                   // Logo (different for light/dark mode)
                   Image.asset(
-                    isDarkMode
-                        ? 'assets/logos/splashscreen_logo_dark.png'
-                        : 'assets/logos/splashscreen_logo_dark.png', //light if two logos
+                    'assets/logos/primedesk_logo.png', //light if two logos
                     height: 90,
                   ),
                   const SizedBox(height: 16),
