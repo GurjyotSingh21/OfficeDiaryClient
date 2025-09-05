@@ -141,6 +141,7 @@ import 'package:oms/view/pages/homeScreen/notClockedIn.dart';
 import 'package:oms/view/pages/homeScreen/leave.dart';
 import 'package:oms/view/pages/homeScreen/welcome.dart';
 import 'package:oms/view/pages/profileScreen/settings_screen.dart';
+import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
@@ -287,6 +288,11 @@ class AppGoRouter {
                         return const Center(child: Text("No Tasks Assigned"));
                       }
                     },
+                  ),
+                  GoRoute(
+                    path: AppPath.addTask,
+                    name: PathName.addTask,
+                    builder: (context, state) => const AddTaskScreen(),
                   ),
                 ],
               ),

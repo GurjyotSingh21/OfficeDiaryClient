@@ -7,7 +7,6 @@ class CustomTextField extends StatefulWidget {
   final TextInputType keyboardType;
   final bool isPassword;
   final String? Function(String?)? validator;
-
   const CustomTextField({
     super.key,
     required this.controller,
@@ -17,14 +16,12 @@ class CustomTextField extends StatefulWidget {
     this.isPassword = false,
     this.validator,
   });
-
   @override
   State<CustomTextField> createState() => _CustomTextFieldState();
 }
 
 class _CustomTextFieldState extends State<CustomTextField> {
   bool _obscureText = true;
-
   @override
   void initState() {
     super.initState();
@@ -52,7 +49,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
             : null,
       ),
       validator: widget.validator,
-
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
     );
   }

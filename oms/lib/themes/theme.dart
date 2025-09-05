@@ -69,11 +69,15 @@ class AppTheme {
   static const Color secondaryColor = Color.fromARGB(255, 205, 154, 1);
 
   // Light theme
-  static final ThemeData lightTheme = ThemeData(
+  static ThemeData lightTheme = ThemeData(
     brightness: Brightness.light,
     colorScheme: ColorScheme.light(
       primary: primaryColor,
       secondary: secondaryColor,
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: primaryColor,
+      foregroundColor: Colors.white,
     ),
     scaffoldBackgroundColor: Colors.white,
     textTheme: GoogleFonts.poppinsTextTheme(ThemeData.light().textTheme),
@@ -102,6 +106,10 @@ class AppTheme {
     colorScheme: ColorScheme.dark(
       primary: primaryColor,
       secondary: secondaryColor,
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: primaryColor,
+      foregroundColor: Colors.white,
     ),
     scaffoldBackgroundColor: Colors.black,
     textTheme: GoogleFonts.poppinsTextTheme(

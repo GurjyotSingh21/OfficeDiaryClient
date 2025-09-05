@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'fluid_card.dart';
-// import 'fluid_carousel.dart';
 import 'fluid_carosuel.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oms/view/pages/auth/login_screen.dart';
 
-// NOTE: Agr apko ye onboarding screen use krni hain to ap nechy text ko change kr skty hain
 class Showcase extends StatefulWidget {
   const Showcase({super.key, required this.title});
 
@@ -18,6 +18,26 @@ class _ShowcaseState extends State<Showcase> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // appBar: AppBar(
+      //   backgroundColor: Colors.transparent,
+      //   leading: Image.asset("assets/logos/oms_logo_dark.png"),
+      //   actions: [
+      //     TextButton.icon(
+      //       icon: Icon(
+      //         Icons.arrow_right_alt_rounded,
+      //         size: 27,
+      //         color: Colors.white,
+      //       ),
+      //       label: Text("Skip", style: TextStyle(color: Colors.white)),
+      //       onPressed: () {
+      //         Navigator.push(
+      //           context,
+      //           MaterialPageRoute(builder: (context) => LoginScreen()),
+      //         );
+      //       },
+      //     ),
+      //   ],
+      // ),
       body: FluidCarousel(
         children: <Widget>[
           FluidCard(

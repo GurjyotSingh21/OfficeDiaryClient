@@ -24,9 +24,6 @@ class _AccountScreenState extends State<AccountScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.brightness == Brightness.light
-          ? Colors.grey[100]
-          : Colors.black,
       // extend body behind AppBar
       extendBodyBehindAppBar: true,
 
@@ -34,7 +31,6 @@ class _AccountScreenState extends State<AccountScreen> {
         title: const Text("Profile"),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: Colors.transparent,
       ),
 
       body: Column(
@@ -45,9 +41,7 @@ class _AccountScreenState extends State<AccountScreen> {
             children: [
               Container(
                 height: 160, // height of top section
-                color: theme.brightness == Brightness.light
-                    ? Colors.white
-                    : const Color.fromARGB(255, 22, 22, 22),
+                color: theme.colorScheme.primary,
               ),
               Positioned(
                 bottom: -80, // pushes half image down

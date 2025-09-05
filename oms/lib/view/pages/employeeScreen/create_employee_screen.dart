@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
-import 'package:oms/view/widgets/CustomTextField.dart';
 
 class CreateEmployeeScreen extends StatefulWidget {
   const CreateEmployeeScreen({super.key});
@@ -36,39 +35,44 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
     final primary = theme.colorScheme.primary;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Create Employee"),
-        // leading: IconButton(
-        //   icon: const Icon(Icons.arrow_back_ios_sharp),
-        //   onPressed: () => context.pop(),
-        // ),
-      ),
+      appBar: AppBar(title: const Text("Create Employee")),
       body: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(30),
         child: Form(
           key: _formKey,
           onChanged: () => setState(() {}),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomTextField(
+              TextFormField(
                 controller: _nameController,
-                labelText: "Enter name",
-                prefixIcon: Icons.person_outline,
+                decoration: InputDecoration(
+                  labelText: "Enter name",
+                  prefixIcon: const Icon(Icons.person_outline),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter name';
                   }
                   return null;
                 },
+                onTapOutside: (_) => FocusScope.of(context).unfocus(),
               ),
               const SizedBox(height: 20),
 
-              CustomTextField(
+              TextFormField(
                 controller: _emailController,
-                labelText: "Enter email",
-                prefixIcon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(
+                  labelText: "Enter email",
+                  prefixIcon: const Icon(Icons.email_outlined),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter email';
@@ -81,28 +85,60 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                   }
                   return null;
                 },
+                onTapOutside: (_) => FocusScope.of(context).unfocus(),
               ),
               const SizedBox(height: 20),
 
-              DropdownButtonFormField<String>(
-                // initialValue: _selectedRole,
-                value: _selectedRole,
-                decoration: InputDecoration(
-                  labelText: "Select a Role",
-                  prefixIcon: const Icon(Icons.work_outline),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                items: roles.map((role) {
-                  return DropdownMenuItem(value: role, child: Text(role));
-                }).toList(),
-                onChanged: (value) => setState(() => _selectedRole = value),
+              FormField<String>(
                 validator: (value) =>
-                    value == null ? "Please select a role" : null,
+                    _selectedRole == null ? "Please select a role" : null,
+                builder: (formFieldState) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DropdownMenu<String>(
+                        width:
+                            MediaQuery.of(context).size.width -
+                            60, // match padding
+                        initialSelection: _selectedRole,
+                        label: const Text("Select role"),
+                        leadingIcon: const Icon(Icons.work_outline),
+                        menuHeight: 300,
+                        inputDecorationTheme: InputDecorationTheme(
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onSelected: (value) {
+                          setState(() => _selectedRole = value);
+
+                          FocusScope.of(context).unfocus();
+                          formFieldState.didChange(value);
+                        },
+                        dropdownMenuEntries: roles.map((role) {
+                          return DropdownMenuEntry<String>(
+                            value: role,
+                            label: role,
+                          );
+                        }).toList(),
+                      ),
+                      if (formFieldState.hasError)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5, left: 12),
+                          child: Text(
+                            formFieldState.errorText!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
 
               const SizedBox(height: 20),
+
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -120,6 +156,11 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                         }
                       : null,
                   style: ButtonStyle(
+                    shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12), // match fields
+                      ),
+                    ),
                     backgroundColor: WidgetStateProperty.resolveWith<Color>(
                       (states) => _isFormValid
                           ? primary
@@ -130,12 +171,13 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                     "Create Employee",
                     style: TextStyle(
                       color: _isFormValid
-                          ? theme.colorScheme.onSurface
-                          : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.6),
                     ),
                   ),
                 ),
               ),
+
               const SizedBox(height: 12),
               Center(
                 child: Text(

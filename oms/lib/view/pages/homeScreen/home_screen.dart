@@ -104,14 +104,8 @@ class _HomeScreenState extends State<HomeScreen> {
           "assets/logos/welcome_logo.png",
         ),
         title: Text(
-          'OMS',
-          style: TextStyle(
-            color:
-                Theme.of(context).appBarTheme.foregroundColor ??
-                Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.5,
-          ),
+          'PrimeDesk',
+          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
         ),
         centerTitle: true,
         actions: [

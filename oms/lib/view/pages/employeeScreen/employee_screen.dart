@@ -46,12 +46,11 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   ];
 
   String query = "";
-  final FocusNode _searchFocusNode = FocusNode(); // ✅ add focus node
+  final FocusNode _searchFocusNode = FocusNode();
 
   @override
   void initState() {
     super.initState();
-    // Whenever we enter this screen, unfocus the search bar
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _searchFocusNode.unfocus();
     });
