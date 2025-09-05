@@ -100,7 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: Image.asset("assets/logos/oms_logo_dark.png"),
+        leading: Image.asset(
+          "assets/logos/welcome_logo.png",
+        ),
         title: Text(
           'PrimeDesk',
           style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),

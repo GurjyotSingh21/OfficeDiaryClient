@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'components.dart';
 import 'fluid_clipper.dart';
 import 'fluid_edge.dart';
 
@@ -53,15 +52,15 @@ class FluidCarouselState extends State<FluidCarousel>
       onPanEnd: (details) => _handlePanEnd(details, _getSize()),
       child: Stack(
         children: <Widget>[
-          widget.children[_index % l],
+          // ✅ Stop looping (clamp instead of %)
+          widget.children[_index.clamp(0, l - 1)],
           _dragIndex == null
-              ? SizedBox()
+              ? const SizedBox()
               : ClipPath(
                   clipBehavior: Clip.hardEdge,
                   clipper: FluidClipper(edge, margin: 10.0),
-                  child: widget.children[_dragIndex! % l],
+                  child: widget.children[_dragIndex!.clamp(0, l - 1)],
                 ),
-          SunAndMoon(index: _dragIndex ?? 0, isDragComplete: _dragCompleted),
         ],
       ),
     );
@@ -74,7 +73,7 @@ class FluidCarouselState extends State<FluidCarousel>
 
   void _handlePanDown(DragDownDetails details, Size size) {
     if (_dragIndex != null && _dragCompleted) {
-      _index = _dragIndex!;
+      _index = _dragIndex!.clamp(0, widget.children.length - 1);
     }
     _dragIndex = null;
     _dragOffset = details.localPosition;
@@ -103,25 +102,34 @@ class FluidCarouselState extends State<FluidCarousel>
   }
 
   bool _isSwipeActive(double dx) {
+    int l = widget.children.length;
+
     // check if a swipe is just starting:
     // Reduced threshold from 20.0 to 10.0 for easier activation
     if (_dragDirection == 0.0 && dx.abs() > 15.0) {
       _dragDirection = dx.sign;
       edge.side = _dragDirection == 1.0 ? Side.left : Side.right;
-      setState(() {
-        _dragIndex = _index - _dragDirection.toInt();
-      });
+
+      int nextIndex = _index - _dragDirection.toInt();
+      if (nextIndex >= 0 && nextIndex < l) {
+        setState(() {
+          _dragIndex = nextIndex;
+        });
+      } else {
+        // prevent swiping beyond bounds
+        _dragDirection = 0;
+      }
     }
     return _dragDirection != 0.0;
   }
 
   bool _isSwipeComplete(double dx, double width) {
     if (_dragDirection == 0.0) {
-      return false;
-    } // not started
+      return false; // not started
+    }
     if (_dragCompleted) {
-      return true;
-    } // already done
+      return true; // already done
+    }
 
     // check if swipe is just completed:
     double availW = _dragOffset.dx;
@@ -140,7 +148,7 @@ class FluidCarouselState extends State<FluidCarousel>
     return _dragCompleted;
   }
 
-  // gesture ko khatam krny k liye
+  // gesture end
   void _handlePanEnd(DragEndDetails details, Size size) {
     edge.applyTouchOffset();
   }

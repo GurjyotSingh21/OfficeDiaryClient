@@ -136,38 +136,59 @@ class _FluidCardState extends State<FluidCard> {
             color: Colors.white.withValues(alpha: 0.7),
           ),
         ),
+        if (!widget.login) ...[
+          SizedBox(height: 20),
+          Row(
+            children: [
+              Spacer(),
+              ElevatedButton(
+                style: ButtonStyle(
+                  backgroundColor: MaterialStateProperty.all(widget.altColor),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => LoginScreen()),
+                  );
+                },
+                child: Text("Skip", style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          ),
+        ],
 
         if (widget.login) ...[
-            SizedBox(height: 20,),
-            ElevatedButton(
-              onPressed: () {
-                // Handle login button press
-                // Navigator.pushNamed(context, '/login');
-                Navigator.push(context, MaterialPageRoute(builder: (context) => LoginScreen(),));
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
-                elevation: 3,
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(160.0),
-                  side: BorderSide(color: Colors.black.withAlpha(50))
-                ),
-              ),
-              child: const Text(
-                'Login',
-                style: TextStyle(
-                  fontSize: 18.0,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+          SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: () {
+              // Handle login button press
+              // Navigator.pushNamed(context, '/login');
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => LoginScreen()),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryColor,
+              elevation: 3,
+              padding: const EdgeInsets.symmetric(vertical: 12.0),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(160.0),
+                side: BorderSide(color: Colors.black.withAlpha(50)),
               ),
             ),
-            const SizedBox(height: 8.0),
-
+            child: const Text(
+              'Login',
+              style: TextStyle(
+                fontSize: 18.0,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8.0),
+        ],
       ],
-      ]
     );
-    
   }
 }
