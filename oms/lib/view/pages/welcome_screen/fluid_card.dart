@@ -173,14 +173,13 @@ class _FluidCardState extends State<FluidCard> {
               elevation: 3,
               padding: const EdgeInsets.symmetric(vertical: 12.0),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(160.0),
-                side: BorderSide(color: Colors.black.withAlpha(50)),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             child: const Text(
-              'Login',
+              'Next',
               style: TextStyle(
-                fontSize: 18.0,
+                fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),

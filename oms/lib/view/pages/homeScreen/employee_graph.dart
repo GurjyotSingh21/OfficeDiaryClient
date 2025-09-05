@@ -7,35 +7,36 @@ class EmployeeGraph extends StatelessWidget {
 
   static final List<StatsCardGraphData> _statsCards = [
     StatsCardGraphData(
-      icon: Icons.person_add_alt_1_outlined,
-      title: 'Employees \n Attendance',
+      icon: Icons.person,
+      title: 'Employees\nAttendance',
       subtitle: 'Increased vs last month',
-      percentage: '12.8%',
+      percentage: '▲ 12.8%',
       color: Colors.green,
       dataPoints: [], // graph removed
     ),
     StatsCardGraphData(
-      icon: Icons.person_remove_outlined,
-      title: 'Late Employees',
+      icon: Icons.person,
+      title: 'Late\nEmployees',
       subtitle: 'Decreased vs last month',
-      percentage: '6.5%',
+      percentage: '▼ 12.8%',
       color: Colors.red,
       dataPoints: [],
     ),
+
     StatsCardGraphData(
-      icon: Icons.article_outlined,
-      title: 'Employees on Leave',
+      icon: Icons.timer,
+      title: 'Overtime\nEmployees',
       subtitle: 'Increased vs last month',
-      percentage: '5.9%',
-      color: Colors.red,
-      dataPoints: [],
-    ),
-    StatsCardGraphData(
-      icon: Icons.access_time,
-      title: 'Overtime Employees',
-      subtitle: 'Increased vs last month',
-      percentage: '12.8%',
+      percentage: '▲ 5.6%',
       color: Colors.green,
+      dataPoints: [],
+    ),
+    StatsCardGraphData(
+      icon: Icons.article,
+      title: 'Leave\nEmployees',
+      subtitle: 'Decreased vs last month',
+      percentage: '▼ 8.5%',
+      color: Colors.red,
       dataPoints: [],
     ),
   ];

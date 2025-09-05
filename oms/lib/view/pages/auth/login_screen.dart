@@ -34,7 +34,7 @@ class LoginScreen extends StatelessWidget {
                       children: [
                         const Spacer(),
                         Text(
-                          'Welcome Back',
+                          'Hello 👋',
                           style: theme.textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: theme.colorScheme.onBackground,
@@ -42,7 +42,7 @@ class LoginScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Sign in to continue',
+                          'Login to manage your tasks with ease',
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: theme.textTheme.bodySmall?.color,
                           ),
@@ -246,7 +246,7 @@ class _LoginFormState extends State<_LoginForm> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Don’t have an account?",
+                    'Don\’t have an account?',
                     style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(width: 4),
