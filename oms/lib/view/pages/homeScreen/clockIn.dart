@@ -60,7 +60,7 @@ class ClockInPage extends StatelessWidget {
         centerTitle: true,
       ),
       body: ListView.builder(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
         itemCount: employees.length,
         itemBuilder: (context, index) {
           final employee = employees[index];

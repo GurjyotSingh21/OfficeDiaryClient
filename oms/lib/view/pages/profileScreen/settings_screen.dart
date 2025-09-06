@@ -13,6 +13,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   final TextEditingController _searchController = TextEditingController();
   ThemeMode _selectedThemeMode = ThemeMode.system;
+  final FocusNode _searchFocusNode = FocusNode();
 
   @override
   void didChangeDependencies() {
@@ -46,8 +47,9 @@ class _SettingsPageState extends State<SettingsPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
             child: TextField(
+              focusNode: _searchFocusNode,
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: "Search settings",
@@ -67,12 +69,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               onChanged: (_) => setState(() {}),
-              onTapOutside: (_) => FocusScope.of(context).unfocus(),
+              onTapOutside: (_) => _searchFocusNode.unfocus(),
             ),
           ),
 
           Expanded(
             child: ListView(
+              padding: EdgeInsets.symmetric(horizontal: 30),
               children: [
                 // Theme option
                 if (_searchController.text.isEmpty ||

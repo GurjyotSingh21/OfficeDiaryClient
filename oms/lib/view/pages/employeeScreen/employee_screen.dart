@@ -89,7 +89,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         children: [
           // Search Bar
           Padding(
-            padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
             child: TextField(
               focusNode: _searchFocusNode,
               decoration: InputDecoration(

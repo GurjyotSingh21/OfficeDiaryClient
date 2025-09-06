@@ -28,6 +28,7 @@ class _ThemeSelectorPageState extends State<ThemeSelectorPage> {
     return Scaffold(
       appBar: AppBar(title: const Text("Choose Theme")),
       body: ListView(
+        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 16),
         children: [
           RadioListTile<ThemeMode>(
             title: const Text("System Default"),
