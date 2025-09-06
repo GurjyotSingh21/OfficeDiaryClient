@@ -140,6 +140,7 @@ import 'package:oms/view/pages/homeScreen/clockIn.dart';
 import 'package:oms/view/pages/homeScreen/notClockedIn.dart';
 import 'package:oms/view/pages/homeScreen/leave.dart';
 import 'package:oms/view/pages/homeScreen/welcome.dart';
+import 'package:oms/view/pages/profileScreen/my_account_screen.dart';
 import 'package:oms/view/pages/profileScreen/settings_screen.dart';
 import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
@@ -325,7 +326,16 @@ class AppGoRouter {
               GoRoute(
                 path: AppPath.profile,
                 name: PathName.profile,
-                builder: (context, state) => const AccountScreen(),
+                builder: (context, state) {
+                  final data = state.extra as Map<String, dynamic>?;
+
+                  return AccountScreen(
+                    name: data?['name'] ?? 'Guest User',
+                    role: data?['role'] ?? '',
+                    dob: data?['dob'] ?? '',
+                    image: data?['image'],
+                  );
+                },
                 routes: [
                   GoRoute(
                     path: AppPath.settings,
@@ -334,6 +344,20 @@ class AppGoRouter {
                       final onThemeChanged =
                           state.extra as ValueChanged<ThemeMode>;
                       return SettingsPage(onThemeChanged: onThemeChanged);
+                    },
+                  ),
+                  GoRoute(
+                    path: AppPath.myAccount,
+                    name: PathName.myAccount,
+                    builder: (context, state) {
+                      final data = state.extra as Map<String, dynamic>?;
+
+                      return MyAccountScreen(
+                        name: data?['name'] ?? '',
+                        role: data?['role'] ?? '',
+                        dob: data?['dob'] ?? '',
+                        image: data?['image'],
+                      );
                     },
                   ),
                 ],
