@@ -24,7 +24,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text("Task Details")),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+        padding: const EdgeInsets.all(20),
         child: ListView(
           children: [
             Text("Task Title", style: theme.textTheme.titleMedium),

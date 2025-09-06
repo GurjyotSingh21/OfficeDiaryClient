@@ -37,7 +37,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text("Create Employee")),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+        padding: const EdgeInsets.all(30),
         child: Form(
           key: _formKey,
           onChanged: () => setState(() {}),

@@ -126,10 +126,7 @@ class _AccountScreenState extends State<AccountScreen> {
             child: ListView(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 30,
-                    vertical: 16,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 30.0),
                   child: Column(
                     children: [
                       _buildMenuItem(

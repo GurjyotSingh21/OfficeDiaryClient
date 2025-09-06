@@ -47,7 +47,7 @@ class _SettingsPageState extends State<SettingsPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+            padding: const EdgeInsets.all(8.0),
             child: TextField(
               focusNode: _searchFocusNode,
               controller: _searchController,
@@ -75,7 +75,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: 30),
+              // padding: EdgeInsets.symmetric(horizontal: 30),
               children: [
                 // Theme option
                 if (_searchController.text.isEmpty ||
