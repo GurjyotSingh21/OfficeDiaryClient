@@ -19,6 +19,77 @@ class _TaskScreenState extends State<TaskScreen> {
 
   int _currentPage = 0;
 
+  Widget _buildProjectTile(String title) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.onPrimary,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface),
+      ),
+      child: ExpansionTile(
+        leading: const Icon(Icons.file_copy_outlined),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+        childrenPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 8,
+        ),
+        children: [
+          _buildStatusChip(
+            Icons.access_time,
+            "Todo",
+            Colors.red,
+            PathName.task, //trial Path (replace with actual path)
+          ),
+          const SizedBox(height: 8),
+          _buildStatusChip(
+            Icons.bar_chart,
+            "In Progress",
+            Colors.orange,
+            PathName.createEmployee,
+          ),
+          const SizedBox(height: 8),
+          _buildStatusChip(
+            Icons.check_circle,
+            "Completed",
+            Colors.green,
+            PathName.addTask,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusChip(
+    IconData icon,
+    String label,
+    Color color,
+    String pathname,
+  ) {
+    return GestureDetector(
+      onTap: () =>
+          context.goNamed(pathname), //Will pass correct path once created.
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.onPrimary,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: color),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(color: color, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   final List<Map<String, dynamic>> taskStatuses = [
     {
       "icon": Icons.track_changes,
@@ -102,39 +173,34 @@ class _TaskScreenState extends State<TaskScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              decoration: BoxDecoration(color: theme.colorScheme.primary),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: Text(
-                  'Projects',
-                  style: theme.textTheme.displayMedium?.copyWith(
-                    color: Colors.white,
+        surfaceTintColor: theme.colorScheme.primary,
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    "Projects",
+                    style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
                   ),
-                ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
               ),
-            ),
-            ListTile(title: const Text('All Tasks'), onTap: () {}),
-            ExpansionTile(
-              title: const Text("OMS"),
-              children: [
-                ListTile(title: const Text("To Do"), onTap: () {}),
-                ListTile(title: const Text("In Progress"), onTap: () {}),
-                ListTile(title: const Text("Completed"), onTap: () {}),
-              ],
-            ),
-            ExpansionTile(
-              title: const Text("Project Two"),
-              children: [
-                ListTile(title: const Text("To Do"), onTap: () {}),
-                ListTile(title: const Text("In Progress"), onTap: () {}),
-                ListTile(title: const Text("Completed"), onTap: () {}),
-              ],
-            ),
-          ],
+              const SizedBox(height: 16),
+
+              _buildProjectTile("Project One"),
+
+              // Repeat as needed
+              _buildProjectTile("Project Two"),
+              _buildProjectTile("Project Three"),
+              _buildProjectTile("Project Four"),
+            ],
+          ),
         ),
       ),
       appBar: AppBar(

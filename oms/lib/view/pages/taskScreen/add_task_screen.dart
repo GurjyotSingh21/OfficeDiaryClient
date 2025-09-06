@@ -15,6 +15,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final _descController = TextEditingController();
   DateTime? _selectedDate;
   String? _selectedEmployee;
+  String? _taskPriority;
 
   final List<String> employees = [
     "Williom Bison",
@@ -43,7 +44,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       _titleController.text.isNotEmpty &&
       _descController.text.isNotEmpty &&
       _selectedDate != null &&
-      _selectedEmployee != null;
+      _selectedEmployee != null &&
+      _taskPriority != null;
 
   void _submitTask() {
     if (_isFormValid) {
@@ -55,6 +57,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
             description: _descController.text,
             deadline: _selectedDate!,
             employee: _selectedEmployee!,
+            taskPriority: _taskPriority!,
           ),
         ),
       );
@@ -147,14 +150,17 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 🔹 Employee dropdown with search
               DropdownSearch<String>(
-                mode: Mode.form,
                 items: (filter, loadProps) => employees,
                 selectedItem: _selectedEmployee,
                 popupProps: const PopupProps.menu(
                   showSearchBox: true,
                   fit: FlexFit.loose,
+                  searchFieldProps: TextFieldProps(
+                    decoration: InputDecoration(
+                      labelText: "Search for an Employee",
+                    ),
+                  ),
                 ),
                 decoratorProps: DropDownDecoratorProps(
                   decoration: InputDecoration(
@@ -168,9 +174,27 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   setState(() => _selectedEmployee = value);
                 },
               ),
+
+              const SizedBox(height: 16),
+
+              DropdownSearch<String>(
+                items: (filter, loadProps) => ["High", "Medium", "Low"],
+                selectedItem: _taskPriority,
+                popupProps: const PopupProps.menu(fit: FlexFit.loose),
+                decoratorProps: DropDownDecoratorProps(
+                  decoration: InputDecoration(
+                    labelText: "Set Task Priority",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                onChanged: (value) {
+                  setState(() => _taskPriority = value);
+                },
+              ),
               const SizedBox(height: 24),
 
-              // 🔹 Action buttons
               Row(
                 children: [
                   Expanded(
@@ -202,13 +226,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         ),
                       ),
                       onPressed: _submitTask,
-                      //() {
-                      // Add task save logic here
-                      // debugPrint("Task Title: ${_titleController.text}");
-                      // debugPrint("Description: ${_descController.text}");
-                      // debugPrint("Deadline: $_selectedDate");
-                      // debugPrint("Employee: $_selectedEmployee");
-                      //},
                       child: Text(
                         "Add Task",
                         style: TextStyle(

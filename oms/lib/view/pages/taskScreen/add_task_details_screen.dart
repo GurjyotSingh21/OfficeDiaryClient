@@ -6,6 +6,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
   final String description;
   final DateTime deadline;
   final String employee;
+  final String taskPriority;
 
   const AddTaskDetailsScreen({
     Key? key,
@@ -13,6 +14,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
     required this.description,
     required this.deadline,
     required this.employee,
+    required this.taskPriority,
   }) : super(key: key);
 
   @override
@@ -25,20 +27,20 @@ class AddTaskDetailsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: ListView(
           children: [
-            Text("Task Title", style: theme.textTheme.headlineMedium),
+            Text("Task Title", style: theme.textTheme.titleMedium),
             TextField(
               controller: TextEditingController(text: title),
               readOnly: true,
             ),
             const SizedBox(height: 16),
-            Text("Task Description", style: theme.textTheme.headlineMedium),
+            Text("Task Description", style: theme.textTheme.titleMedium),
             TextField(
               controller: TextEditingController(text: description),
               readOnly: true,
               maxLines: 4,
             ),
             const SizedBox(height: 16),
-            Text("Task Deadline", style: theme.textTheme.headlineMedium),
+            Text("Task Deadline", style: theme.textTheme.titleMedium),
             TextField(
               controller: TextEditingController(
                 text: "${deadline.day}/${deadline.month}/${deadline.year}",
@@ -46,7 +48,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
               readOnly: true,
             ),
             const SizedBox(height: 16),
-            Text("Task will assign to", style: theme.textTheme.headlineMedium),
+            Text("Task will assign to", style: theme.textTheme.titleMedium),
             ListTile(
               tileColor: theme.brightness == Brightness.light
                   ? Colors.grey.shade100
@@ -64,6 +66,12 @@ class AddTaskDetailsScreen extends StatelessWidget {
               title: Text(employee),
               subtitle: const Text("Product Engineer"),
             ),
+            const SizedBox(height: 16),
+            Text("Task Priority", style: theme.textTheme.titleMedium),
+            TextField(
+              controller: TextEditingController(text: taskPriority),
+              readOnly: true,
+            ),
             const SizedBox(height: 24),
             Row(
               children: [
@@ -76,7 +84,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
                             : theme.colorScheme.primary,
                       ),
                     ),
-                    onPressed: () => context.pop(),
+                    onPressed: () {},
                     child: const Text(
                       "Save as draft",
                       style: TextStyle(color: Colors.white),
