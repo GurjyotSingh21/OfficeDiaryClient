@@ -139,9 +139,6 @@ class _FluidCardState extends State<FluidCard> {
                                   Expanded(
                                     flex: 2,
                                     child: Card(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.8,
-                                      ),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.only(
                                           topLeft: Radius.circular(42),
