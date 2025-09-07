@@ -13,6 +13,7 @@ class AppPath {
   static const clockIn = "clockIn";
   static const leave = "leave";
   static const settings = "settings";
+  static const myAccount = "myAccount";
 }
 
 class PathName {
@@ -30,4 +31,5 @@ class PathName {
   static const clockIn = "clockIn";
   static const leave = "leave";
   static const settings = "settings";
+  static const myAccount = "myAccount";
 }

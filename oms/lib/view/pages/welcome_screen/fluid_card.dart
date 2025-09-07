@@ -10,6 +10,7 @@ class FluidCard extends StatefulWidget {
   final String title;
   final String subtitle;
   final bool login;
+  final int step;
 
   const FluidCard({
     super.key,
@@ -17,6 +18,7 @@ class FluidCard extends StatefulWidget {
     this.title = "",
     required this.subtitle,
     required this.altColor,
+    required this.step,
     this.login = false,
   });
 
@@ -43,151 +45,243 @@ class _FluidCardState extends State<FluidCard> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (_, constraints) {
-        var time = DateTime.now().millisecondsSinceEpoch / 2000;
-        var scaleX = 1.2 + sin(time) * .05;
-        var scaleY = 1.2 + cos(time) * .07;
-        var offsetY = 20 + cos(time) * 20;
-        final width = constraints.maxWidth;
-        final height = constraints.maxHeight;
-        return Stack(
-          alignment: Alignment.center,
-          fit: StackFit.expand,
-          children: <Widget>[
-            Transform.translate(
-              offset: Offset(
-                -(scaleX - 1) / 2 * width,
-                -(scaleY - 1) / 2 * height + offsetY,
-              ),
-              child: Transform(
-                transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
-                child: Image.asset(
-                  'images/Bg-${widget.color}.png',
-                  fit: BoxFit.cover,
+    return SafeArea(
+      bottom: false,
+      left: false,
+      right: false,
+      child: LayoutBuilder(
+        builder: (_, constraints) {
+          var time = DateTime.now().millisecondsSinceEpoch / 2000;
+          var scaleX = 1.2 + sin(time) * .05;
+          var scaleY = 1.2 + cos(time) * .07;
+          var offsetY = 20 + cos(time) * 20;
+          final width = constraints.maxWidth;
+          final height = constraints.maxHeight;
+          return Stack(
+            alignment: Alignment.center,
+            fit: StackFit.expand,
+            children: <Widget>[
+              Transform.translate(
+                offset: Offset(
+                  -(scaleX - 1) / 2 * width,
+                  -(scaleY - 1) / 2 * height + offsetY,
+                ),
+                child: Transform(
+                  transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
+                  child: Image.asset(
+                    'images/Bg-${widget.color}.png',
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
-            ),
-            Container(
-              alignment: Alignment.center,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 75.0, bottom: 25.0),
+              Container(
+                alignment: Alignment.center,
                 child: Column(
                   children: <Widget>[
-                    //Top Image
-                    Expanded(
-                      flex: 3,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                        child: Image.asset(
-                          'images/Illustration-${widget.color}.png',
-                          fit: BoxFit.contain,
-                        ),
+                    // Top section with logo and skip button
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Image.asset(
+                            'assets/logos/primedesk_logo.png',
+                            height: 40,
+                          ),
+                          if (!widget.login) ...[
+                            TextButton(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => LoginScreen(),
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                "Skip",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16.0,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Lexend',
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-
-                    //Slider circles
-                    SizedBox(
-                      height: 14,
-                      child: Image.asset('images/Slider-${widget.color}.png'),
-                    ),
-
-                    //Bottom content
+                    // Main content
                     Expanded(
-                      flex: 2,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                        child: _buildBottomContent(),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 0.0,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment
+                                    .stretch, // Stretch content horizontally
+                                children: <Widget>[
+                                  Expanded(
+                                    flex: 3,
+                                    child: Image.asset(
+                                      'images/Illustration-${widget.color}.png',
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                  // Bottom card content
+                                  Expanded(
+                                    flex: 2,
+                                    child: Card(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.only(
+                                          topLeft: Radius.circular(42),
+                                          topRight: Radius.circular(42),
+                                          bottomLeft: Radius.zero,
+                                          bottomRight: Radius.zero,
+                                        ),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 40,
+                                          horizontal: 16,
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: <Widget>[
+                                            Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                  widget.title,
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    height: 1.2,
+                                                    fontSize: 30.0,
+                                                    fontFamily: 'MarcellusSC',
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.black87,
+                                                  ),
+                                                ),
+                                                SizedBox(height: 16),
+                                                Text(
+                                                  widget.subtitle,
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    fontSize: 14.0,
+                                                    fontWeight: FontWeight.w300,
+                                                    fontFamily: 'Lexend',
+                                                    color: Colors.black54,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: [
+                                                if (widget.step != 3) ...[
+                                                  Text(
+                                                    'Step ${widget.step} of 3',
+                                                    textAlign: TextAlign.center,
+                                                    style: TextStyle(
+                                                      fontSize: 14.0,
+                                                      color: Colors.black54,
+                                                    ),
+                                                  ),
+                                                  SizedBox(height: 8),
+                                                  SizedBox(
+                                                    height: 14,
+                                                    child: Image.asset(
+                                                      'images/Slider-${widget.color}.png',
+                                                    ),
+                                                  ),
+                                                ],
+                                                SizedBox(height: 24),
+                                                if (!widget.login)
+                                                  Text(
+                                                    'Swipe →',
+                                                    textAlign: TextAlign.center,
+                                                    style: TextStyle(
+                                                      fontSize: 16.0,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                if (widget.login) ...[
+                                                  SizedBox(
+                                                    width: double.infinity,
+                                                    child: ElevatedButton(
+                                                      onPressed: () {
+                                                        Navigator.push(
+                                                          context,
+                                                          MaterialPageRoute(
+                                                            builder: (context) =>
+                                                                LoginScreen(),
+                                                          ),
+                                                        );
+                                                      },
+                                                      style: ElevatedButton.styleFrom(
+                                                        elevation: 3,
+                                                        backgroundColor:
+                                                            AppTheme
+                                                                .primaryColor,
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              vertical: 12.0,
+                                                            ),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                16,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                      child: const Text(
+                                                        'Let\'s go',
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: TextStyle(
+                                                          fontSize: 18,
+                                                          fontWeight:
+                                                              FontWeight.normal,
+                                                          color: Colors.white,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildBottomContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: <Widget>[
-        Text(
-          widget.title,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            height: 1.2,
-            fontSize: 30.0,
-            fontFamily: 'MarcellusSC',
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        Text(
-          widget.subtitle,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 14.0,
-            fontWeight: FontWeight.w300,
-            fontFamily: 'Lexend',
-            color: Colors.white.withValues(alpha: 0.7),
-          ),
-        ),
-        if (!widget.login) ...[
-          SizedBox(height: 20),
-          Row(
-            children: [
-              Spacer(),
-              ElevatedButton(
-                style: ButtonStyle(
-                  backgroundColor: MaterialStateProperty.all(widget.altColor),
-                ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => LoginScreen()),
-                  );
-                },
-                child: Text("Skip", style: TextStyle(color: Colors.white)),
-              ),
             ],
-          ),
-        ],
-
-        if (widget.login) ...[
-          SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: () {
-              // Handle login button press
-              // Navigator.pushNamed(context, '/login');
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => LoginScreen()),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              elevation: 3,
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text(
-              'Next',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8.0),
-        ],
-      ],
+          );
+        },
+      ),
     );
   }
 }
