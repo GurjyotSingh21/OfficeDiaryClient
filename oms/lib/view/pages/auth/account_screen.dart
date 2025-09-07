@@ -200,7 +200,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   },
                 ),
                 _divider(),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   value: _notificationsEnabled,
                   onChanged: (value) {
                     setState(() => _notificationsEnabled = value);
@@ -208,6 +208,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   secondary: const Icon(Icons.notifications_outlined),
                   title: const Text("Notifications"),
                   contentPadding: EdgeInsets.zero,
+                  activeTrackColor: Colors.deepPurpleAccent,
                 ),
                 _divider(),
                 _buildMenuItem(
