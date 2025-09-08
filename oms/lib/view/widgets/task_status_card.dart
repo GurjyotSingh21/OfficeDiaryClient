@@ -31,7 +31,7 @@ class TaskStatusCard extends StatelessWidget {
         children: [
           Icon(
             icon,
-            color: color, // 👈 adapts
+            color: color, // adapts
           ),
           Text(
             "$count",
@@ -40,7 +40,7 @@ class TaskStatusCard extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             title,
             style: theme.textTheme.bodyMedium?.copyWith(

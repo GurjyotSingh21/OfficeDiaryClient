@@ -100,9 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: Image.asset(
-          "assets/logos/welcome_logo.png",
-        ),
+        leading: Image.asset("assets/logos/welcome_logo.png"),
         title: Text(
           'PrimeDesk',
           style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
@@ -154,6 +152,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         case "Leave":
                           context.goNamed(AppPath.leave);
                           break;
+                        case "Break":
+                          context.goNamed(AppPath.breakTime);
+                        case "Overtime In":
+                          context.goNamed(AppPath.overtime);
                         // Add more cases as needed
                         default:
                           ScaffoldMessenger.of(context).showSnackBar(

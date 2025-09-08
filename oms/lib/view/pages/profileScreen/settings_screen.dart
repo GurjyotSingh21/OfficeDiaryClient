@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/router.dart';
 import 'theme_selector_page.dart'; // new file for selecting theme
 
 class SettingsPage extends StatefulWidget {
@@ -83,17 +85,29 @@ class _SettingsPageState extends State<SettingsPage> {
                       _searchController.text.toLowerCase(),
                     ))
                   ListTile(
-                    title: const Text("Theme"),
-                    // subtitle: Text(
-                    //   _selectedThemeMode == ThemeMode.system
-                    //       ? "System default"
-                    //       : _selectedThemeMode == ThemeMode.light
-                    //       ? "Light"
-                    //       : "Dark",
-                    // ),
+                    title: const Text("Reset Password"),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: _openThemeSelector,
+                    onTap: () => context.pushNamed(PathName.resetPassword),
                   ),
+                ListTile(
+                  title: const Text("Theme"),
+                  // subtitle: Text(
+                  //   _selectedThemeMode == ThemeMode.light
+                  //       ? "Light"
+                  //       : _selectedThemeMode == ThemeMode.system
+                  //       ? "System default"
+                  //       : _selectedThemeMode == ThemeMode.dark
+                  //       ? "Dark"
+                  //       : "",
+                  // ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _openThemeSelector,
+                ),
+                ListTile(
+                  title: const Text("Notification"),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _openThemeSelector,
+                ),
               ],
             ),
           ),

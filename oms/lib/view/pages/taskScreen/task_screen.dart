@@ -96,28 +96,24 @@ class _TaskScreenState extends State<TaskScreen> {
       "title": "Total Tasks",
       "count": 24,
       "color": Colors.blue,
-      "userImageUrls": null,
     },
     {
       "icon": Icons.access_time,
       "title": "To-Do",
       "count": 4,
       "color": Colors.red,
-      "userImageUrls": null,
     },
     {
       "icon": Icons.trending_up_sharp,
       "title": "In Progress",
       "count": 24,
       "color": Colors.orange,
-      "userImageUrls": null,
     },
     {
       "icon": Icons.verified,
       "title": "Completed",
       "count": 10,
       "color": Colors.green,
-      "userImageUrls": null,
     },
   ];
 
@@ -266,8 +262,8 @@ class _TaskScreenState extends State<TaskScreen> {
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   childAspectRatio: 1.5,
-                  crossAxisSpacing: 15,
-                  mainAxisSpacing: 15,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
                 ),
                 itemCount: taskStatuses.length,
                 itemBuilder: (context, index) {

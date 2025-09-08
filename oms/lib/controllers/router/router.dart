@@ -12,7 +12,10 @@ class AppPath {
   static const notClockedIn = "notClockedIn";
   static const clockIn = "clockIn";
   static const leave = "leave";
+  static const breakTime = "break";
+  static const overtime = "overtime";
   static const settings = "settings";
+  static const resetPassword = "resetPassword";
   static const myAccount = "myAccount";
 }
 
@@ -30,6 +33,9 @@ class PathName {
   static const notClockedIn = "notClockedIn";
   static const clockIn = "clockIn";
   static const leave = "leave";
+  static const breakTime = "break";
+  static const overtime = "overtime";
   static const settings = "settings";
+  static const resetPassword = "resetPassword";
   static const myAccount = "myAccount";
 }
