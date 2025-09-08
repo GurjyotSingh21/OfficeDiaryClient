@@ -136,7 +136,7 @@ class _FluidCardState extends State<FluidCard> {
                                     ),
                                   ),
                                   // Bottom card content
-                                  Expanded(
+                                  Flexible(
                                     flex: 2,
                                     child: Card(
                                       shape: RoundedRectangleBorder(
@@ -149,7 +149,7 @@ class _FluidCardState extends State<FluidCard> {
                                       ),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
-                                          vertical: 40,
+                                          vertical: 20,
                                           horizontal: 16,
                                         ),
                                         child: Column(
@@ -170,7 +170,9 @@ class _FluidCardState extends State<FluidCard> {
                                                     fontSize: 30.0,
                                                     fontFamily: 'MarcellusSC',
                                                     fontWeight: FontWeight.bold,
-                                                    color: Colors.black87,
+                                                    color: Theme.of(
+                                                      context,
+                                                    ).colorScheme.onSurface,
                                                   ),
                                                 ),
                                                 SizedBox(height: 16),
@@ -181,7 +183,9 @@ class _FluidCardState extends State<FluidCard> {
                                                     fontSize: 14.0,
                                                     fontWeight: FontWeight.w300,
                                                     fontFamily: 'Lexend',
-                                                    color: Colors.black54,
+                                                    color: Theme.of(
+                                                      context,
+                                                    ).colorScheme.onSurface,
                                                   ),
                                                 ),
                                               ],
@@ -196,7 +200,9 @@ class _FluidCardState extends State<FluidCard> {
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
                                                       fontSize: 14.0,
-                                                      color: Colors.black54,
+                                                      color: Theme.of(
+                                                        context,
+                                                      ).colorScheme.onSurface,
                                                     ),
                                                   ),
                                                   SizedBox(height: 8),
