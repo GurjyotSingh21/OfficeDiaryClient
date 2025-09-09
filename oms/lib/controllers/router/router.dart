@@ -14,8 +14,11 @@ class AppPath {
   static const leave = "leave";
   static const breakTime = "break";
   static const overtime = "overtime";
+  static const helpSupport = "helpSupport";
+  static const about = "about";
   static const settings = "settings";
   static const resetPassword = "resetPassword";
+  static const notification = "notification";
   static const myAccount = "myAccount";
 }
 
@@ -35,7 +38,10 @@ class PathName {
   static const leave = "leave";
   static const breakTime = "break";
   static const overtime = "overtime";
+  static const helpSupport = "helpSupport";
+  static const about = "about";
   static const settings = "settings";
   static const resetPassword = "resetPassword";
+  static const notification = "notification";
   static const myAccount = "myAccount";
 }

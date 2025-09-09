@@ -79,16 +79,11 @@ class _SettingsPageState extends State<SettingsPage> {
             child: ListView(
               // padding: EdgeInsets.symmetric(horizontal: 30),
               children: [
-                // Theme option
-                if (_searchController.text.isEmpty ||
-                    "theme dark light mode".contains(
-                      _searchController.text.toLowerCase(),
-                    ))
-                  ListTile(
-                    title: const Text("Reset Password"),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.pushNamed(PathName.resetPassword),
-                  ),
+                ListTile(
+                  title: const Text("Reset Password"),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.pushNamed(PathName.resetPassword),
+                ),
                 ListTile(
                   title: const Text("Theme"),
                   // subtitle: Text(
@@ -106,7 +101,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ListTile(
                   title: const Text("Notification"),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: _openThemeSelector,
+                  onTap: () => context.pushNamed(PathName.notification),
                 ),
               ],
             ),

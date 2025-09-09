@@ -15,7 +15,10 @@ import 'package:oms/view/pages/homeScreen/notClockedIn.dart';
 import 'package:oms/view/pages/homeScreen/leave.dart';
 import 'package:oms/view/pages/homeScreen/overtime.dart';
 import 'package:oms/view/pages/homeScreen/welcome.dart';
+import 'package:oms/view/pages/profileScreen/about_screen.dart';
+import 'package:oms/view/pages/profileScreen/help_and_support_screen.dart';
 import 'package:oms/view/pages/profileScreen/my_account_screen.dart';
+import 'package:oms/view/pages/profileScreen/notification_page.dart';
 import 'package:oms/view/pages/profileScreen/password_reset_page.dart';
 import 'package:oms/view/pages/profileScreen/settings_screen.dart';
 import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
@@ -237,6 +240,12 @@ class AppGoRouter {
                         name: PathName.resetPassword,
                         builder: (context, state) => const PasswordResetPage(),
                       ),
+                      GoRoute(
+                        path: AppPath.notification,
+                        name: PathName.notification,
+                        builder: (context, state) =>
+                            const NotificationPreferencesScreen(),
+                      ),
                     ],
                   ),
                   GoRoute(
@@ -252,6 +261,16 @@ class AppGoRouter {
                         image: data?['image'],
                       );
                     },
+                  ),
+                  GoRoute(
+                    path: AppPath.helpSupport,
+                    name: PathName.helpSupport,
+                    builder: (context, state) => const HelpAndSupportScreen(),
+                  ),
+                  GoRoute(
+                    path: AppPath.about,
+                    name: PathName.about,
+                    builder: (context, state) => const AboutPrimeDeskScreen(),
                   ),
                 ],
               ),
