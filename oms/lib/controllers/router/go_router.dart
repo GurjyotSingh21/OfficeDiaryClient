@@ -25,27 +25,34 @@ import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:oms/view/pages/employeeScreen/employee_screen.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-class GoRouterRefreshStream extends ChangeNotifier {
-  GoRouterRefreshStream(Stream<AuthState> stream) {
-    notifyListeners();
-    _subscription = stream.asBroadcastStream().listen((_) {
-      notifyListeners();
-    });
+class AuthNotifier extends ChangeNotifier {
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
+  bool _isLoggedIn = false;
+
+  bool get isLoggedIn => _isLoggedIn;
+
+  AuthNotifier() {
+    _checkLoginStatus();
   }
-  late final StreamSubscription<AuthState> _subscription;
 
-  @override
-  void dispose() {
-    _subscription.cancel();
-    super.dispose();
+  Future<void> _checkLoginStatus() async {
+    final token = await _storage.read(key: 'jwt_token');
+    _isLoggedIn = token != null;
+    notifyListeners();
+  }
+
+  void updateLoginStatus(bool loggedIn) {
+    _isLoggedIn = loggedIn;
+    notifyListeners();
   }
 }
 
 class AppGoRouter {
   static GoRouter get router => _goRouter;
+  static AuthNotifier get authNotifier => _authNotifier;
 
   static final _rootNavigatorKey = GlobalKey<NavigatorState>();
   static final _shellNavigatorHomeKey = GlobalKey<NavigatorState>(
@@ -61,31 +68,31 @@ class AppGoRouter {
     debugLabel: 'profile',
   );
 
+  static final AuthNotifier _authNotifier = AuthNotifier();
+
   static final GoRouter _goRouter = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppPath.splash,
     debugLogDiagnostics: true,
 
     /// 👇 Make router rebuild when auth state changes
-    refreshListenable: GoRouterRefreshStream(
-      Supabase.instance.client.auth.onAuthStateChange,
-    ),
+    refreshListenable: _authNotifier,
 
     /// 👇 Control access
     redirect: (context, state) {
-      final user = Supabase.instance.client.auth.currentUser;
+      final isLoggedIn = _authNotifier.isLoggedIn;
       final loggingIn = state.uri.toString() == AppPath.auth;
       final onSplash = state.uri.toString() == AppPath.splash;
 
       // 👇 If on splash, let SplashScreen decide what to do
       if (onSplash) return null;
 
-      if (user == null) {
+      if (!isLoggedIn) {
         // User not logged in → force login
         return loggingIn ? null : AppPath.auth;
       }
 
-      if (user != null && loggingIn) {
+      if (isLoggedIn && loggingIn) {
         // Already logged in → send to home
         return AppPath.home;
       }
