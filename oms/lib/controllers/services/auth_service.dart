@@ -21,8 +21,11 @@ class AuthService {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final token = data['token'];
+        final role = data['user']['role'];
         await _storage.write(key: tokenKey, value: token);
-        AppGoRouter.authNotifier.updateLoginStatus(true);
+        await _storage.write(key: 'user_role', value: role);
+        AppGoRouter.authNotifier.updateLoginStatus(true, role);
+
         return null; // Success
       } else if (response.statusCode == 403) {
         final data = jsonDecode(response.body);
@@ -40,7 +43,8 @@ class AuthService {
   Future<String?> logout() async {
     try {
       await _storage.delete(key: tokenKey);
-      AppGoRouter.authNotifier.updateLoginStatus(false);
+      await _storage.delete(key: 'user_role');
+      AppGoRouter.authNotifier.updateLoginStatus(false, '');
       return null;
     } catch (e) {
       return 'Error logging out: $e';

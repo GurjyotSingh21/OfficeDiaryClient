@@ -1,5 +1,6 @@
 class AppPath {
   static const home = "/home";
+  static const empHome = "/empHome";
   static const profile = "/profile";
   static const task = "/task";
   static const addTask = "addTask";
@@ -24,6 +25,7 @@ class AppPath {
 
 class PathName {
   static const home = "home";
+  static const empHome = "empHome";
   static const profile = "profile";
   static const task = "task";
   static const addTask = "addTask";

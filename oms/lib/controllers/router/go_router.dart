@@ -5,8 +5,10 @@ import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/auth_instance.dart';
 import 'package:oms/model/task_model.dart';
 import 'package:oms/view/navigation_screen.dart';
+import 'package:oms/view/pages/Emp_User/user_employee.dart';
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
+import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/pages/employeeScreen/create_employee_screen.dart';
 import 'package:oms/view/pages/homeScreen/break.dart';
 import 'package:oms/view/pages/homeScreen/home_screen.dart';
@@ -31,8 +33,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 class AuthNotifier extends ChangeNotifier {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   bool _isLoggedIn = false;
-
+  String? _userRole;
   bool get isLoggedIn => _isLoggedIn;
+  String? get userRole => _userRole;
 
   AuthNotifier() {
     _checkLoginStatus();
@@ -40,12 +43,17 @@ class AuthNotifier extends ChangeNotifier {
 
   Future<void> _checkLoginStatus() async {
     final token = await _storage.read(key: 'jwt_token');
+    final role = await _storage.read(key: 'user_role');
+
     _isLoggedIn = token != null;
+    _userRole = role;
     notifyListeners();
   }
 
-  void updateLoginStatus(bool loggedIn) {
+  void updateLoginStatus(bool loggedIn, String role) async {
     _isLoggedIn = loggedIn;
+    _userRole = role;
+    await _storage.write(key: 'user_role', value: role);
     notifyListeners();
   }
 }
@@ -56,7 +64,7 @@ class AppGoRouter {
 
   static final _rootNavigatorKey = GlobalKey<NavigatorState>();
   static final _shellNavigatorHomeKey = GlobalKey<NavigatorState>(
-    debugLabel: 'home',
+    debugLabel: _authNotifier.userRole == 'admin' ? 'home' : 'empHome',
   );
   static final _shellNavigatorTaskKey = GlobalKey<NavigatorState>(
     debugLabel: 'task',
@@ -81,6 +89,7 @@ class AppGoRouter {
     /// 👇 Control access
     redirect: (context, state) {
       final isLoggedIn = _authNotifier.isLoggedIn;
+      //final role = _authNotifier.userRole;
       final loggingIn = state.uri.toString() == AppPath.auth;
       final onSplash = state.uri.toString() == AppPath.splash;
 
@@ -93,8 +102,12 @@ class AppGoRouter {
       }
 
       if (isLoggedIn && loggingIn) {
-        // Already logged in → send to home
-        return AppPath.home;
+        // if (role == 'admin')
+        // {
+        return AppPath.home; // Already logged in → send to home
+        // } else {
+        //   return AppPath.empHome;
+        // }
       }
 
       return null;
@@ -121,10 +134,11 @@ class AppGoRouter {
       StatefulShellRoute.indexedStack(
         parentNavigatorKey: _rootNavigatorKey,
         branches: [
-          /// Home Branch
+          /// Admin Home Branch
           StatefulShellBranch(
             navigatorKey: _shellNavigatorHomeKey,
             routes: [
+              //if (_authNotifier.userRole == 'admin') ...[
               GoRoute(
                 path: AppPath.home,
                 name: PathName.home,
@@ -162,6 +176,13 @@ class AppGoRouter {
                   ),
                 ],
               ),
+              // ] else ...[
+              //   GoRoute(
+              //     path: AppPath.empHome,
+              //     name: PathName.empHome,
+              //     builder: (context, state) => const UserEmployeeScreen(),
+              //   ),
+              // ],
             ],
           ),
 

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/scheduler.dart';
 import 'package:oms/themes/theme.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class FluidCard extends StatefulWidget {
   final String color;
@@ -90,7 +91,15 @@ class _FluidCardState extends State<FluidCard> {
                           ),
                           if (!widget.login) ...[
                             TextButton(
-                              onPressed: () {
+                              onPressed: () async {
+                                final storage = const FlutterSecureStorage();
+                                await storage.write(
+                                  key: 'seen_onboarding',
+                                  value: 'true',
+                                );
+                                // if (!context.mounted) {
+                                //   return;
+                                // }
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -120,8 +129,8 @@ class _FluidCardState extends State<FluidCard> {
                         children: [
                           Expanded(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 0.0,
+                              padding: EdgeInsetsDirectional.symmetric(
+                                horizontal: 0,
                               ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -139,10 +148,11 @@ class _FluidCardState extends State<FluidCard> {
                                   Flexible(
                                     flex: 2,
                                     child: Card(
+                                      margin: EdgeInsetsGeometry.zero,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.only(
-                                          topLeft: Radius.circular(42),
-                                          topRight: Radius.circular(42),
+                                          topLeft: Radius.circular(69),
+                                          topRight: Radius.circular(69),
                                           bottomLeft: Radius.zero,
                                           bottomRight: Radius.zero,
                                         ),
@@ -228,7 +238,17 @@ class _FluidCardState extends State<FluidCard> {
                                                   SizedBox(
                                                     width: double.infinity,
                                                     child: ElevatedButton(
-                                                      onPressed: () {
+                                                      onPressed: () async {
+                                                        final storage =
+                                                            const FlutterSecureStorage();
+                                                        await storage.write(
+                                                          key:
+                                                              'seen_onboarding',
+                                                          value: 'true',
+                                                        );
+                                                        // if (!context.mounted) {
+                                                        //   return;
+                                                        // }
                                                         Navigator.push(
                                                           context,
                                                           MaterialPageRoute(
