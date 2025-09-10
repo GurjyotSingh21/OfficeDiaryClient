@@ -29,8 +29,6 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   final AuthService _authService = AuthService();
 
-  bool _notificationsEnabled = false;
-
   // Profile data (default values)
   String _name = "Tonald Drump";
   String _role = "Developer";
@@ -200,29 +198,18 @@ class _AccountScreenState extends State<AccountScreen> {
                   },
                 ),
                 _divider(),
-                SwitchListTile.adaptive(
-                  value: _notificationsEnabled,
-                  onChanged: (value) {
-                    setState(() => _notificationsEnabled = value);
-                  },
-                  secondary: const Icon(Icons.notifications_outlined),
-                  title: const Text("Notifications"),
-                  contentPadding: EdgeInsets.zero,
-                  activeTrackColor: Colors.deepPurpleAccent,
+                _buildMenuItem(
+                  context,
+                  icon: Icons.info_outline,
+                  title: "Help & Support",
+                  onTap: () => context.goNamed(PathName.helpSupport),
                 ),
                 _divider(),
                 _buildMenuItem(
                   context,
                   icon: Icons.info_outline,
                   title: "About PrimeDesk",
-                  onTap: () {
-                    showAwesomeSnackBar(
-                      context,
-                      "Info",
-                      "About tapped!",
-                      ContentType.help,
-                    );
-                  },
+                  onTap: () => context.goNamed(PathName.about),
                 ),
                 _divider(),
                 _buildMenuItem(
@@ -277,12 +264,8 @@ class _AccountScreenState extends State<AccountScreen> {
                                   "You have been signed out.",
                                   ContentType.success,
                                 );
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const LoginScreen(),
-                                  ),
-                                );
+                                if (!mounted) return;
+                                context.goNamed(AppPath.auth);
                               } else {
                                 showAwesomeSnackBar(
                                   context,

@@ -213,8 +213,8 @@ class _LoginFormState extends State<_LoginForm> {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your password';
                   }
-                  if (value.length < 6) {
-                    return 'Password must be at least 6 characters long';
+                  if (value.length < 3) {
+                    return 'Password must be at least 3 characters long';
                   }
                   return null;
                 },

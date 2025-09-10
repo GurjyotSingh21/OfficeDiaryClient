@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/model/statusCard.dart';
+import 'package:oms/view/pages/Emp_User/user_employee.dart';
 import 'package:oms/view/pages/homeScreen/employee_graph.dart';
 import 'package:oms/view/pages/homeScreen/hoursWorkedCard.dart';
 import 'package:oms/view/widgets/status_card.dart';
@@ -100,9 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: Image.asset(
-          "assets/logos/welcome_logo.png",
-        ),
+        leading: Image.asset("assets/logos/welcome_logo.png"),
         title: Text(
           'PrimeDesk',
           style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
@@ -154,6 +153,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         case "Leave":
                           context.goNamed(AppPath.leave);
                           break;
+                        case "Break":
+                          context.goNamed(AppPath.breakTime);
+                        case "Overtime In":
+                          context.goNamed(AppPath.overtime);
                         // Add more cases as needed
                         default:
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -197,6 +200,14 @@ class _HomeScreenState extends State<HomeScreen> {
               const EmployeeGraph(),
               const SizedBox(height: 16),
               HoursWorkedCard(),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () {
+                  // context.goNamed(UserEmployeeScreen.routeName);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const UserEmployeeScreen()));
+                },
+                child: const Text("Go to User Employee Screen"),
+              ),
             ],
           ),
         ),

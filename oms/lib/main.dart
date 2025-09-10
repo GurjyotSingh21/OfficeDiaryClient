@@ -1,18 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:oms/controllers/router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:oms/themes/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await Supabase.initialize(
-    anonKey:
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhjZXFodmxhdGxqbWptZmN5a3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTYxMTAwNjksImV4cCI6MjA3MTY4NjA2OX0.KT3e6gTzqO3C2MuBfNGxxc-CWCCTbBvHCcVTYHyr45M",
-    url: "https://xceqhvlatljmjmfcykqy.supabase.co",
-  );
 
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Load saved theme preference
