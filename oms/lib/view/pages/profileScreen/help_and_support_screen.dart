@@ -58,7 +58,7 @@ class HelpAndSupportScreen extends StatelessWidget {
               text: 'Connect us with WhatsApp',
               onTap: () {
                 openWhatsApp(
-                  "918830620995", //replace with actual help number
+                  "18002428478", //replace with actual help number
                   "Hello, I need help with the app!",
                 );
               },

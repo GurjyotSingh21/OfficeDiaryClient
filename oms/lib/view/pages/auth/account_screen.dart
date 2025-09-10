@@ -264,12 +264,8 @@ class _AccountScreenState extends State<AccountScreen> {
                                   "You have been signed out.",
                                   ContentType.success,
                                 );
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const LoginScreen(),
-                                  ),
-                                );
+                                if (!mounted) return;
+                                context.goNamed(AppPath.auth);
                               } else {
                                 showAwesomeSnackBar(
                                   context,

@@ -23,10 +23,13 @@ class _SplashScreenState extends State<SplashScreen> {
       if (!mounted) return;
 
       final token = await _storage.read(key: 'jwt_token');
+      final role = await _storage.read(key: 'user_role');
       if (token == null) {
         context.go(AppPath.auth);
-      } else {
+      } else if (role == 'admin') {
         context.go(AppPath.home);
+      } else {
+        context.go(AppPath.empHome);
       }
     });
   }
