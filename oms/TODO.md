@@ -22,5 +22,5 @@
 - All Supabase references removed and replaced with backend API calls
 - JWT token storage implemented with flutter_secure_storage
 - AuthNotifier added for reactive auth state management
-- Router updated to use token-based authentication
+- Router updated to use token-based & role-based authentication
 - Ready for testing with backend API

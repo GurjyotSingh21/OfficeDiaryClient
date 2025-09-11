@@ -3,24 +3,13 @@ import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:oms/main.dart';
 import 'package:oms/controllers/services/auth_service.dart';
-import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/widgets/snackbars.dart';
+import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:go_router/go_router.dart';
 
 class AccountScreen extends StatefulWidget {
-  final String name;
-  final String role;
-  final String dob;
-  final File? image;
-
-  const AccountScreen({
-    super.key,
-    required this.name,
-    required this.role,
-    required this.dob,
-    this.image,
-  });
+  const AccountScreen({super.key});
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -29,15 +18,19 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   final AuthService _authService = AuthService();
 
-  // Profile data (default values)
-  String _name = "Tonald Drump";
-  String _role = "Developer";
-  String _dob = "01/01/2000";
+  // Local profile image (in case user updates inside app)
   File? _profileImage;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    // 👇 Pull from AuthNotifier
+    final auth = AppGoRouter.authNotifier;
+    final user = auth.user;
+    final displayName = user?['displayName'] ?? "User";
+    final role = auth.userRole ?? "Unknown";
+    final dob = user?['dob'] ?? "01/01/2000";
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -84,47 +77,6 @@ class _AccountScreenState extends State<AccountScreen> {
                               ),
                       ),
                     ),
-
-                    // Edit button -> Go to MyAccountScreen
-                    // Container(
-                    //   width: 33,
-                    //   height: 33,
-                    //   decoration: BoxDecoration(
-                    //     borderRadius: BorderRadius.circular(10),
-                    //     color: theme.colorScheme.primary,
-                    //   ),
-                    //   child: IconButton(
-                    //     icon: const Icon(
-                    //       Icons.mode_edit_outlined,
-                    //       color: Colors.white,
-                    //       size: 22,
-                    //     ),
-                    //     onPressed: () {
-                    //       context
-                    //           .pushNamed(
-                    //             PathName.myAccount,
-                    //             extra: {
-                    //               "name": _name,
-                    //               "role": _role,
-                    //               "dob": _dob,
-                    //               "image": _profileImage,
-                    //             },
-                    //           )
-                    //           .then((value) {
-                    //             if (value != null && mounted) {
-                    //               final data = value as Map<String, dynamic>;
-
-                    //               setState(() {
-                    //                 _name = data["name"];
-                    //                 _role = data["role"];
-                    //                 _dob = data["dob"];
-                    //                 _profileImage = data["image"];
-                    //               });
-                    //             }
-                    //           });
-                    //     },
-                    //   ),
-                    // ),
                   ],
                 ),
               ),
@@ -134,19 +86,19 @@ class _AccountScreenState extends State<AccountScreen> {
           const SizedBox(height: 70),
           // --- Profile Info ---
           Text(
-            _name,
-            style: theme.textTheme.titleMedium?.copyWith(
+            displayName,
+            style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
-            _role,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.primary,
+            role,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.onSurface,
             ),
           ),
-          Text("DOB: $_dob", style: theme.textTheme.bodySmall),
 
+          //Text("DOB: $dob", style: theme.textTheme.bodySmall),
           const SizedBox(height: 20),
 
           // --- Menu Items ---
@@ -163,21 +115,23 @@ class _AccountScreenState extends State<AccountScreen> {
                         .pushNamed(
                           PathName.myAccount,
                           extra: {
-                            "name": _name,
-                            "role": _role,
-                            "dob": _dob,
+                            "name": displayName,
+                            "role": role,
+                            "dob": dob,
                             "image": _profileImage,
                           },
                         )
                         .then((value) {
                           if (value != null && mounted) {
                             final data = value as Map<String, dynamic>;
-
                             setState(() {
-                              _name = data["name"];
-                              _role = data["role"];
-                              _dob = data["dob"];
                               _profileImage = data["image"];
+                            });
+                            // update AuthNotifier user state
+                            auth.updateUser({
+                              "name": data["name"],
+                              "role": data["role"],
+                              "dob": data["dob"],
                             });
                           }
                         });

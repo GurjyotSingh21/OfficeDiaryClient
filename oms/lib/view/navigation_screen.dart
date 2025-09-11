@@ -1,63 +1,50 @@
 import 'dart:math';
-
+import 'package:oms/controllers/router/router.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key, this.navigationShell});
+  const MainNavigationScreen({super.key, this.navigationShell, this.role});
   final StatefulNavigationShell? navigationShell;
+  final String? role;
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _redirectToRoleHome();
+  }
+
+  void _redirectToRoleHome() {
+    if (widget.role == 'admin') {
+      context.go(AppPath.home);
+    } else {
+      context.go(AppPath.empHome);
+    }
+  }
+
   void _goBranch(int index) {
-    widget.navigationShell!.goBranch(
-      index,
-      // A common pattern when using bottom navigation bars is to support
-      // navigating to the initial location when tapping the item that is
-      // already active. This example demonstrates how to support this behavior,
-      // using the initialLocation parameter of goBranch.
-      initialLocation: index == widget.navigationShell!.currentIndex,
-      //initialLocation: true,
-    );
+    if (index == 0) {
+      // 👇 Always send to the correct home depending on role
+      if (widget.role == 'admin') {
+        context.go(AppPath.home);
+      } else {
+        context.go(AppPath.empHome);
+      }
+    } else {
+      widget.navigationShell!.goBranch(
+        index,
+        initialLocation: index == widget.navigationShell!.currentIndex,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      //Since we want this app bar to only be visible in homescreen
-      //we will only write it's code in homescreen rather that here.
-      // appBar: AppBar(
-      //   leading: Image.asset(
-      //     Theme.of(context).brightness == Brightness.dark
-      //         ? "assets/logos/logo_img.png"
-      //         : "assets/logos/oms_logo.png",
-      //   ),
-      //   title: Text(
-      //     'OMS',
-      //     style: TextStyle(
-      //       color:
-      //           Theme.of(context).appBarTheme.foregroundColor ??
-      //           Theme.of(context).colorScheme.onSurface,
-      //       fontWeight: FontWeight.bold,
-      //       letterSpacing: 0.5,
-      //     ),
-      //   ),
-      //   centerTitle: true,
-      //   actions: [
-      //     IconButton(
-      //       icon: Icon(
-      //         Icons.notifications_none_outlined,
-      //         size: 27,
-      //         color:
-      //             Theme.of(context).appBarTheme.foregroundColor ??
-      //             Theme.of(context).iconTheme.color,
-      //       ),
-      //       onPressed: () {},
-      //     ),
-      //   ],
-      // ),
       body: widget.navigationShell,
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
@@ -66,15 +53,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Employee'),
           BottomNavigationBarItem(icon: Icon(Icons.man), label: 'Profile'),
         ],
-
         currentIndex: widget.navigationShell!.currentIndex,
         selectedItemColor: Theme.of(context).colorScheme.primary,
         unselectedItemColor: Theme.of(context).brightness == Brightness.light
             ? Colors.grey.shade800
             : Colors.grey.shade400,
-        onTap: (index) {
-          _goBranch(index);
-        },
+        onTap: (index) => _goBranch(index),
       ),
     );
   }

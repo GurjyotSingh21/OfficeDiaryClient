@@ -1,10 +1,14 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class CreateEmployeeScreen extends StatefulWidget {
   const CreateEmployeeScreen({super.key});
+
   @override
   State<CreateEmployeeScreen> createState() => _CreateEmployeeScreenState();
 }
@@ -15,14 +19,38 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
   final _emailController = TextEditingController();
   String? _selectedRole;
 
+  /// Display-friendly roles
   final List<String> roles = [
-    'Admin',
-    'HR',
+    'CEO',
+    'General Manager',
     'Product Manager',
+    'HR',
     'Team Leader',
     'Developer',
-    'UI-UX',
+    'UI-UX Designer',
   ];
+
+  /// Map frontend label → backend role string
+  String mapRoleForBackend(String role) {
+    switch (role) {
+      case 'CEO':
+        return 'ceo';
+      case 'General Manager':
+        return 'general manager';
+      case 'Product Manager':
+        return 'product manager';
+      case 'HR':
+        return 'hr';
+      case 'Team Leader':
+        return 'team leader';
+      case 'Developer':
+        return 'developer';
+      case 'UI-UX Designer':
+        return 'ui-ux designer';
+      default:
+        return role.toLowerCase();
+    }
+  }
 
   bool get _isFormValid =>
       _nameController.text.isNotEmpty &&
@@ -33,6 +61,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
+    final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
     return Scaffold(
       appBar: AppBar(title: const Text("Create Employee")),
@@ -53,12 +82,9 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter name';
-                  }
-                  return null;
-                },
+                validator: (value) => (value == null || value.isEmpty)
+                    ? 'Please enter name'
+                    : null,
                 onTapOutside: (_) => FocusScope.of(context).unfocus(),
               ),
               const SizedBox(height: 20),
@@ -97,9 +123,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       DropdownMenu<String>(
-                        width:
-                            MediaQuery.of(context).size.width -
-                            60, // match padding
+                        width: MediaQuery.of(context).size.width - 60,
                         initialSelection: _selectedRole,
                         label: const Text("Select role"),
                         leadingIcon: const Icon(Icons.work_outline),
@@ -111,7 +135,6 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                         ),
                         onSelected: (value) {
                           setState(() => _selectedRole = value);
-
                           FocusScope.of(context).unfocus();
                           formFieldState.didChange(value);
                         },
@@ -127,38 +150,87 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                           padding: const EdgeInsets.only(top: 5, left: 12),
                           child: Text(
                             formFieldState.errorText!,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
+                            style: TextStyle(color: theme.colorScheme.error),
                           ),
                         ),
                     ],
                   );
                 },
               ),
-
               const SizedBox(height: 20),
 
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _isFormValid
-                      ? () {
+                      ? () async {
                           if (_formKey.currentState!.validate()) {
-                            showAwesomeSnackBar(
-                              context,
-                              "Success",
-                              "Employee Created Successfully",
-                              ContentType.success,
-                            );
-                            context.pop();
+                            final name = _nameController.text.trim();
+                            final email = _emailController.text.trim();
+                            final role = mapRoleForBackend(_selectedRole!);
+
+                            try {
+                              final token = await _storage.read(
+                                key: 'jwt_token',
+                              );
+                              final response = await http.post(
+                                Uri.parse(
+                                  'https://omsshopcarddserver-production.up.railway.app/api/auth/admin/create-user',
+                                ),
+                                headers: {
+                                  'Content-Type': 'application/json',
+                                  'Authorization': 'Bearer $token',
+                                },
+                                body: jsonEncode({
+                                  "name": name,
+                                  "email": email,
+                                  "role": role,
+                                }),
+                              );
+
+                              if (response.statusCode == 201) {
+                                final body = jsonDecode(response.body);
+                                final generatedPassword =
+                                    body["generated_password"];
+
+                                showAwesomeSnackBar(
+                                  context,
+                                  "Employee Created",
+                                  "Temporary password: $generatedPassword",
+                                  ContentType.success,
+                                );
+
+                                ///remove kardena baadme
+                                print("success: ${response.statusCode}");
+                                print("Response body: ${response.body}");
+                                context.pop(true); // refresh employee list
+                              } else {
+                                showAwesomeSnackBar(
+                                  context,
+                                  "Error",
+                                  "Failed: ${response.body}",
+                                  ContentType.failure,
+                                );
+
+                                ///remove kardena baadme
+                                print("fail: ${response.statusCode}");
+                                print("Response body: ${response.body}");
+                              }
+                            } catch (e) {
+                              showAwesomeSnackBar(
+                                context,
+                                "Error",
+                                "Something went wrong: $e",
+                                ContentType.failure,
+                              );
+                            }
                           }
                         }
                       : null,
                   style: ButtonStyle(
                     shape: WidgetStateProperty.all<RoundedRectangleBorder>(
                       RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12), // match fields
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     backgroundColor: WidgetStateProperty.resolveWith<Color>(
