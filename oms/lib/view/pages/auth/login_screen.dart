@@ -121,6 +121,16 @@ class _LoginFormState extends State<_LoginForm> {
         if (mounted) {
           context.go(AppPath.home);
         }
+      } else if (res == '__RESET_REQUIRED__') {
+        // ✅ Temporary password detected
+        showAwesomeSnackBar(context, "First Login", res, ContentType.warning);
+        context.go(
+          AppPath.firstReset,
+          extra: {
+            'email': _emailController.text.trim(),
+            'currentPassword': _passwordController.text.trim(),
+          },
+        );
       } else {
         showAwesomeSnackBar(context, "Login Failed", res, ContentType.failure);
       }

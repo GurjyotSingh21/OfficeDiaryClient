@@ -1,10 +1,13 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:oms/controllers/router/go_router.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AuthService {
   static const String baseUrl =
       'https://omsshopcarddserver-production.up.railway.app';
+
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   /// Login API call
   Future<String?> login(String email, String password) async {
@@ -28,7 +31,10 @@ class AuthService {
         return null; // success
       } else if (response.statusCode == 403) {
         final data = jsonDecode(response.body);
-        return data['message'] ?? 'Password reset required';
+        if (data['resetRequired'] == true) {
+          AppGoRouter.authNotifier.setResetRequired(true);
+        }
+        return '__RESET_REQUIRED__';
       } else if (response.statusCode == 401) {
         return 'Invalid credentials';
       } else {
@@ -36,6 +42,76 @@ class AuthService {
       }
     } catch (e) {
       return 'Error: $e';
+    }
+  }
+
+  Future<String?> resetFirstLoginPassword({
+    required String email,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/auth/reset-password/first-login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'email': email,
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return null; // ✅ success
+      } else {
+        final data = jsonDecode(response.body);
+        return data['message'] ?? 'Password reset failed';
+      }
+    } catch (e) {
+      return 'Error: $e';
+    }
+  }
+
+  Future<String?> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    try {
+      // Retrieve the auth token from storage or notifier
+      final token = await _storage.read(key: 'jwt_token');
+      print("Using token: $token");
+      if (token == null || token.isEmpty) {
+        return "No auth token found. Please login again.";
+      }
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/auth/change-password'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'oldPassword': oldPassword,
+          'newPassword': newPassword,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+
+        // Optionally update user in AuthNotifier
+        if (data["user"] != null) {
+          AppGoRouter.authNotifier
+              .fetchUserProfile(); //will discuss with kaushal wheter to keep it or not.
+        }
+
+        return null; // ✅ success, no error message
+      } else {
+        final errorData = jsonDecode(response.body);
+        return errorData["message"] ?? "Failed to change password";
+      }
+    } catch (e) {
+      return "Error: ${e.toString()}";
     }
   }
 

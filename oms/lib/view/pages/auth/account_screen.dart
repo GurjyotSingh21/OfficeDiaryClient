@@ -70,7 +70,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                 fit: BoxFit.cover,
                               )
                             : Image.asset(
-                                'assets/ProfilePhoto.JPG',
+                                'assets/default.jpg',
                                 width: 120,
                                 height: 138,
                                 fit: BoxFit.cover,
@@ -92,7 +92,7 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
           ),
           Text(
-            role,
+            role.toUpperCase(),
             style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.onSurface,
             ),
@@ -143,12 +143,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   icon: Icons.settings_outlined,
                   title: "Settings",
                   onTap: () {
-                    context.pushNamed(
-                      PathName.settings,
-                      extra: (ThemeMode mode) {
-                        MyApp.of(context)?.changeTheme(mode);
-                      },
-                    );
+                    context.pushNamed(PathName.settings);
                   },
                 ),
                 _divider(),

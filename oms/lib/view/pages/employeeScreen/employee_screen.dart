@@ -27,7 +27,7 @@ class Employee {
       name: json['name'] ?? 'Unknown',
       role: json['role'] ?? 'N/A',
       email: json['email'] ?? '',
-      imageUrl: json['imageUrl'], // may be null
+      imageUrl: json['imageUrl'],
     );
   }
 }
@@ -56,6 +56,16 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _searchFocusNode.unfocus();
     });
+  }
+
+  String _getInitials(String fullName) {
+    final parts = fullName.trim().split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    } else if (parts.isNotEmpty) {
+      return parts[0][0].toUpperCase();
+    }
+    return "?";
   }
 
   Future<void> fetchEmployees() async {
@@ -178,31 +188,46 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                               child: ListTile(
                                 contentPadding: const EdgeInsets.all(8),
                                 leading: CircleAvatar(
-                                  backgroundImage: emp.imageUrl != null
-                                      ? NetworkImage(emp.imageUrl!)
-                                      : const AssetImage('assets/avatar.jpg')
-                                            as ImageProvider,
+                                  backgroundColor: theme.colorScheme.primary,
                                   radius: 28,
+                                  backgroundImage: (emp.imageUrl != null)
+                                      ? NetworkImage(emp.imageUrl!)
+                                      : null,
+                                  child:
+                                      (emp.imageUrl == null ||
+                                          emp.imageUrl!.isEmpty)
+                                      ? Text(
+                                          _getInitials(emp.name),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w300,
+                                            fontSize: 25,
+                                          ),
+                                        )
+                                      : null,
                                 ),
+
                                 title: Text(
                                   emp.name,
                                   style: theme.textTheme.bodyLarge,
                                 ),
                                 subtitle: Text(
-                                  emp.role,
-                                  style: theme.textTheme.bodySmall,
+                                  emp.role.toUpperCase(),
+                                  style: theme.textTheme.labelSmall,
                                 ),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.phone),
-                                      onPressed: () {},
-                                    ),
-                                    IconButton(
-                                      icon: Icon(Icons.message),
-                                      onPressed: () {},
-                                    ),
+                                    if (role == 'admin')
+                                      IconButton(
+                                        icon: const Icon(Icons.phone),
+                                        onPressed: () {},
+                                      ),
+                                    if (role == 'admin')
+                                      IconButton(
+                                        icon: Icon(Icons.message),
+                                        onPressed: () {},
+                                      ),
                                   ],
                                 ),
                               ),

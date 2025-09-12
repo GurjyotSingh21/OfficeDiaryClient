@@ -10,6 +10,7 @@ class AppPath {
   static const welcome = "welcome";
   static const taskDetail = "/taskDetail";
   static const auth = "/auth";
+  static const firstReset = "/firstReset";
   static const notClockedIn = "notClockedIn";
   static const clockIn = "clockIn";
   static const leave = "leave";
@@ -18,6 +19,7 @@ class AppPath {
   static const helpSupport = "helpSupport";
   static const about = "about";
   static const settings = "settings";
+  static const selectTheme = "selectTheme";
   static const resetPassword = "resetPassword";
   static const notification = "notification";
   static const myAccount = "myAccount";
@@ -35,6 +37,7 @@ class PathName {
   static const welcome = "welcome";
   static const taskDetail = "taskDetail";
   static const auth = "auth";
+  static const firstReset = "firstReset";
   static const notClockedIn = "notClockedIn";
   static const clockIn = "clockIn";
   static const leave = "leave";
@@ -43,6 +46,7 @@ class PathName {
   static const helpSupport = "helpSupport";
   static const about = "about";
   static const settings = "settings";
+  static const selectTheme = "selectTheme";
   static const resetPassword = "resetPassword";
   static const notification = "notification";
   static const myAccount = "myAccount";

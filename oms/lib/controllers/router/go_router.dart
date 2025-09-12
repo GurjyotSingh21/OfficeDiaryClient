@@ -10,6 +10,7 @@ import 'package:oms/view/navigation_screen.dart';
 import 'package:oms/view/pages/Emp_User/user_employee.dart';
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
+import 'package:oms/view/pages/auth/first_password_reset_page.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/pages/employeeScreen/create_employee_screen.dart';
 import 'package:oms/view/pages/homeScreen/break.dart';
@@ -25,6 +26,7 @@ import 'package:oms/view/pages/profileScreen/my_account_screen.dart';
 import 'package:oms/view/pages/profileScreen/notification_page.dart';
 import 'package:oms/view/pages/profileScreen/password_reset_page.dart';
 import 'package:oms/view/pages/profileScreen/settings_screen.dart';
+import 'package:oms/view/pages/profileScreen/theme_selector_page.dart';
 import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
@@ -63,6 +65,14 @@ class AuthNotifier extends ChangeNotifier {
     } else {
       _isLoggedIn = false;
     }
+    notifyListeners();
+  }
+
+  bool _resetRequired = false;
+  bool get resetRequired => _resetRequired;
+
+  void setResetRequired(bool value) {
+    _resetRequired = value;
     notifyListeners();
   }
 
@@ -158,11 +168,17 @@ class AppGoRouter {
     redirect: (context, state) {
       final isLoggedIn = _authNotifier.isLoggedIn;
       final role = _authNotifier.userRole;
+      final resetRequired = _authNotifier.resetRequired;
       final loggingIn = state.uri.toString() == AppPath.auth;
       final onSplash = state.uri.toString() == AppPath.splash;
+      final onFirstReset = state.uri.toString() == AppPath.firstReset;
 
       if (onSplash) return null;
 
+      if (resetRequired) {
+        // 🚨 Force user to reset password first
+        return onFirstReset ? null : AppPath.firstReset;
+      }
       if (!isLoggedIn) {
         return loggingIn ? null : AppPath.auth;
       }
@@ -202,6 +218,19 @@ class AppGoRouter {
         name: PathName.auth,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AuthInstance(),
+      ),
+
+      GoRoute(
+        path: AppPath.firstReset,
+        name: PathName.firstReset,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, String>?;
+          return FirstPasswordResetPage(
+            email: extra?['email'] ?? '',
+            currentPassword: extra?['currentPassword'] ?? '',
+          );
+        },
       ),
 
       /// --- Main Navigation (Shell) ---
@@ -319,12 +348,16 @@ class AppGoRouter {
                   GoRoute(
                     path: AppPath.settings,
                     name: PathName.settings,
-                    builder: (context, state) {
-                      final onThemeChanged =
-                          state.extra as ValueChanged<ThemeMode>;
-                      return SettingsPage(onThemeChanged: onThemeChanged);
-                    },
+                    builder: (context, state) => const SettingsPage(),
                     routes: [
+                      GoRoute(
+                        path: AppPath.selectTheme,
+                        name: PathName.selectTheme,
+                        builder: (context, state) {
+                          final themeName = state.extra as String;
+                          return ThemeSelectorPage(currentThemeName: themeName);
+                        },
+                      ),
                       GoRoute(
                         path: AppPath.resetPassword,
                         name: PathName.resetPassword,
