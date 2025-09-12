@@ -7,7 +7,8 @@ class EmployeeGraph extends StatelessWidget {
 
   static final List<StatsCardGraphData> _statsCards = [
     StatsCardGraphData(
-      icon: Icons.person,
+      // icon: Icons.person,
+      image: 'assets/logos/user.png',
       title: 'Employees\nAttendance',
       subtitle: 'Increased vs last month',
       percentage: '▲ 12.8%',
@@ -15,7 +16,8 @@ class EmployeeGraph extends StatelessWidget {
       dataPoints: [], // graph removed
     ),
     StatsCardGraphData(
-      icon: Icons.person,
+      // icon: Icons.person,
+      image: 'assets/logos/late.png',
       title: 'Late\nEmployees',
       subtitle: 'Decreased vs last month',
       percentage: '▼ 12.8%',
@@ -24,7 +26,8 @@ class EmployeeGraph extends StatelessWidget {
     ),
 
     StatsCardGraphData(
-      icon: Icons.timer,
+      // icon: Icons.timer,
+      image: 'assets/logos/overtime.png',
       title: 'Overtime\nEmployees',
       subtitle: 'Increased vs last month',
       percentage: '▲ 5.6%',
@@ -32,7 +35,8 @@ class EmployeeGraph extends StatelessWidget {
       dataPoints: [],
     ),
     StatsCardGraphData(
-      icon: Icons.article,
+      // icon: Icons.article,
+      image: 'assets/logos/leave.png',
       title: 'Leave\nEmployees',
       subtitle: 'Decreased vs last month',
       percentage: '▼ 8.5%',
@@ -62,7 +66,8 @@ class EmployeeGraph extends StatelessWidget {
           itemBuilder: (context, index) {
             final cardData = _statsCards[index];
             return StatsCardGraph(
-              icon: cardData.icon,
+              // icon: cardData.icon,
+              image: cardData.image,
               title: cardData.title,
               subtitle: cardData.subtitle,
               percentage: cardData.percentage,

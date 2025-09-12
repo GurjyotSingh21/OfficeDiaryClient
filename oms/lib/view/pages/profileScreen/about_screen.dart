@@ -17,10 +17,11 @@ class _AboutPrimeDeskScreenState extends State<AboutPrimeDeskScreen> {
     _ytController = YoutubePlayerController(
       initialVideoId: '4SCjXcBeW1E',
       flags: const YoutubePlayerFlags(
-        autoPlay: false,
-        mute: false,
-        useHybridComposition: false,
+        autoPlay: true,
         showLiveFullscreenButton: false,
+        hideControls: true,
+        enableCaption: false,
+        loop: true
       ),
     );
   }

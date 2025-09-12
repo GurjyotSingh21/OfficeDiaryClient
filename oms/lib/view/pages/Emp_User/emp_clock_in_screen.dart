@@ -6,7 +6,7 @@ class EmployeeClockInScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
+      backgroundColor: Theme.of(context).colorScheme.background,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -15,13 +15,13 @@ class EmployeeClockInScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 children: [
-                  _buildWorkingHourCard(),
+                  _buildWorkingHourCard(context),
                   const SizedBox(height: 20),
-                  _buildHistoryCard("27 September 2024", "08:00:00 hrs", "09:00 AM - 05:00 PM"),
+                  _buildHistoryCard(context,  "27 September 2024", "08:00:00 hrs", "09:00 AM - 05:00 PM"),
                   const SizedBox(height: 12),
-                  _buildHistoryCard("26 September 2024", "08:00:00 hrs", "09:00 AM - 05:00 PM"),
+                  _buildHistoryCard(context,"26 September 2024", "08:00:00 hrs", "09:00 AM - 05:00 PM"),
                   const SizedBox(height: 12),
-                  _buildHistoryCard("25 September 2024", "08:00:00 hrs", "09:00 AM - 05:00 PM"),
+                  _buildHistoryCard(context, "25 September 2024", "08:00:00 hrs", "09:00 AM - 05:00 PM"),
                 ],
               ),
             ),
@@ -51,19 +51,27 @@ class EmployeeClockInScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                "Let's Clock-In!",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(onPressed: (){
+                    Navigator.pop(context);
+                  }, icon: const Icon(Icons.arrow_circle_left_outlined, color: Colors.white, size: 30,)),
+                  const Text(
+                    "Let's Clock-In!",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(height: 8),
-              Text(
+              const SizedBox(height: 8),
+              const Text(
                 "Don't miss your clock in schedule",
                 style: TextStyle(
                   color: Colors.white70,
@@ -90,12 +98,13 @@ class EmployeeClockInScreen extends StatelessWidget {
   }
 
   // "Total Working Hour" card
-  Widget _buildWorkingHourCard() {
+  Widget _buildWorkingHourCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context ).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey),
         boxShadow: [
           BoxShadow(
             color: Colors.grey.withOpacity(0.1),
@@ -107,20 +116,20 @@ class EmployeeClockInScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+           Text(
             "Total Working Hour",
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildTimeInfo(Icons.today, "Today", "00:00 Hrs"),
-              _buildTimeInfo(Icons.calendar_today, "This week Period", "32:00 Hrs"),
+              _buildTimeInfo(context, Icons.today, "Today", "00:00 Hrs"),
+              _buildTimeInfo(context, Icons.calendar_today, "This week Period", "32:00 Hrs"),
             ],
           ),
           const SizedBox(height: 20),
@@ -151,35 +160,45 @@ class EmployeeClockInScreen extends StatelessWidget {
   }
   
   // Helper for time info in the working hour card
-  Widget _buildTimeInfo(IconData icon, String label, String time){
-    return Column(
-      children: [
-        Row(
-          children: [
-            Icon(icon, color: Colors.grey, size: 16),
-            const SizedBox(width: 8),
-            Text(label, style: const TextStyle(color: Colors.grey)),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          time,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: Colors.black
+  Widget _buildTimeInfo(BuildContext context, IconData icon, String label, String time){
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        
+        color: Theme.of(context).colorScheme.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.withOpacity(0.3)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: Colors.grey, size: 16),
+              const SizedBox(width: 8),
+              Text(label, style:  TextStyle(color:Theme.of(context).colorScheme.onSurface)),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 8),
+          Text(
+            time,
+            style:  TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Theme.of(context).colorScheme.onSurface
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   // Clock-in history card
-  Widget _buildHistoryCard(String date, String totalHours, String clockInOut) {
+  Widget _buildHistoryCard(BuildContext context,  String date, String totalHours, String clockInOut) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        border: Border.all(color: Colors.grey, width: 0.2),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
          boxShadow: [
           BoxShadow(
@@ -194,18 +213,18 @@ class EmployeeClockInScreen extends StatelessWidget {
         children: [
           Text(
             date,
-            style: const TextStyle(
+            style:  TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.black54,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildHistoryDetail("Total Hours", totalHours),
-              _buildHistoryDetail("Clock in & Out", clockInOut),
+              _buildHistoryDetail(context,"Total Hours", totalHours),
+              _buildHistoryDetail(context,"Clock in & Out", clockInOut),
             ],
           ),
         ],
@@ -214,24 +233,24 @@ class EmployeeClockInScreen extends StatelessWidget {
   }
 
   // Helper for details in the history card
-  Widget _buildHistoryDetail(String title, String value) {
+  Widget _buildHistoryDetail(BuildContext context, String title, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.black,
+          style:  TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 14,
           ),
         ),
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
+          style:  TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Colors.black87
+            color: Theme.of(context).colorScheme.onSurfaceVariant
           ),
         ),
       ],
