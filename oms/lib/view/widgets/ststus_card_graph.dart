@@ -246,7 +246,8 @@
 import 'package:flutter/material.dart';
 
 class StatsCardGraph extends StatelessWidget {
-  final IconData icon;
+  // final IconData icon;
+  final String image;
   final String title;
   final String subtitle;
   final String percentage;
@@ -254,11 +255,13 @@ class StatsCardGraph extends StatelessWidget {
 
   const StatsCardGraph({
     super.key,
-    required this.icon,
+    // required this.icon,
+    required this.image,
     required this.title,
     required this.subtitle,
     required this.percentage,
-    required this.color,
+    required this.color, 
+    // required String image,
   });
 
   @override
@@ -295,8 +298,8 @@ class StatsCardGraph extends StatelessWidget {
                   color: theme.colorScheme.surfaceVariant,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  icon,
+                child: Image.asset(
+                  image,
                   color: theme.iconTheme.color,
                 ),
               ),

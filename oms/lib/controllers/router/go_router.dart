@@ -7,7 +7,7 @@ import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/auth_instance.dart';
 import 'package:oms/model/task_model.dart';
 import 'package:oms/view/navigation_screen.dart';
-import 'package:oms/view/pages/Emp_User/user_employee.dart';
+import 'package:oms/view/pages/Emp_User/user_employee.dart' hide Task;
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
 import 'package:oms/view/pages/auth/first_password_reset_page.dart';
