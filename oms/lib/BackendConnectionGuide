@@ -7,7 +7,7 @@ Authorization: Bearer
 - First-time users must reset their password before accessing protected routes
 ---
 n Auth Routes
-1. **Login**
+1. **Login** ✅
 POST /auth/login
 json
 {
@@ -19,7 +19,7 @@ json
 - n 403 Forbidden ® { resetRequired: true, message: "Password reset required" }
 - n 401 Unauthorized ® Invalid credentials
 ---
-2. **First-Time Password Reset**
+2. **First-Time Password Reset** ✅
 POST /auth/reset-password/first-login
 json
 {
@@ -34,7 +34,7 @@ json
 "user": { id, email, role }
 }
 ---
-3. **Get Current User**
+3. **Get Current User** ✅
 GET /auth/me
 **Headers:** Authorization: Bearer
 **Response:**
@@ -45,7 +45,7 @@ json
 "role": "employee"
 }
 ---
-4. **Change Password**
+4. **Change Password**✅
 POST /auth/change-password
 **Headers:** Authorization: Bearer
 json
@@ -57,7 +57,7 @@ json
 json
 { "message": "Password changed", "user": { ... } }
 ---
-5. **Admin: Create User**
+5. **Admin: Create User** ✅
 POST /auth/admin/create-user
 **Headers:** Authorization: Bearer
 json
@@ -142,7 +142,15 @@ json
 json
 { "message": "Checked out", "checkOutTime": "..." }
 ---
-3. **Get Worked Hours Summary**
+3. **Get All Clocked In**
+GET /attendance/clocked-in Response:
+json
+[
+  { "name": "Aarav Mehta", "email": "aarav@company.com", "checkInTime": "09:15" },
+  ...
+]
+---
+4. **Get Worked Hours Summary**
 GET /attendance/summary
 **Response:**
 json
@@ -151,6 +159,14 @@ json
 "daysPresent": 20,
 "lastCheckIn": "2025-08-31T09:00:00Z"
 }
+---
+5. **Get All Clocked Out**
+GET /attendance/clocked-out Response:
+json
+[
+  { "name": "Nisha Kulkarni", "email": "nisha@company.com", "checkOutTime": "17:00" },
+  ...
+]
 ---
 n Notes for Flutter Team
 - Use http or dio package for API calls

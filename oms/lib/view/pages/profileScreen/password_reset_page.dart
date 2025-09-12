@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import 'package:oms/view/widgets/CustomTextField.dart';
 
 class PasswordResetPage extends StatefulWidget {
   const PasswordResetPage({super.key});
@@ -25,167 +27,152 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
+    final _authService = AuthService();
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Reset Password")),
+      appBar: AppBar(
+        title: const Text("Change Password"),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
+        ),
+      ),
       body: Container(
         padding: const EdgeInsets.all(20.0),
-        child: Container(
-          padding: const EdgeInsets.all(20.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Password & Authentication",
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          height: 500,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Password & Authentication",
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            const SizedBox(height: 4),
+            Text(
+              "Update your account password",
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
-              const SizedBox(height: 4),
-              Text(
-                "Manage your password and authentication methods",
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
-              ),
-              const SizedBox(height: 20),
+            ),
+            const SizedBox(height: 20),
 
-              Form(
-                key: _formKey,
-                onChanged: () => setState(() {}),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextFormField(
-                      controller: _currentPassword,
-                      decoration: InputDecoration(
-                        labelText: "Enter Current Password",
-                        prefixIcon: const Icon(Icons.person_outline),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your password';
-                        }
-                        if (value.length < 6) {
-                          return 'Password must be at least 6 characters long';
-                        }
-                        //add logic for checking pass with database.
-                        return null;
-                      },
-                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                    ),
-                    const SizedBox(height: 20),
-                    TextFormField(
-                      controller: _newPassword,
-                      decoration: InputDecoration(
-                        labelText: "Enter New Password",
-                        prefixIcon: const Icon(Icons.person_outline),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your password';
-                        }
-                        if (value.length < 6) {
-                          return 'Password must be at least 6 characters long';
-                        }
-                        //need fixing with following logic
-                        // if (_newPassword == _currentPassword) {
-                        //   return 'New password cannot be the same as current password';
-                        // }
-                        return null;
-                      },
-                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                    ),
-                    const SizedBox(height: 20),
-                    TextFormField(
-                      controller: _confirmNewPassword,
-                      decoration: InputDecoration(
-                        labelText: "Confirm New Password",
-                        prefixIcon: const Icon(Icons.person_outline),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your password';
-                        }
-                        if (value.length < 6) {
-                          return 'Password must be at least 6 characters long';
-                        }
-                        //need fixing with following logic
-                        // if (_confirmNewPassword != _newPassword) {
-                        //   return 'Passwords do not match';
-                        // }
-                        return null;
-                      },
-                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                    ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _isFormValid
-                            ? () {
-                                if (_formKey.currentState!.validate()) {
+            Form(
+              key: _formKey,
+              onChanged: () => setState(() {}),
+              child: Column(
+                children: [
+                  CustomTextField(
+                    controller: _currentPassword,
+                    labelText: "Password",
+                    prefixIcon: Icons.lock_outline,
+                    isPassword: true,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your current password';
+                      }
+                      if (value.length < 6) {
+                        return 'Password must be at least 6 characters long';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  CustomTextField(
+                    controller: _newPassword,
+                    labelText: "New Password",
+                    prefixIcon: Icons.lock_reset,
+                    isPassword: true,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your new password';
+                      }
+                      if (value.length < 6) {
+                        return 'Password must be at least 6 characters long';
+                      }
+                      if (value == _currentPassword.text) {
+                        return 'Cannot be the same as current password';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  CustomTextField(
+                    controller: _confirmNewPassword,
+                    labelText: "Confirm New Password",
+                    prefixIcon: Icons.lock,
+                    isPassword: true,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please confirm your new password';
+                      }
+                      if (value != _newPassword.text) {
+                        return 'Passwords do not match';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Button
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: _isFormValid
+                          ? () async {
+                              if (_formKey.currentState!.validate()) {
+                                final result = await _authService
+                                    .changePassword(
+                                      oldPassword: _currentPassword.text.trim(),
+                                      newPassword: _newPassword.text.trim(),
+                                    );
+
+                                if (!context.mounted) return;
+                                if (result == null) {
                                   showAwesomeSnackBar(
                                     context,
                                     "Success",
-                                    "Password Updated Successfully",
+                                    "Password updated successfully.",
                                     ContentType.success,
                                   );
-                                  context.pop();
+                                  context.pop(); // go back
+                                } else {
+                                  showAwesomeSnackBar(
+                                    context,
+                                    "Cannot Change Password",
+                                    result,
+                                    ContentType.failure,
+                                  );
                                 }
                               }
-                            : null,
-                        style: ButtonStyle(
-                          shape:
-                              WidgetStateProperty.all<RoundedRectangleBorder>(
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    12,
-                                  ), // match fields
-                                ),
-                              ),
-                          backgroundColor:
-                              WidgetStateProperty.resolveWith<Color>(
-                                (states) => _isFormValid
-                                    ? primary
-                                    : primary.withValues(alpha: 0.5),
-                              ),
-                        ),
-                        child: Text(
-                          "Update Password",
-                          style: TextStyle(
-                            color: _isFormValid
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.6),
+                            }
+                          : null,
+                      style: ButtonStyle(
+                        shape: WidgetStateProperty.all(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
+                        ),
+                        backgroundColor: WidgetStateProperty.resolveWith<Color>(
+                          (states) => _isFormValid
+                              ? primary
+                              : primary.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Text(
+                        "Update Password",
+                        style: TextStyle(
+                          color: _isFormValid
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: 0.6),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

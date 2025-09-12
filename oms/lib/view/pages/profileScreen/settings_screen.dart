@@ -1,12 +1,11 @@
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
+import 'package:oms/main.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
-import 'theme_selector_page.dart'; // new file for selecting theme
 
 class SettingsPage extends StatefulWidget {
-  final ValueChanged<ThemeMode> onThemeChanged;
-
-  const SettingsPage({super.key, required this.onThemeChanged});
+  const SettingsPage({super.key});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -16,31 +15,6 @@ class _SettingsPageState extends State<SettingsPage> {
   final TextEditingController _searchController = TextEditingController();
   ThemeMode _selectedThemeMode = ThemeMode.system;
   final FocusNode _searchFocusNode = FocusNode();
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Sync with current theme
-    final brightness = Theme.of(context).brightness;
-    _selectedThemeMode = brightness == Brightness.dark
-        ? ThemeMode.dark
-        : ThemeMode.light;
-  }
-
-  void _openThemeSelector() async {
-    final result = await Navigator.push<ThemeMode>(
-      context,
-      MaterialPageRoute(
-        builder: (context) =>
-            ThemeSelectorPage(currentTheme: _selectedThemeMode),
-      ),
-    );
-
-    if (result != null) {
-      setState(() => _selectedThemeMode = result);
-      widget.onThemeChanged(result);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,23 +54,35 @@ class _SettingsPageState extends State<SettingsPage> {
               // padding: EdgeInsets.symmetric(horizontal: 30),
               children: [
                 ListTile(
-                  title: const Text("Reset Password"),
+                  title: const Text("Change Password"),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.pushNamed(PathName.resetPassword),
                 ),
                 ListTile(
                   title: const Text("Theme"),
-                  // subtitle: Text(
-                  //   _selectedThemeMode == ThemeMode.light
-                  //       ? "Light"
-                  //       : _selectedThemeMode == ThemeMode.system
-                  //       ? "System default"
-                  //       : _selectedThemeMode == ThemeMode.dark
-                  //       ? "Dark"
-                  //       : "",
-                  // ),
+                  subtitle: Text(
+                    _selectedThemeMode == ThemeMode.light
+                        ? "Light"
+                        : _selectedThemeMode == ThemeMode.system
+                        ? "System"
+                        : "Dark",
+                  ),
+                  subtitleTextStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: _openThemeSelector,
+                  onTap: () async {
+                    final result = await context.pushNamed(
+                      PathName.selectTheme,
+                      extra: _selectedThemeMode.name,
+                    );
+
+                    if (result is ThemeMode) {
+                      setState(() => _selectedThemeMode = result);
+                      // Optional: persist or apply theme globally
+                      MyApp.of(context)?.changeTheme(result);
+                    }
+                  },
                 ),
                 ListTile(
                   title: const Text("Notification"),

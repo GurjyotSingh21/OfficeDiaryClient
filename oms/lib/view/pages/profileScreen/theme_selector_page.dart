@@ -1,10 +1,11 @@
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class ThemeSelectorPage extends StatefulWidget {
-  final ThemeMode currentTheme;
+  final String currentThemeName;
 
-  const ThemeSelectorPage({super.key, required this.currentTheme});
+  const ThemeSelectorPage({super.key, required this.currentThemeName});
 
   @override
   State<ThemeSelectorPage> createState() => _ThemeSelectorPageState();
@@ -16,7 +17,10 @@ class _ThemeSelectorPageState extends State<ThemeSelectorPage> {
   @override
   void initState() {
     super.initState();
-    _selectedThemeMode = widget.currentTheme;
+    _selectedThemeMode = ThemeMode.values.firstWhere(
+      (mode) => mode.name == widget.currentThemeName,
+      orElse: () => ThemeMode.system,
+    );
   }
 
   void _selectTheme(ThemeMode mode) {
@@ -30,57 +34,45 @@ class _ThemeSelectorPageState extends State<ThemeSelectorPage> {
       appBar: AppBar(title: const Text("Theme Settings")),
       body: Container(
         padding: const EdgeInsets.all(20.0),
-        child: Container(
-          padding: const EdgeInsets.all(20.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Theme.of(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Theme Preferences",
+              style: Theme.of(
                 context,
-              ).colorScheme.onSurface.withValues(alpha: 0.6),
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
-          ),
-          height: 500,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Theme Preferences",
-                style: Theme.of(
+            const SizedBox(height: 4),
+            Text(
+              "Customize the look and feel of your workspace",
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(
                   context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                ).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
-              const SizedBox(height: 4),
-              Text(
-                "Customize the look and feel of your workspace",
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
-              ),
-              const SizedBox(height: 20),
+            ),
+            const SizedBox(height: 20),
 
-              // --- Buttons for Theme Modes ---
-              _themeButton(
-                icon: Icons.wb_sunny_outlined,
-                label: "Light",
-                value: ThemeMode.light,
-              ),
-              const SizedBox(height: 12),
-              _themeButton(
-                icon: Icons.nightlight_round,
-                label: "Dark",
-                value: ThemeMode.dark,
-              ),
-              const SizedBox(height: 12),
-              _themeButton(
-                icon: Icons.computer,
-                label: "System",
-                value: ThemeMode.system,
-              ),
-            ],
-          ),
+            // --- Buttons for Theme Modes ---
+            _themeButton(
+              icon: Icons.wb_sunny_outlined,
+              label: "Light",
+              value: ThemeMode.light,
+            ),
+            const SizedBox(height: 12),
+            _themeButton(
+              icon: Icons.nightlight_round,
+              label: "Dark",
+              value: ThemeMode.dark,
+            ),
+            const SizedBox(height: 12),
+            _themeButton(
+              icon: Icons.computer,
+              label: "System",
+              value: ThemeMode.system,
+            ),
+          ],
         ),
       ),
     );

@@ -73,7 +73,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         title: const Text("Add New Task"),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         elevation: 0,
       ),

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
@@ -8,6 +10,7 @@ import 'package:oms/view/navigation_screen.dart';
 import 'package:oms/view/pages/Emp_User/user_employee.dart';
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
+import 'package:oms/view/pages/auth/first_password_reset_page.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/pages/employeeScreen/create_employee_screen.dart';
 import 'package:oms/view/pages/homeScreen/break.dart';
@@ -23,6 +26,7 @@ import 'package:oms/view/pages/profileScreen/my_account_screen.dart';
 import 'package:oms/view/pages/profileScreen/notification_page.dart';
 import 'package:oms/view/pages/profileScreen/password_reset_page.dart';
 import 'package:oms/view/pages/profileScreen/settings_screen.dart';
+import 'package:oms/view/pages/profileScreen/theme_selector_page.dart';
 import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
@@ -31,29 +35,103 @@ import 'package:oms/view/pages/employeeScreen/employee_screen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AuthNotifier extends ChangeNotifier {
+  static const String _baseUrl =
+      'https://omsshopcarddserver-production.up.railway.app';
+  static const String _tokenKey = 'jwt_token';
+  static const String _roleKey = 'user_role';
+
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
+
+  String? _token;
   bool _isLoggedIn = false;
   String? _userRole;
+  Map<String, dynamic>? _user;
+
   bool get isLoggedIn => _isLoggedIn;
   String? get userRole => _userRole;
+  Map<String, dynamic>? get user => _user;
 
   AuthNotifier() {
-    _checkLoginStatus();
+    _init();
   }
 
-  Future<void> _checkLoginStatus() async {
-    final token = await _storage.read(key: 'jwt_token');
-    final role = await _storage.read(key: 'user_role');
+  Future<void> _init() async {
+    _token = await _storage.read(key: _tokenKey);
+    _userRole = await _storage.read(key: _roleKey);
 
-    _isLoggedIn = token != null;
-    _userRole = role;
+    if (_token != null) {
+      _isLoggedIn = true;
+      await fetchUserProfile(); // auto fetch /auth/me
+    } else {
+      _isLoggedIn = false;
+    }
     notifyListeners();
   }
 
-  void updateLoginStatus(bool loggedIn, String role) async {
-    _isLoggedIn = loggedIn;
+  bool _resetRequired = false;
+  bool get resetRequired => _resetRequired;
+
+  void setResetRequired(bool value) {
+    _resetRequired = value;
+    notifyListeners();
+  }
+
+  /// Save login state immediately
+  Future<void> setLogin(String token, String role) async {
+    _token = token;
+    _isLoggedIn = true;
     _userRole = role;
-    await _storage.write(key: 'user_role', value: role);
+
+    await _storage.write(key: _tokenKey, value: token);
+    await _storage.write(key: _roleKey, value: role);
+
+    // still fetch profile in background (fills _user details)
+    fetchUserProfile();
+
+    notifyListeners();
+  }
+
+  Future<void> fetchUserProfile() async {
+    if (_token == null) return;
+
+    try {
+      final response = await http.get(
+        Uri.parse('$_baseUrl/api/auth/me'),
+        headers: {'Authorization': 'Bearer $_token'},
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        _user = data;
+        _userRole = data['role'];
+        _user!['displayName'] = (data['name']?.toString().isNotEmpty ?? false)
+            ? data['name']
+            : data['email'];
+      } else {
+        debugPrint("Failed to fetch user profile: ${response.body}");
+      }
+    } catch (e) {
+      debugPrint("Error fetching profile: $e");
+    }
+
+    notifyListeners();
+  }
+
+  void updateUser(Map<String, dynamic> newUser) {
+    _user = newUser;
+    _userRole = newUser['role'] ?? _userRole;
+    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    _token = null;
+    _isLoggedIn = false;
+    _user = null;
+    _userRole = null;
+
+    await _storage.delete(key: _tokenKey);
+    await _storage.delete(key: _roleKey);
+
     notifyListeners();
   }
 }
@@ -89,25 +167,37 @@ class AppGoRouter {
     /// 👇 Control access
     redirect: (context, state) {
       final isLoggedIn = _authNotifier.isLoggedIn;
-      //final role = _authNotifier.userRole;
+      final role = _authNotifier.userRole;
+      final resetRequired = _authNotifier.resetRequired;
       final loggingIn = state.uri.toString() == AppPath.auth;
       final onSplash = state.uri.toString() == AppPath.splash;
+      final onFirstReset = state.uri.toString() == AppPath.firstReset;
 
-      // 👇 If on splash, let SplashScreen decide what to do
       if (onSplash) return null;
 
+      if (resetRequired) {
+        // 🚨 Force user to reset password first
+        return onFirstReset ? null : AppPath.firstReset;
+      }
       if (!isLoggedIn) {
-        // User not logged in → force login
         return loggingIn ? null : AppPath.auth;
       }
 
       if (isLoggedIn && loggingIn) {
-        // if (role == 'admin')
-        // {
-        return AppPath.home; // Already logged in → send to home
-        // } else {
-        //   return AppPath.empHome;
-        // }
+        return role == 'admin' ? AppPath.home : AppPath.empHome;
+      }
+
+      // 🚨 Role-based route protection
+      final path = state.uri.toString();
+
+      // If employee tries to open admin home
+      if (role != 'admin' && path.startsWith(AppPath.home)) {
+        return AppPath.empHome;
+      }
+
+      // If admin tries to open employee home (optional, but keeps it clean)
+      if (role == 'admin' && path.startsWith(AppPath.empHome)) {
+        return AppPath.home;
       }
 
       return null;
@@ -130,15 +220,27 @@ class AppGoRouter {
         builder: (context, state) => const AuthInstance(),
       ),
 
+      GoRoute(
+        path: AppPath.firstReset,
+        name: PathName.firstReset,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, String>?;
+          return FirstPasswordResetPage(
+            email: extra?['email'] ?? '',
+            currentPassword: extra?['currentPassword'] ?? '',
+          );
+        },
+      ),
+
       /// --- Main Navigation (Shell) ---
       StatefulShellRoute.indexedStack(
         parentNavigatorKey: _rootNavigatorKey,
         branches: [
-          /// Admin Home Branch
+          /// Admin/User Home Branch
           StatefulShellBranch(
             navigatorKey: _shellNavigatorHomeKey,
             routes: [
-              //if (_authNotifier.userRole == 'admin') ...[
               GoRoute(
                 path: AppPath.home,
                 name: PathName.home,
@@ -176,13 +278,11 @@ class AppGoRouter {
                   ),
                 ],
               ),
-              // ] else ...[
-              //   GoRoute(
-              //     path: AppPath.empHome,
-              //     name: PathName.empHome,
-              //     builder: (context, state) => const UserEmployeeScreen(),
-              //   ),
-              // ],
+              GoRoute(
+                path: AppPath.empHome,
+                name: PathName.empHome,
+                builder: (context, state) => const UserEmployeeScreen(),
+              ),
             ],
           ),
 
@@ -243,26 +343,21 @@ class AppGoRouter {
               GoRoute(
                 path: AppPath.profile,
                 name: PathName.profile,
-                builder: (context, state) {
-                  final data = state.extra as Map<String, dynamic>?;
-
-                  return AccountScreen(
-                    name: data?['name'] ?? 'Guest User',
-                    role: data?['role'] ?? '',
-                    dob: data?['dob'] ?? '',
-                    image: data?['image'],
-                  );
-                },
+                builder: (context, state) => const AccountScreen(),
                 routes: [
                   GoRoute(
                     path: AppPath.settings,
                     name: PathName.settings,
-                    builder: (context, state) {
-                      final onThemeChanged =
-                          state.extra as ValueChanged<ThemeMode>;
-                      return SettingsPage(onThemeChanged: onThemeChanged);
-                    },
+                    builder: (context, state) => const SettingsPage(),
                     routes: [
+                      GoRoute(
+                        path: AppPath.selectTheme,
+                        name: PathName.selectTheme,
+                        builder: (context, state) {
+                          final themeName = state.extra as String;
+                          return ThemeSelectorPage(currentThemeName: themeName);
+                        },
+                      ),
                       GoRoute(
                         path: AppPath.resetPassword,
                         name: PathName.resetPassword,
