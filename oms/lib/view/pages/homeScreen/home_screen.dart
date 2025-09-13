@@ -22,7 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final List<StatusCardData> statusCards = [
       StatusCardData(
-        title: 'Not clock in yet',
+        title: 'Not Clocked In',
         count: 5,
         color: statusColors.notClockedIn,
         userImageUrls: [
@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       StatusCardData(
-        title: 'Clock in',
+        title: 'Clocked In',
         count: 5,
         color: statusColors.clockIn,
         userImageUrls: [
@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       StatusCardData(
-        title: 'Clock Out',
+        title: 'Clocked Out',
         count: 1,
         color: statusColors.clockOut,
         userImageUrls: [
@@ -144,11 +144,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () {
                       // Navigate based on card title or index
                       switch (cardData.title) {
-                        case "Not clock in yet":
+                        case "Not Clocked In":
                           context.goNamed(AppPath.notClockedIn);
                           break;
-                        case "Clock in":
+                        case "Clocked In":
                           context.goNamed(AppPath.clockIn);
+                          break;
+                        case "Clocked Out":
+                          context.goNamed(AppPath.clockOut);
                           break;
                         case "Leave":
                           context.goNamed(AppPath.leave);
@@ -204,7 +207,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ElevatedButton(
                 onPressed: () {
                   // context.goNamed(UserEmployeeScreen.routeName);
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const UserEmployeeScreen()));
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const UserEmployeeScreen(),
+                    ),
+                  );
                 },
                 child: const Text("Go to User Employee Screen"),
               ),

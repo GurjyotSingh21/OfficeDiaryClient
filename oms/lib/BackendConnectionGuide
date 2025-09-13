@@ -126,7 +126,7 @@ json
 ---
 n Attendance Routes
 All routes require Authorization: Bearer
-1. **Check In**
+1. **Check In**✅
 POST /attendance/check-in
 json
 { "timestamp": "2025-09-01T09:00:00Z" }
@@ -134,7 +134,7 @@ json
 json
 { "message": "Checked in", "checkInTime": "..." }
 ---
-2. **Check Out**
+2. **Check Out**✅
 POST /attendance/check-out
 json
 { "timestamp": "2025-09-01T17:00:00Z" }
@@ -142,7 +142,7 @@ json
 json
 { "message": "Checked out", "checkOutTime": "..." }
 ---
-3. **Get All Clocked In**
+3. **Get All Clocked In**✅
 GET /attendance/clocked-in Response:
 json
 [
@@ -160,8 +160,10 @@ json
 "lastCheckIn": "2025-08-31T09:00:00Z"
 }
 ---
-5. **Get All Clocked Out**
-GET /attendance/clocked-out Response:
+5. **Get All Clocked Out**✅
+GET /attendance/clocked-out 
+
+**Response:**
 json
 [
   { "name": "Nisha Kulkarni", "email": "nisha@company.com", "checkOutTime": "17:00" },

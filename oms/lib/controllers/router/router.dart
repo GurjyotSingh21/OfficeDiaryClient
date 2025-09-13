@@ -13,6 +13,7 @@ class AppPath {
   static const firstReset = "/firstReset";
   static const notClockedIn = "notClockedIn";
   static const clockIn = "clockIn";
+  static const clockOut = "clockOut";
   static const leave = "leave";
   static const breakTime = "break";
   static const overtime = "overtime";
@@ -40,6 +41,7 @@ class PathName {
   static const firstReset = "firstReset";
   static const notClockedIn = "notClockedIn";
   static const clockIn = "clockIn";
+  static const clockOut = "clockOut";
   static const leave = "leave";
   static const breakTime = "break";
   static const overtime = "overtime";
