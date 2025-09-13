@@ -14,6 +14,7 @@ import 'package:oms/view/pages/auth/first_password_reset_page.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/pages/employeeScreen/create_employee_screen.dart';
 import 'package:oms/view/pages/homeScreen/break.dart';
+import 'package:oms/view/pages/homeScreen/clockOut.dart';
 import 'package:oms/view/pages/homeScreen/home_screen.dart';
 import 'package:oms/view/pages/homeScreen/clockIn.dart';
 import 'package:oms/view/pages/homeScreen/notClockedIn.dart';
@@ -260,6 +261,11 @@ class AppGoRouter {
                     path: AppPath.clockIn,
                     name: PathName.clockIn,
                     builder: (context, state) => const ClockInPage(),
+                  ),
+                  GoRoute(
+                    path: AppPath.clockOut,
+                    name: PathName.clockOut,
+                    builder: (context, state) => const ClockOutPage(),
                   ),
                   GoRoute(
                     path: AppPath.leave,

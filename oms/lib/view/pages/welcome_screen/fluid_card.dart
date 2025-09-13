@@ -129,9 +129,7 @@ class _FluidCardState extends State<FluidCard> {
                         children: [
                           Expanded(
                             child: Padding(
-                              padding: EdgeInsetsDirectional.symmetric(
-                                horizontal: 0,
-                              ),
+                              padding: EdgeInsetsGeometry.zero,
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment

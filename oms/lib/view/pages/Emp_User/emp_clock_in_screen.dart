@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:oms/controllers/services/attendance_service.dart';
 
 class EmployeeClockInScreen extends StatelessWidget {
   const EmployeeClockInScreen({super.key});
@@ -17,11 +18,26 @@ class EmployeeClockInScreen extends StatelessWidget {
                 children: [
                   _buildWorkingHourCard(context),
                   const SizedBox(height: 20),
-                  _buildHistoryCard(context,  "27 September 2024", "08:00:00 hrs", "09:00 AM - 05:00 PM"),
+                  _buildHistoryCard(
+                    context,
+                    "27 September 2024",
+                    "08:00:00 hrs",
+                    "09:00 AM - 05:00 PM",
+                  ),
                   const SizedBox(height: 12),
-                  _buildHistoryCard(context,"26 September 2024", "08:00:00 hrs", "09:00 AM - 05:00 PM"),
+                  _buildHistoryCard(
+                    context,
+                    "26 September 2024",
+                    "08:00:00 hrs",
+                    "09:00 AM - 05:00 PM",
+                  ),
                   const SizedBox(height: 12),
-                  _buildHistoryCard(context, "25 September 2024", "08:00:00 hrs", "09:00 AM - 05:00 PM"),
+                  _buildHistoryCard(
+                    context,
+                    "25 September 2024",
+                    "08:00:00 hrs",
+                    "09:00 AM - 05:00 PM",
+                  ),
                 ],
               ),
             ),
@@ -57,9 +73,16 @@ class EmployeeClockInScreen extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton(onPressed: (){
-                    Navigator.pop(context);
-                  }, icon: const Icon(Icons.arrow_circle_left_outlined, color: Colors.white, size: 30,)),
+                  IconButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(
+                      Icons.arrow_circle_left_outlined,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                  ),
                   const Text(
                     "Let's Clock-In!",
                     style: TextStyle(
@@ -73,10 +96,7 @@ class EmployeeClockInScreen extends StatelessWidget {
               const SizedBox(height: 8),
               const Text(
                 "Don't miss your clock in schedule",
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 16,
-                ),
+                style: TextStyle(color: Colors.white70, fontSize: 16),
               ),
             ],
           ),
@@ -102,7 +122,7 @@ class EmployeeClockInScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Theme.of(context ).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.grey),
         boxShadow: [
@@ -116,7 +136,7 @@ class EmployeeClockInScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-           Text(
+          Text(
             "Total Working Hour",
             style: TextStyle(
               fontSize: 18,
@@ -129,14 +149,37 @@ class EmployeeClockInScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildTimeInfo(context, Icons.today, "Today", "00:00 Hrs"),
-              _buildTimeInfo(context, Icons.calendar_today, "This week Period", "32:00 Hrs"),
+              _buildTimeInfo(
+                context,
+                Icons.calendar_today,
+                "This week Period",
+                "32:00 Hrs",
+              ),
             ],
           ),
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () async {
+                final attendanceService = AttendanceService();
+                try {
+                  final result = await attendanceService.clockIn();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(result["message"] ?? "Clocked In"),
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Clock In failed: $e")),
+                    );
+                  }
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF4838D1),
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -158,13 +201,17 @@ class EmployeeClockInScreen extends StatelessWidget {
       ),
     );
   }
-  
+
   // Helper for time info in the working hour card
-  Widget _buildTimeInfo(BuildContext context, IconData icon, String label, String time){
+  Widget _buildTimeInfo(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String time,
+  ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        
         color: Theme.of(context).colorScheme.background,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.withOpacity(0.3)),
@@ -175,16 +222,21 @@ class EmployeeClockInScreen extends StatelessWidget {
             children: [
               Icon(icon, color: Colors.grey, size: 16),
               const SizedBox(width: 8),
-              Text(label, style:  TextStyle(color:Theme.of(context).colorScheme.onSurface)),
+              Text(
+                label,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             time,
-            style:  TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onSurface
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],
@@ -193,14 +245,19 @@ class EmployeeClockInScreen extends StatelessWidget {
   }
 
   // Clock-in history card
-  Widget _buildHistoryCard(BuildContext context,  String date, String totalHours, String clockInOut) {
+  Widget _buildHistoryCard(
+    BuildContext context,
+    String date,
+    String totalHours,
+    String clockInOut,
+  ) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey, width: 0.2),
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-         boxShadow: [
+        boxShadow: [
           BoxShadow(
             color: Colors.grey.withOpacity(0.05),
             spreadRadius: 2,
@@ -213,7 +270,7 @@ class EmployeeClockInScreen extends StatelessWidget {
         children: [
           Text(
             date,
-            style:  TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -223,8 +280,8 @@ class EmployeeClockInScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildHistoryDetail(context,"Total Hours", totalHours),
-              _buildHistoryDetail(context,"Clock in & Out", clockInOut),
+              _buildHistoryDetail(context, "Total Hours", totalHours),
+              _buildHistoryDetail(context, "Clock in & Out", clockInOut),
             ],
           ),
         ],
@@ -239,7 +296,7 @@ class EmployeeClockInScreen extends StatelessWidget {
       children: [
         Text(
           title,
-          style:  TextStyle(
+          style: TextStyle(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 14,
           ),
@@ -247,10 +304,10 @@ class EmployeeClockInScreen extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           value,
-          style:  TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurfaceVariant
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],

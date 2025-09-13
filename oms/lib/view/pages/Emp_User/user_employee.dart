@@ -32,7 +32,6 @@ class Task {
   }
 }
 
-
 // ==========================================================
 // 2. MAIN SCREEN WIDGET (Now a StatefulWidget)
 // ==========================================================
@@ -77,19 +76,19 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
         "title": "Wiring Dashboard Analytics",
         "status": "In Progress",
         "priority": "High",
-        "progress": 85
+        "progress": 85,
       },
       {
         "title": "Create User Flow for App",
         "status": "To Do",
         "priority": "Medium",
-        "progress": 20
+        "progress": 20,
       },
       {
         "title": "Deploy to Production",
         "status": "Done",
         "priority": "Low",
-        "progress": 100
+        "progress": 100,
       },
     ];
     // --- End of Mock Data ---
@@ -98,15 +97,17 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
     return mockApiData.map((json) => Task.fromJson(json)).toList();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        forceMaterialTransparency: true,
         leading: Padding(
           padding: const EdgeInsets.all(13.0),
-          child: Image.asset('assets/logos/about_primedesk_logo(white).png' ,height: 10, width: 10,),
+          child: Image.asset(
+            'assets/logos/about_primedesk_logo(white).png',
+            height: 10,
+            width: 10,
+          ),
         ),
         title: const Text(
           'PrimeDesk',
@@ -115,29 +116,26 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(
-              Icons.notifications_none_outlined,
-              size: 27,
-            ),
+            icon: const Icon(Icons.notifications_none_outlined, size: 27),
             onPressed: () {},
           ),
         ],
       ),
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      // backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       // Wrap with SingleChildScrollView to prevent overflow
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
           child: Column(
             children: [
-              const SizedBox(height: 20),
               // User Profile Section (Your existing code)
               Row(
                 children: [
                   const CircleAvatar(
                     radius: 35,
                     backgroundImage: NetworkImage(
-                        'https://t4.ftcdn.net/jpg/12/75/29/95/360_F_1275299502_2kaTs7hQK3CyisWvoGjJnqTI1dIf9XAS.jpg'),
+                      'https://t4.ftcdn.net/jpg/12/75/29/95/360_F_1275299502_2kaTs7hQK3CyisWvoGjJnqTI1dIf9XAS.jpg',
+                    ),
                   ),
                   const SizedBox(width: 15),
                   Column(
@@ -164,7 +162,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                 ],
               ),
               const SizedBox(height: 30),
-                GridView.count(
+              GridView.count(
                 crossAxisCount: 2,
                 crossAxisSpacing: 20,
                 mainAxisSpacing: 20,
@@ -172,20 +170,44 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                 shrinkWrap: true, // Important for scroll view
                 physics: const NeverScrollableScrollPhysics(), // Important
                 children: [
-                  _buildActionButton(context, 'Clock in', Colors.green, Colors.green,
-                      onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const EmployeeClockInScreen()));
-                  }),
-                  _buildActionButton(context, 'Break', Colors.orange, Colors.orange),
+                  _buildActionButton(
+                    context,
+                    'Clock in',
+                    Colors.green,
+                    Colors.green,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const EmployeeClockInScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildActionButton(
+                    context,
+                    'Break',
+                    Colors.orange,
+                    Colors.orange,
+                  ),
                   _buildActionButton(context, 'Leave', Colors.red, Colors.red),
-                  _buildActionButton(context, 'Clock-out', Colors.purple, Colors.purple,
-                      onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const EmployeeClockOutScreen()));
-                  }),
+                  _buildActionButton(
+                    context,
+                    'Clock-out',
+                    Colors.purple,
+                    Colors.purple,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const EmployeeClockOutScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 30),
-
 
               // =================================================================
               // 4. TASK WIDGET INTEGRATION using FutureBuilder
@@ -203,7 +225,9 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                   }
                   // State 3: Success, but no data
                   else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return const Center(child: Text('No tasks assigned for today.'));
+                    return const Center(
+                      child: Text('No tasks assigned for today.'),
+                    );
                   }
                   // State 4: Success, with data
                   else {
@@ -216,7 +240,6 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
               const SizedBox(height: 30),
 
               // Action Buttons Grid (Your existing code, modified for scrolling)
-            
               const SizedBox(height: 20), // Added some padding at the bottom
             ],
           ),
@@ -226,7 +249,13 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   }
 
   // Helper widget to build the action buttons (Your existing code)
-  Widget _buildActionButton(BuildContext context, String title, Color borderColor, Color textColor, {VoidCallback? onTap}) {
+  Widget _buildActionButton(
+    BuildContext context,
+    String title,
+    Color borderColor,
+    Color textColor, {
+    VoidCallback? onTap,
+  }) {
     // ... (Your existing _buildActionButton code remains unchanged)
     return GestureDetector(
       onTap: () {
@@ -237,10 +266,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: borderColor.withOpacity(0.7),
-            width: 2,
-          ),
+          border: Border.all(color: borderColor.withOpacity(0.7), width: 2),
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withOpacity(0.1),
@@ -265,7 +291,6 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   }
 }
 
-
 // =================================================================
 // 5. THE TASK WIDGETS (Copied from the previous answer)
 // =================================================================
@@ -282,7 +307,9 @@ class TodayTaskWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor, // Use theme color
         borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(color: Colors.grey.shade200) // Added a subtle border
+        border: Border.all(
+          color: Colors.grey.shade200,
+        ), // Added a subtle border
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,7 +323,9 @@ class TodayTaskWidget extends StatelessWidget {
             itemCount: tasks.length,
             itemBuilder: (context, index) {
               return Padding(
-                padding: EdgeInsets.only(bottom: index == tasks.length - 1 ? 0 : 12.0),
+                padding: EdgeInsets.only(
+                  bottom: index == tasks.length - 1 ? 0 : 12.0,
+                ),
                 child: TaskItemCard(task: tasks[index]),
               );
             },
@@ -348,7 +377,7 @@ class TodayTaskWidget extends StatelessWidget {
 class TaskItemCard extends StatelessWidget {
   final Task task;
   const TaskItemCard({super.key, required this.task});
-  
+
   // All the helper methods and build method for TaskItemCard...
   // ... (This code is identical to the previous answer's TaskItemCard)
 
@@ -357,7 +386,9 @@ class TaskItemCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor, // A slightly different background
+        color: Theme.of(
+          context,
+        ).scaffoldBackgroundColor, // A slightly different background
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(color: Colors.grey.shade200, width: 1.5),
       ),
@@ -400,7 +431,9 @@ class TaskItemCard extends StatelessWidget {
               value: task.progress,
               minHeight: 8,
               backgroundColor: Colors.grey.shade200,
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF4F46E5)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFF4F46E5),
+              ),
             ),
           ),
         ],
@@ -408,7 +441,12 @@ class TaskItemCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTag(String text, Color backgroundColor, Color textColor, IconData iconData) {
+  Widget _buildTag(
+    String text,
+    Color backgroundColor,
+    Color textColor,
+    IconData iconData,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -436,11 +474,26 @@ class TaskItemCard extends StatelessWidget {
   Widget _getPriorityTag(String priority) {
     switch (priority) {
       case 'High':
-        return _buildTag('High', const Color(0xFFFEE2E2), const Color(0xFFEF4444), Icons.flag);
+        return _buildTag(
+          'High',
+          const Color(0xFFFEE2E2),
+          const Color(0xFFEF4444),
+          Icons.flag,
+        );
       case 'Medium':
-        return _buildTag('Medium', const Color(0xFFFEF3C7), const Color(0xFFD97706), Icons.flag);
+        return _buildTag(
+          'Medium',
+          const Color(0xFFFEF3C7),
+          const Color(0xFFD97706),
+          Icons.flag,
+        );
       case 'Low':
-        return _buildTag('Low', const Color(0xFFD1FAE5), const Color(0xFF059669), Icons.flag);
+        return _buildTag(
+          'Low',
+          const Color(0xFFD1FAE5),
+          const Color(0xFF059669),
+          Icons.flag,
+        );
       default:
         return const SizedBox.shrink();
     }
@@ -449,11 +502,26 @@ class TaskItemCard extends StatelessWidget {
   Widget _getStatusTag(String status) {
     switch (status) {
       case 'In Progress':
-        return _buildTag('In Progress', const Color(0xFFE0E7FF), const Color(0xFF4338CA), Icons.sync);
+        return _buildTag(
+          'In Progress',
+          const Color(0xFFE0E7FF),
+          const Color(0xFF4338CA),
+          Icons.sync,
+        );
       case 'To Do':
-        return _buildTag('To Do', const Color(0xFFF3F4F6), const Color(0xFF4B5563), Icons.hourglass_top);
-       case 'Done':
-        return _buildTag('Done', const Color(0xFFD1FAE5), const Color(0xFF059669), Icons.check_circle);
+        return _buildTag(
+          'To Do',
+          const Color(0xFFF3F4F6),
+          const Color(0xFF4B5563),
+          Icons.hourglass_top,
+        );
+      case 'Done':
+        return _buildTag(
+          'Done',
+          const Color(0xFFD1FAE5),
+          const Color(0xFF059669),
+          Icons.check_circle,
+        );
       default:
         return const SizedBox.shrink();
     }

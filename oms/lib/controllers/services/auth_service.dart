@@ -45,6 +45,7 @@ class AuthService {
     }
   }
 
+  ///Reset First Password Helper
   Future<String?> resetFirstLoginPassword({
     required String email,
     required String currentPassword,
@@ -73,6 +74,7 @@ class AuthService {
     }
   }
 
+  ///Change Password Helper
   Future<String?> changePassword({
     required String oldPassword,
     required String newPassword,
@@ -114,6 +116,33 @@ class AuthService {
       return "Error: ${e.toString()}";
     }
   }
+
+  // ///Get All ClockedIn Employees
+  // Future<List<Map<String, dynamic>>?> getClockedInEmployees() async {
+  //   try {
+  //     final token = await getToken();
+  //     if (token == null) return null;
+
+  //     final response = await http.get(
+  //       Uri.parse('$baseUrl/api/attendance/clocked-in'),
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //         'Authorization': 'Bearer $token',
+  //       },
+  //     );
+
+  //     if (response.statusCode == 200) {
+  //       final List data = jsonDecode(response.body);
+  //       return data.cast<Map<String, dynamic>>(); // ✅ list of employees
+  //     } else {
+  //       print("Failed to fetch clocked-in employees: ${response.body}");
+  //       return null;
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching clocked-in employees: $e");
+  //     return null;
+  //   }
+  // }
 
   /// Logout helper
   Future<String?> logout() async {
