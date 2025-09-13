@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
-import 'package:oms/main.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:oms/controllers/router/go_router.dart';

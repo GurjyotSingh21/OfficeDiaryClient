@@ -159,7 +159,7 @@ class _FluidCardState extends State<FluidCard> {
                                       ),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
-                                          vertical: 20,
+                                          vertical: 30,
                                           horizontal: 16,
                                         ),
                                         child: Column(
