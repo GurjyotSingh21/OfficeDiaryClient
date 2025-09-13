@@ -24,6 +24,9 @@ class AppPath {
   static const resetPassword = "resetPassword";
   static const notification = "notification";
   static const myAccount = "myAccount";
+  static const breakInOut = "breakInOut";
+  static const empClockOut = "empClockOut";
+  static const empClockIn = "empClockIn";
 }
 
 class PathName {
@@ -52,4 +55,7 @@ class PathName {
   static const resetPassword = "resetPassword";
   static const notification = "notification";
   static const myAccount = "myAccount";
+  static const breakInOut = "breakInOut";
+  static const empClockOut = "empClockOut";
+  static const empClockIn = "empClockIn";
 }

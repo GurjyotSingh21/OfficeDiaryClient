@@ -60,8 +60,8 @@ class EmployeeClockInScreen extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Color(0xFF4838D1),
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
+          // bottomLeft: Radius.circular(30),
+          // bottomRight: Radius.circular(30),
         ),
       ),
       child: Row(
@@ -106,11 +106,13 @@ class EmployeeClockInScreen extends StatelessWidget {
           //   color: Colors.white.withOpacity(0.8),
           //   size: 60,
           // ),
-          Image.asset(
-            'assets/logos/time.png', // Ensure you have a clock image in assets
-            width: 60,
-            height: 60,
-            // color: Colors.white.withOpacity(0.8),
+          Center(
+            child: Image.asset(
+              'assets/logos/time.png', // Ensure you have a clock image in assets
+              width: 80,
+              height: 90,
+              // color: Colors.white.withOpacity(0.8),
+            ),
           ),
         ],
       ),
@@ -162,24 +164,105 @@ class EmployeeClockInScreen extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () async {
-                final attendanceService = AttendanceService();
-                try {
-                  final result = await attendanceService.clockIn();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(result["message"] ?? "Clocked In"),
-                      ),
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text("Clock In failed: $e")),
-                    );
-                  }
-                }
-              },
+  final attendanceService = AttendanceService();
+  try {
+    final result = await attendanceService.clockIn();
+
+    if (context.mounted) {
+      showModalBottomSheet(
+        context: context,
+        isDismissible: false, // prevent closing by tapping outside
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        ),
+        builder: (context) {
+          return Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 20),
+                const Text(
+                  "Clock-In Successful!",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  result["message"] ??
+                      "You're all set! Your clock-in was successful. "
+                          "Heading over to your dashboard to see your assigned tasks.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 30),
+                const CircularProgressIndicator(color: Color(0xFF4838D1)),
+                const SizedBox(height: 20),
+              ],
+            ),
+          );
+        },
+      );
+    }
+  } catch (e) {
+    if (context.mounted) {
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text("Clock In failed: $e")),
+      // );
+       showModalBottomSheet(
+        context: context,
+        isDismissible: false, // prevent closing by tapping outside
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        ),
+        builder: (context) {
+Future.delayed(const Duration(seconds: 3), () {
+              Navigator.of(context).pop(); // Close the bottom sheet
+            });
+
+          return Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 20),
+                const Text(
+                  "Already Clocked In",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  "You have already clocked in for today. Please check your dashboard for details.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 30),
+                 Image.asset(  
+                  'assets/logos/loading.png',
+                  // width: 100,
+                  // height: 100,
+                ),
+                const SizedBox(height: 10),
+              ],
+            ),
+          );
+        },
+      );
+    }
+  }
+},
+
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF4838D1),
                 padding: const EdgeInsets.symmetric(vertical: 16),
