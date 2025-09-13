@@ -19,7 +19,7 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
 
     // Navigate after a short delay
-    Future.delayed(const Duration(seconds: 3), () async {
+    Future.delayed(const Duration(seconds: 2), () async {
       if (!mounted) return;
 
       final token = await _storage.read(key: 'jwt_token');
@@ -36,23 +36,23 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: Container(
-        color: const Color.fromARGB(255, 76, 66, 211),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF432DD7), Color(0xFF312C85)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
         child: Stack(
           children: [
-            // Centered Logo + Text
             Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Logo (different for light/dark mode)
-                  Image.asset(
-                    'assets/logos/primedesk_logo.png', //light if two logos
-                    height: 90,
-                  ),
+                  Image.asset('assets/logos/primedesk_logo.png', height: 90),
                   const SizedBox(height: 16),
 
                   // App name

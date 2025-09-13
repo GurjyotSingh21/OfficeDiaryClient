@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:oms/view/pages/auth/login_screen.dart';
 import 'fluid_card.dart';
 import 'fluid_carosuel.dart';
 
@@ -38,7 +37,7 @@ class _ShowcaseState extends State<Showcase> {
             step: 3,
             color: 'Blue',
             altColor: Color(0xFFFFB138),
-            title: "You\'re All Set",
+            title: "You're All Set",
             subtitle:
                 "Please login to Continue to manage tasks,\nteams, & workflows in one place.",
             login: true,
