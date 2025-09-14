@@ -196,7 +196,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                   const SizedBox(height: 20),
 
                   DropdownButtonFormField<String>(
-                    value: _selectedRole,
+                    initialValue: _selectedRole,
                     items: roles
                         .map(
                           (role) =>

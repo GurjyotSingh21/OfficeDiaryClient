@@ -292,10 +292,22 @@ class AppGoRouter {
                 name: PathName.empHome,
                 builder: (context, state) => const UserEmployeeScreen(),
                 routes: [
-                  GoRoute(path: AppPath.empClockIn, name: PathName.empClockIn, builder: (context, state) => const EmployeeClockInScreen(),),
-                  GoRoute(path: AppPath.empClockOut, name: PathName.empClockOut, builder: (context, state) => const EmployeeClockOutScreen(),),
-                  GoRoute(path: AppPath.breakInOut, name: PathName.breakInOut, builder: (context, state) => const BreakInOutScreen(),),
-                ]
+                  GoRoute(
+                    path: AppPath.empClockIn,
+                    name: PathName.empClockIn,
+                    builder: (context, state) => const EmployeeClockInScreen(),
+                  ),
+                  GoRoute(
+                    path: AppPath.empClockOut,
+                    name: PathName.empClockOut,
+                    builder: (context, state) => const EmployeeClockOutScreen(),
+                  ),
+                  GoRoute(
+                    path: AppPath.breakInOut,
+                    name: PathName.breakInOut,
+                    builder: (context, state) => const BreakInOutScreen(),
+                  ),
+                ],
               ),
             ],
           ),

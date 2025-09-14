@@ -152,7 +152,7 @@ class BreakInOut extends StatelessWidget {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(25),
-                  decoration:  BoxDecoration(
+                  decoration: BoxDecoration(
                     color: Theme.of(context).scaffoldBackgroundColor,
                     borderRadius: BorderRadius.only(
                       // topLeft: Radius.circular(20),
@@ -161,7 +161,9 @@ class BreakInOut extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      const SizedBox(height: 130), // leave space for floating card
+                      const SizedBox(
+                        height: 130,
+                      ), // leave space for floating card
                       // --- Action Button ---
                       SizedBox(
                         width: double.infinity,
@@ -195,25 +197,31 @@ class BreakInOut extends StatelessWidget {
                             painter: _ProgressPainter(
                               progress: progress,
                               backgroundColor: cardGrey,
-                              progressColor: Theme.of(context).colorScheme.primary,
+                              progressColor: Theme.of(
+                                context,
+                              ).colorScheme.primary,
                             ),
                             child: Center(
                               child: RichText(
                                 textAlign: TextAlign.center,
                                 text: TextSpan(
                                   text: _formatProgressMinutes(secondsWorked),
-                                  style:  TextStyle(
+                                  style: TextStyle(
                                     fontSize: 48,
                                     fontWeight: FontWeight.w600,
-                                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                                    color: Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge?.color,
                                   ),
-                                  children:  <TextSpan>[
+                                  children: <TextSpan>[
                                     TextSpan(
                                       text: ' min',
                                       style: TextStyle(
                                         fontSize: 20,
                                         fontWeight: FontWeight.w500,
-                                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                                        color: Theme.of(
+                                          context,
+                                        ).textTheme.bodyMedium?.color,
                                       ),
                                     ),
                                   ],
@@ -244,29 +252,28 @@ class BreakInOut extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
 
                     blurRadius: 10,
                     offset: const Offset(0, 5),
                   ),
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.03),
+                    color: Colors.black.withValues(alpha: 0.03),
                     spreadRadius: 3,
                     blurRadius: 5,
                     offset: const Offset(0, -3),
                   ),
-                  
                 ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                   Text(
+                  Text(
                     'Total Working Hour',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color:Theme.of(context).textTheme.bodyLarge?.color,
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                   ),
                   const SizedBox(height: 15),
@@ -329,7 +336,7 @@ class _StatCard extends StatelessWidget {
         boxShadow: Theme.of(context).brightness == Brightness.light
             ? [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 5),
                 ),
@@ -349,7 +356,10 @@ class _StatCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(fontSize: 12, color: Theme.of(context).textTheme.bodyMedium?.color),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).textTheme.bodyMedium?.color,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -369,8 +379,6 @@ class _StatCard extends StatelessWidget {
     );
   }
 }
-
-
 
 // --- Custom Painter for the Circular Progress Bar ---
 class _ProgressPainter extends CustomPainter {

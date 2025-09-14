@@ -9,13 +9,13 @@ class AddTaskDetailsScreen extends StatelessWidget {
   final String taskPriority;
 
   const AddTaskDetailsScreen({
-    Key? key,
+    super.key,
     required this.title,
     required this.description,
     required this.deadline,
     required this.employee,
     required this.taskPriority,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -150,7 +150,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onBackground,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -201,15 +201,19 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                       context.pushNamed(PathName.breakInOut);
                     },
                   ),
-                  _buildActionButton(context, 'Leave', Colors.red, Colors.red,
-                  onTap: (){
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>  EmpLeaveScreen(),
-                      ),
-                    );
-                  }
+                  _buildActionButton(
+                    context,
+                    'Leave',
+                    Colors.red,
+                    Colors.red,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => EmpLeaveScreen(),
+                        ),
+                      );
+                    },
                   ),
                   _buildActionButton(
                     context,
@@ -295,10 +299,13 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor.withOpacity(0.7), width: 2),
+          border: Border.all(
+            color: borderColor.withValues(alpha: 0.7),
+            width: 2,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
+              color: Colors.grey.withValues(alpha: 0.1),
               spreadRadius: 1,
               blurRadius: 5,
               offset: const Offset(0, 3),
@@ -324,10 +331,7 @@ class Meeting {
   final String title;
   final String time;
 
-  Meeting({
-    required this.title,
-    required this.time,
-  });
+  Meeting({required this.title, required this.time});
 }
 
 class TodayMeetingWidget extends StatelessWidget {
@@ -350,21 +354,28 @@ class TodayMeetingWidget extends StatelessWidget {
           // Header
           Row(
             children: [
-               Text('Today Meeting',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold,color: Theme.of(context).colorScheme.onBackground)),
+              Text(
+                'Today Meeting',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(6),
+                  color: const Color(0xFFEEF2FF),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   meetings.length.toString(),
                   style: TextStyle(
-                      color: Color(0xFF4F46E5),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14),
+                    color: Color(0xFF4F46E5),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ],
@@ -372,7 +383,10 @@ class TodayMeetingWidget extends StatelessWidget {
           const SizedBox(height: 5),
           Text(
             'Your schedule for the day',
-            style: TextStyle(fontSize: 13, color: Theme.of( context).colorScheme.onBackground),
+            style: TextStyle(
+              fontSize: 13,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
           ),
           const SizedBox(height: 16),
           // Meeting cards
@@ -383,10 +397,12 @@ class TodayMeetingWidget extends StatelessWidget {
             itemBuilder: (context, index) {
               final m = meetings[index];
               return Container(
-                margin: EdgeInsets.only(bottom: index == meetings.length - 1 ? 0 : 12),
+                margin: EdgeInsets.only(
+                  bottom: index == meetings.length - 1 ? 0 : 12,
+                ),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color:Theme.of(context).scaffoldBackgroundColor,
+                  color: Theme.of(context).scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Colors.grey.shade200),
                 ),
@@ -398,22 +414,33 @@ class TodayMeetingWidget extends StatelessWidget {
                         color: Theme.of(context).cardColor,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Icon(Icons.circle, color: Color(0xFF3783F7), size: 16),
+                      child: Icon(
+                        Icons.circle,
+                        color: Color(0xFF3783F7),
+                        size: 16,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(m.title,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.onBackground,
-                                  fontWeight: FontWeight.w600, fontSize: 15)),
+                          Text(
+                            m.title,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                            ),
+                          ),
                           SizedBox(height: 2),
-                          Text(m.time,
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  color:Theme.of(context).colorScheme.onBackground)),
+                          Text(
+                            m.time,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -424,13 +451,19 @@ class TodayMeetingWidget extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Color(0xFF4F46E5),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(7)),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
                           elevation: 0,
                           padding: EdgeInsets.symmetric(horizontal: 15),
                         ),
-                        child: Text('Notify me',
-                            style: TextStyle(
-                                color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500)),
+                        child: Text(
+                          'Notify me',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                         onPressed: () {
                           // Notification logic here
                         },
@@ -498,7 +531,7 @@ class TodayTaskWidget extends StatelessWidget {
           children: [
             const Text(
               'Today Task',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(width: 8),
             Container(

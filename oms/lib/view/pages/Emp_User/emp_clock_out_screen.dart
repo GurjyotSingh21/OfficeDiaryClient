@@ -3,204 +3,212 @@ import 'package:oms/controllers/services/attendance_service.dart';
 
 class EmployeeClockOutScreen extends StatelessWidget {
   const EmployeeClockOutScreen({super.key});
-Future<void> _showConfirmClockOut(BuildContext context) async {
-  final mediaQuery = MediaQuery.of(context);
-  final maxHeight = mediaQuery.size.height - mediaQuery.padding.top - mediaQuery.padding.bottom - 80; // leave 80 px padding
+  Future<void> _showConfirmClockOut(BuildContext context) async {
+    final mediaQuery = MediaQuery.of(context);
+    final maxHeight =
+        mediaQuery.size.height -
+        mediaQuery.padding.top -
+        mediaQuery.padding.bottom -
+        80; // leave 80 px padding
 
-  await showModalBottomSheet(
-    context: context,
-    isDismissible: false,
-    enableDrag: false,
-    backgroundColor: Colors.transparent,
-    isScrollControlled: true,
-    builder: (context) {
-      return SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: maxHeight,
-            ),
-            child: Container(
-              margin: EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 36),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(32),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.10),
-                    blurRadius: 18,
-                    offset: Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "Confirm Clockout",
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF23213A),
+    await showModalBottomSheet(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) {
+        return SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxHeight),
+              child: Container(
+                margin: EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 36),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(32),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.10),
+                      blurRadius: 18,
+                      offset: Offset(0, 6),
                     ),
-                  ),
-                  SizedBox(height: 14),
-                  Text(
-                    "Once you clock out, you won't be able to edit this time.\nPlease double-check your hours before proceeding.",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(0xFF757299),
-                      fontSize: 16,
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Confirm Clockout",
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF23213A),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 18),
-                          decoration: BoxDecoration(
-                            color: Color(0xFFF5F3FF),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: Color(0xFF7F60FB), width: 2),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                "Today",
-                                style: TextStyle(
-                                  color: Color(0xFF7F60FB),
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                    SizedBox(height: 14),
+                    Text(
+                      "Once you clock out, you won't be able to edit this time.\nPlease double-check your hours before proceeding.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF757299), fontSize: 16),
+                    ),
+                    SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 18),
+                            decoration: BoxDecoration(
+                              color: Color(0xFFF5F3FF),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: Color(0xFF7F60FB),
+                                width: 2,
                               ),
-                              SizedBox(height: 7),
-                              Text(
-                                "0hr",
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  "Today",
+                                  style: TextStyle(
+                                    color: Color(0xFF7F60FB),
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                SizedBox(height: 7),
+                                Text(
+                                  "0hr",
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      SizedBox(width: 16),
-                      Expanded(
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 18),
-                          decoration: BoxDecoration(
-                            color: Color(0xFFF5F3FF),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: Color(0xFF7F60FB), width: 2),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                "Overtime",
-                                style: TextStyle(
-                                  color: Color(0xFF7F60FB),
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                        SizedBox(width: 16),
+                        Expanded(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 18),
+                            decoration: BoxDecoration(
+                              color: Color(0xFFF5F3FF),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: Color(0xFF7F60FB),
+                                width: 2,
                               ),
-                              SizedBox(height: 7),
-                              Text(
-                                "10hr",
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  "Overtime",
+                                  style: TextStyle(
+                                    color: Color(0xFF7F60FB),
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                SizedBox(height: 7),
+                                Text(
+                                  "10hr",
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 30),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () async{
-                  Navigator.pop(context); // Close the bottom sheet
-                         final attendanceService = AttendanceService();
-                // try {
-                  final result = await attendanceService.clockOut();
+                      ],
+                    ),
+                    SizedBox(height: 30),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          Navigator.pop(context); // Close the bottom sheet
+                          final attendanceService = AttendanceService();
+                          // try {
+                          final result = await attendanceService.clockOut();
 
-                //   if (context.mounted) {
-                //     ScaffoldMessenger.of(context).showSnackBar(
-                //       SnackBar(
-                //         content: Text(result["message"] ?? "Clocked Out"),
-                //       ),
-                //     );
-                //   }
-                // } catch (e) {
-                //   if (context.mounted) {
-                //     ScaffoldMessenger.of(context).showSnackBar(
-                //       SnackBar(content: Text("Clock Out failed: $e")),
-                //     );
-                //   }
-                // }
-                      } ,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF7F60FB),
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          //   if (context.mounted) {
+                          //     ScaffoldMessenger.of(context).showSnackBar(
+                          //       SnackBar(
+                          //         content: Text(result["message"] ?? "Clocked Out"),
+                          //       ),
+                          //     );
+                          //   }
+                          // } catch (e) {
+                          //   if (context.mounted) {
+                          //     ScaffoldMessenger.of(context).showSnackBar(
+                          //       SnackBar(content: Text("Clock Out failed: $e")),
+                          //     );
+                          //   }
+                          // }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Color(0xFF7F60FB),
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 0,
                         ),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        "Yes, Clock out",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: Color(0xFF7F60FB), width: 1.5),
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(
-                        "No, Let me check",
-                        style: TextStyle(
-                          color: Color(0xFF7F60FB),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 16,
+                        child: Text(
+                          "Yes, Clock out",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(
+                            color: Color(0xFF7F60FB),
+                            width: 1.5,
+                          ),
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          "No, Let me check",
+                          style: TextStyle(
+                            color: Color(0xFF7F60FB),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
-    },
-  );
-}
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -320,7 +328,7 @@ Future<void> _showConfirmClockOut(BuildContext context) async {
         border: Border.all(color: Colors.grey),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 5,
             blurRadius: 10,
           ),
@@ -406,9 +414,9 @@ Future<void> _showConfirmClockOut(BuildContext context) async {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.background,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withOpacity(0.3)),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -453,7 +461,7 @@ Future<void> _showConfirmClockOut(BuildContext context) async {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
+            color: Colors.grey.withValues(alpha: 0.05),
             spreadRadius: 2,
             blurRadius: 5,
           ),

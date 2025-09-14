@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class ApplyLeaveScreen extends StatefulWidget {
+  const ApplyLeaveScreen({super.key});
+
   @override
   State<ApplyLeaveScreen> createState() => _ApplyLeaveScreenState();
 }
@@ -37,7 +39,11 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
               SizedBox(height: 12),
               Text(
                 "Double check your leave details to ensure everything is correct. Do you want to proceed?",
-                style: TextStyle(fontSize: 13.5, color: Colors.grey, height: 1.45),
+                style: TextStyle(
+                  fontSize: 13.5,
+                  color: Colors.grey,
+                  height: 1.45,
+                ),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 22),
@@ -47,7 +53,9 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xFF5B2EEA),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   onPressed: () {
                     Navigator.of(ctx).pop();
@@ -55,7 +63,10 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   },
                   child: Text(
                     "Yes, Submit",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -66,7 +77,9 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: Color(0xFF5B2EEA)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   onPressed: () {
                     Navigator.of(ctx).pop();
@@ -92,12 +105,19 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color:Theme.of(context).iconTheme.color),
+          icon: Icon(
+            Icons.arrow_back,
+            color: Theme.of(context).iconTheme.color,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           "Submit Leave",
-          style: TextStyle(color: Theme.of(context).textTheme.titleLarge?.color, fontWeight: FontWeight.bold, fontSize: 19),
+          style: TextStyle(
+            color: Theme.of(context).textTheme.titleLarge?.color,
+            fontWeight: FontWeight.bold,
+            fontSize: 19,
+          ),
         ),
         centerTitle: true,
       ),
@@ -111,23 +131,36 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
               children: [
                 Text(
                   "Fill Leave Information",
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: Theme.of(context).colorScheme.onBackground),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
                 SizedBox(height: 2),
                 Text(
                   "Information about leave details",
-                  style: TextStyle(color: Theme.of(context).colorScheme.onBackground, fontSize: 13),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 13,
+                  ),
                 ),
                 SizedBox(height: 20),
 
                 // Name
                 _buildLabel("Name"),
-                _buildInputField(controller: nameController, hint: "Enter your full name"),
+                _buildInputField(
+                  controller: nameController,
+                  hint: "Enter your full name",
+                ),
                 SizedBox(height: 18),
 
                 // Leave Title
                 _buildLabel("Leave Title"),
-                _buildInputField(controller: titleController, hint: "Enter leave title"),
+                _buildInputField(
+                  controller: titleController,
+                  hint: "Enter leave title",
+                ),
                 SizedBox(height: 18),
 
                 // Leave Duration
@@ -147,11 +180,17 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   minLines: 4,
                   maxLines: null, // Growable
                   keyboardType: TextInputType.multiline,
-                  validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
+                  validator: (val) =>
+                      (val == null || val.trim().isEmpty) ? 'Required' : null,
                   decoration: InputDecoration(
                     hintText: "Write description",
-                    contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     isDense: true,
                   ),
                 ),
@@ -211,7 +250,11 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   Widget _buildLabel(String label) {
     return Text(
       label,
-      style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Theme.of(context).colorScheme.onBackground),
+      style: TextStyle(
+        fontWeight: FontWeight.w500,
+        fontSize: 14,
+        color: Theme.of(context).colorScheme.onSurface,
+      ),
     );
   }
 
@@ -221,14 +264,12 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   }) {
     return TextFormField(
       controller: controller,
-      validator: (val) => (val == null || val.trim().isEmpty) ? 'Required' : null,
+      validator: (val) =>
+          (val == null || val.trim().isEmpty) ? 'Required' : null,
       decoration: InputDecoration(
         hintText: hint,
         contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        border: OutlineInputBorder(
-          
-          borderRadius: BorderRadius.circular(10),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         isDense: true,
       ),
     );
@@ -241,21 +282,16 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       onChanged: onChanged,
       validator: (val) => (val == null || val.isEmpty) ? 'Required' : null,
       items: items
-          .map((e) => DropdownMenuItem(
-                value: e,
-                child: Text(e),
-              ))
+          .map((e) => DropdownMenuItem(value: e, child: Text(e)))
           .toList(),
       decoration: InputDecoration(
         hintText: hint,
         contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         isDense: true,
       ),
     );

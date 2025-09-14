@@ -153,8 +153,10 @@ class _LoginFormState extends State<_LoginForm> {
             filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
             child: Container(
               color: isDark
-                  ? Colors.black.withOpacity(0.4) // darker for dark mode
-                  : Colors.white.withOpacity(0.4), // lighter for light mode
+                  ? Colors.black.withValues(alpha: 0.4) // darker for dark mode
+                  : Colors.white.withValues(
+                      alpha: 0.4,
+                    ), // lighter for light mode
             ),
           ),
 

@@ -48,7 +48,9 @@ class _NotificationPreferencesScreenState
             const SizedBox(height: 10),
             Card(
               elevation: 0,
-              color: theme.colorScheme.surfaceVariant.withOpacity(0.3),
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.3,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -75,7 +77,9 @@ class _NotificationPreferencesScreenState
             const SizedBox(height: 10),
             Card(
               elevation: 0,
-              color: theme.colorScheme.surfaceVariant.withOpacity(0.3),
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.3,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),

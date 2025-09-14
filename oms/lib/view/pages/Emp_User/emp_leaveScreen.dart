@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:oms/view/pages/Emp_User/apply_leave_screen.dart';
 
 class EmpLeaveScreen extends StatefulWidget {
+  const EmpLeaveScreen({super.key});
+
   @override
   State<EmpLeaveScreen> createState() => _EmpLeaveScreenState();
 }
 
-class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProviderStateMixin {
+class _EmpLeaveScreenState extends State<EmpLeaveScreen>
+    with SingleTickerProviderStateMixin {
   int availableLeave = 7;
   int leaveUsed = 2;
   int selectedTab = 0; // 0: Pending, 1: Approved, 2: Rejected
@@ -28,7 +31,7 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
       "days": "3 Days",
       "status": "Approved at 19 Sept 2024",
       "by": "john",
-    }
+    },
   ];
 
   List<Map<String, String>> rejectedHistory = [
@@ -39,27 +42,26 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
       "days": "307 Days",
       "status": "Rejected at 19 Sept 2024",
       "by": "Jane",
-    }
+    },
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:Theme.of(
-        context
-      ).scaffoldBackgroundColor,
-      body: Container(
-        child: Column(
-          children: [
-            // Header Section
-            Container(
-              height: 190,
-              color: Theme.of(context).colorScheme.primary, // Vivid purple
-              padding: EdgeInsets.only(top: 40, bottom: 24, left: 16, right: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Column(
+        children: [
+          // Header Section
+          Container(
+            height: 190,
+            color: Theme.of(context).colorScheme.primary, // Vivid purple
+            padding: EdgeInsets.only(top: 40, bottom: 24, left: 16, right: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     SizedBox(height: 60),
                     Text(
                       "Leave Summary",
@@ -72,96 +74,127 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
                     SizedBox(height: 6),
                     Text(
                       "Submit Leave",
+                      style: TextStyle(fontSize: 14, color: Colors.white70),
+                    ),
+                  ],
+                ),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ApplyLeaveScreen(),
+                      ),
+                    );
+                  },
+
+                  child: Icon(Icons.add, color: Colors.white, size: 28),
+                ),
+              ],
+            ),
+          ),
+          // Total Leave Widget Section
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+            child: Card(
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Container(
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Total Leave",
                       style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.white70,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).textTheme.bodyLarge!.color,
                       ),
                     ),
-                  ]),
-                  GestureDetector(
-                    onTap:() {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>  ApplyLeaveScreen(),
+                    SizedBox(height: 4),
+                    Text(
+                      "Period 1 Jan 2024 - 30 Dec 2024",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).textTheme.bodyMedium!.color,
+                      ),
+                    ),
+                    SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _leaveStatCard(
+                            title: "Available",
+                            value: availableLeave.toString(),
+                            color: Colors.green,
+                          ),
                         ),
-                      );
-                    },
-                    
-                    child: Icon(Icons.add, color: Colors.white, size: 28)),
-                ],
-              ),
-            ),
-            // Total Leave Widget Section
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-              child: Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                child: Container(
-                  padding: EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Total Leave",
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Theme.of(context).textTheme.bodyLarge!.color),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        "Period 1 Jan 2024 - 30 Dec 2024",
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).textTheme.bodyMedium!.color),
-                      ),
-                      SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _leaveStatCard(
-                              title: "Available",
-                              value: availableLeave.toString(),
-                              color: Colors.green,
-                            ),
+                        SizedBox(width: 14),
+                        Expanded(
+                          child: _leaveStatCard(
+                            title: "Leave Used",
+                            value: leaveUsed.toString(),
+                            color: Colors.orange,
                           ),
-                          SizedBox(width: 14),
-                          Expanded(
-                            child: _leaveStatCard(
-                              title: "Leave Used",
-                              value: leaveUsed.toString(),
-                              color: Colors.orange,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
-            // Tabs Section
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6),
-              child: Row(
-                children: [
-                  _tabButton("Pending", 0, Colors.blue, Icons.hourglass_top, selectedTab == 0),
-                  _tabButton("Approved", 1, Colors.green, Icons.check_circle, selectedTab == 1),
-                  _tabButton("Rejected", 2, Colors.red, Icons.cancel, selectedTab == 2),
-                ],
-              ),
+          ),
+          // Tabs Section
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              children: [
+                _tabButton(
+                  "Pending",
+                  0,
+                  Colors.blue,
+                  Icons.hourglass_top,
+                  selectedTab == 0,
+                ),
+                _tabButton(
+                  "Approved",
+                  1,
+                  Colors.green,
+                  Icons.check_circle,
+                  selectedTab == 1,
+                ),
+                _tabButton(
+                  "Rejected",
+                  2,
+                  Colors.red,
+                  Icons.cancel,
+                  selectedTab == 2,
+                ),
+              ],
             ),
-            SizedBox(height: 18),
-            // Leave History Section
-            Expanded(child: _buildLeaveHistory()),
-          ],
-        ),
+          ),
+          SizedBox(height: 18),
+          // Leave History Section
+          Expanded(child: _buildLeaveHistory()),
+        ],
       ),
     );
   }
 
-  Widget _tabButton(String label, int index, Color color, IconData icon, bool selected) {
+  Widget _tabButton(
+    String label,
+    int index,
+    Color color,
+    IconData icon,
+    bool selected,
+  ) {
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -173,11 +206,9 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
           height: 38,
           margin: EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: selected ? color.withOpacity(0.1) : Colors.transparent,
+            color: selected ? color.withValues(alpha: 0.1) : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: selected ? color : Colors.grey!,
-            ),
+            border: Border.all(color: selected ? color : Colors.grey),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -189,7 +220,9 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
                 label,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: selected ? color : Theme.of(context).textTheme.bodyMedium!.color,
+                  color: selected
+                      ? color
+                      : Theme.of(context).textTheme.bodyMedium!.color,
                 ),
               ),
             ],
@@ -199,13 +232,17 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
     );
   }
 
-  Widget _leaveStatCard({required String title, required String value, required Color color}) {
+  Widget _leaveStatCard({
+    required String title,
+    required String value,
+    required Color color,
+  }) {
     return Container(
       height: 60,
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey!),
+        border: Border.all(color: Colors.grey),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -217,9 +254,19 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
             children: [
               Text(
                 value,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Theme.of(context).textTheme.bodyLarge!.color),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).textTheme.bodyLarge!.color,
+                ),
               ),
-              Text(title, style: TextStyle(fontSize: 13, color: Theme.of(context).textTheme.bodyMedium!.color)),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).textTheme.bodyMedium!.color,
+                ),
+              ),
             ],
           ),
         ],
@@ -229,12 +276,13 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
 
   Widget _buildLeaveHistory() {
     List<Map<String, String>> data;
-    if (selectedTab == 0)
+    if (selectedTab == 0) {
       data = pendingHistory;
-    else if (selectedTab == 1)
+    } else if (selectedTab == 1) {
       data = approvedHistory;
-    else
+    } else {
       data = rejectedHistory;
+    }
 
     return ListView.builder(
       padding: EdgeInsets.symmetric(horizontal: 16),
@@ -244,14 +292,22 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
         return Card(
           elevation: 1,
           margin: EdgeInsets.only(bottom: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Padding(
             padding: EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item["date"] ?? "",
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color:Theme.of(context).textTheme.bodyLarge!.color)),
+                Text(
+                  item["date"] ?? "",
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).textTheme.bodyLarge!.color,
+                  ),
+                ),
                 SizedBox(height: 10),
                 Row(
                   children: [
@@ -259,9 +315,25 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Leave Date", style: TextStyle(fontSize: 12, color:Theme.of(context).textTheme.bodyMedium!.color)),
+                          Text(
+                            "Leave Date",
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium!.color,
+                            ),
+                          ),
                           SizedBox(height: 2),
-                          Text("${item['from']} - ${item['to']}", style: TextStyle(fontSize: 14,color: Theme.of(context).textTheme.bodyLarge!.color)),
+                          Text(
+                            "${item['from']} - ${item['to']}",
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyLarge!.color,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -269,9 +341,25 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text("Total Days", style: TextStyle(fontSize: 12, color:Theme.of(context).textTheme.bodyMedium!.color)),
+                          Text(
+                            "Total Days",
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium!.color,
+                            ),
+                          ),
                           SizedBox(height: 2),
-                          Text(item["days"] ?? "", style: TextStyle(fontSize: 14,color: Theme.of(context).textTheme.bodyLarge!.color)),
+                          Text(
+                            item["days"] ?? "",
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyLarge!.color,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -283,9 +371,18 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
                     children: [
                       Icon(Icons.check_circle, size: 16, color: Colors.green),
                       SizedBox(width: 6),
-                      Text(item["status"] ?? "", style: TextStyle(color: Colors.green, fontSize: 13)),
+                      Text(
+                        item["status"] ?? "",
+                        style: TextStyle(color: Colors.green, fontSize: 13),
+                      ),
                       Spacer(),
-                      Text("By ${item["by"]}", style: TextStyle(color: Theme.of(context).textTheme.bodyMedium!.color, fontSize: 13)),
+                      Text(
+                        "By ${item["by"]}",
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyMedium!.color,
+                          fontSize: 13,
+                        ),
+                      ),
                     ],
                   ),
                 if (selectedTab == 2 && item.containsKey("status"))
@@ -293,9 +390,18 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen> with SingleTickerProvid
                     children: [
                       Icon(Icons.cancel, size: 16, color: Colors.red),
                       SizedBox(width: 6),
-                      Text(item["status"] ?? "", style: TextStyle(color: Colors.red, fontSize: 13)),
+                      Text(
+                        item["status"] ?? "",
+                        style: TextStyle(color: Colors.red, fontSize: 13),
+                      ),
                       Spacer(),
-                      Text("By ${item["by"]}", style: TextStyle(color: Theme.of(context).textTheme.bodyMedium!.color, fontSize: 13)),
+                      Text(
+                        "By ${item["by"]}",
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyMedium!.color,
+                          fontSize: 13,
+                        ),
+                      ),
                     ],
                   ),
               ],

@@ -36,13 +36,13 @@ class LeavePage extends StatelessWidget {
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: colorScheme.onBackground),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           "Leave (${employees.length})",
           style: TextStyle(
-            color: colorScheme.onBackground,
+            color: colorScheme.onSurface,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -179,7 +179,7 @@ class LeaveCard extends StatelessWidget {
                         attachment!,
                         style: TextStyle(
                           fontSize: 13,
-                          color: colorScheme.onBackground.withOpacity(0.7),
+                          color: colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -197,7 +197,7 @@ class LeaveCard extends StatelessWidget {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
-                  color: colorScheme.onBackground,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 6),
@@ -205,7 +205,8 @@ class LeaveCard extends StatelessWidget {
                 note!,
                 style: TextStyle(
                   fontSize: 13,
-                  color: colorScheme.onBackground.withOpacity(0.7),
+                  // ignore: deprecated_member_use
+                  color: colorScheme.onSurface.withOpacity(0.7),
                 ),
               ),
             ],

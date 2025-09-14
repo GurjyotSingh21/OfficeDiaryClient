@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
@@ -9,16 +7,13 @@ void showAwesomeSnackBar(
   String message,
   ContentType contentType,
 ) {
-  
   final awesomeSnackbarContent = AwesomeSnackbarContent(
     title: title,
     message: message,
     contentType: contentType,
   );
 
-  
   final snackBar = SnackBar(
-    
     elevation: 0,
     behavior: SnackBarBehavior.floating,
     backgroundColor: Colors.transparent,
