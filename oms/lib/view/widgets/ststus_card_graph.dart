@@ -239,10 +239,6 @@
 //   }
 // }
 
-
-
-
-
 import 'package:flutter/material.dart';
 
 class StatsCardGraph extends StatelessWidget {
@@ -260,7 +256,7 @@ class StatsCardGraph extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.percentage,
-    required this.color, 
+    required this.color,
     // required String image,
   });
 
@@ -277,7 +273,7 @@ class StatsCardGraph extends StatelessWidget {
         border: Border.all(color: theme.dividerColor, width: 1),
         boxShadow: [
           BoxShadow(
-            color: theme.shadowColor.withOpacity(0.1),
+            color: theme.shadowColor.withValues(alpha: 0.1),
             spreadRadius: 2,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -293,15 +289,12 @@ class StatsCardGraph extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.only(top: 8,left: 8,right: 8),
+                padding: const EdgeInsets.only(top: 8, left: 8, right: 8),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceVariant,
+                  color: theme.colorScheme.surfaceContainerHighest,
                   shape: BoxShape.circle,
                 ),
-                child: Image.asset(
-                  image,
-                  color: theme.iconTheme.color,
-                ),
+                child: Image.asset(image, color: theme.iconTheme.color),
               ),
               Text(
                 percentage,
@@ -320,7 +313,7 @@ class StatsCardGraph extends StatelessWidget {
             children: [
               Text(
                 title,
-                
+
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -330,7 +323,9 @@ class StatsCardGraph extends StatelessWidget {
               Text(
                 subtitle,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+                  color: theme.textTheme.bodySmall?.color?.withValues(
+                    alpha: 0.7,
+                  ),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),

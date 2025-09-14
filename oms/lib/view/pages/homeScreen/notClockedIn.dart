@@ -65,7 +65,9 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: colorScheme.shadow.withOpacity(0.05),
+                                color: colorScheme.shadow.withValues(
+                                  alpha: 0.05,
+                                ),
                                 blurRadius: 4,
                                 offset: const Offset(0, 2),
                               ),

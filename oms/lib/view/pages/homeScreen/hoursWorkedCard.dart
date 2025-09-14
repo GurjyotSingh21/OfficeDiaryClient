@@ -102,7 +102,7 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: theme.colorScheme.surfaceVariant,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
                     backgroundImage: const NetworkImage(
                       "https://tse2.mm.bing.net/th/id/OIP.tHkKufBAhVbvD4o38lCb-wHaNK?cb=thfvnext&w=720&h=1280&rs=1&pid=ImgDetMain&o=7&rm=3",
                     ),
@@ -119,8 +119,8 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                     '${data.hoursWorked}h',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: theme.textTheme.bodyMedium?.color?.withOpacity(
-                        0.7,
+                      color: theme.textTheme.bodyMedium?.color?.withValues(
+                        alpha: 0.7,
                       ),
                     ),
                   ),
@@ -166,7 +166,7 @@ class CustomProgressBar extends StatelessWidget {
     return Container(
       height: 8,
       decoration: BoxDecoration(
-        color: theme.dividerColor.withOpacity(0.3),
+        color: theme.dividerColor.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(4),
       ),
       child: FractionallySizedBox(

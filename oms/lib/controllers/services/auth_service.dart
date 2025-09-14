@@ -10,7 +10,46 @@ class AuthService {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   /// Login API call
+  // Future<String?> login(String email, String password) async {
+  //   print(  'Attempting login for $email and password $password'); // Debug log
+  //   try {
+  //     final response = await http.post(
+  //       Uri.parse('$baseUrl/api/auth/login'),
+  //       headers: {'Content-Type': 'application/json'},
+  //       body: jsonEncode({'email': email, 'password': password}),
+  //     );
+
+  //     if (response.statusCode == 200) {
+  //       print("The User is : ${response.body}");
+  //       final data = jsonDecode(response.body);
+  //       final token = data['token'];
+  //       final role = data['user']['role'];
+
+  //       // await _storage.write(key: tokenKey, value: token);
+  //       // await _storage.write(key: 'user_role', value: role);
+
+  //       await AppGoRouter.authNotifier.setLogin(token, role); // 👈 FIXED
+
+  //       return null; // success
+  //     } else if (response.statusCode == 403) {
+  //       final data = jsonDecode(response.body);
+  //       if (data['resetRequired'] == true) {
+  //         AppGoRouter.authNotifier.setResetRequired(true);
+  //       }
+  //       return '__RESET_REQUIRED__';
+  //     } else if (response.statusCode == 401) {
+  //       return 'Invalid credentials';
+  //     } else {
+  //       return 'Login failed: ${response.statusCode}';
+  //     }
+  //   } catch (e) {
+  //     print('Login error: $e');
+  //     return 'Error: $e';
+  //   }
+  // }
+
   Future<String?> login(String email, String password) async {
+    print('Attempting login for $email and password $password'); // Debug log
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/api/auth/login'),
@@ -19,14 +58,13 @@ class AuthService {
       );
 
       if (response.statusCode == 200) {
+        print("The User is : ${response.body}"); // ✅ Log response
         final data = jsonDecode(response.body);
+
         final token = data['token'];
         final role = data['user']['role'];
 
-        // await _storage.write(key: tokenKey, value: token);
-        // await _storage.write(key: 'user_role', value: role);
-
-        await AppGoRouter.authNotifier.setLogin(token, role); // 👈 FIXED
+        await AppGoRouter.authNotifier.setLogin(token, role);
 
         return null; // success
       } else if (response.statusCode == 403) {
@@ -41,6 +79,7 @@ class AuthService {
         return 'Login failed: ${response.statusCode}';
       }
     } catch (e) {
+      print('Login error: $e');
       return 'Error: $e';
     }
   }
@@ -145,6 +184,7 @@ class AuthService {
   // }
 
   /// Logout helper
+
   Future<String?> logout() async {
     try {
       await AppGoRouter.authNotifier.logout();

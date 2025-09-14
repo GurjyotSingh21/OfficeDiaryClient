@@ -21,7 +21,7 @@ class _AboutPrimeDeskScreenState extends State<AboutPrimeDeskScreen> {
         showLiveFullscreenButton: false,
         hideControls: true,
         enableCaption: false,
-        loop: true
+        loop: true,
       ),
     );
   }

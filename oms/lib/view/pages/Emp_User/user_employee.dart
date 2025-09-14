@@ -1,7 +1,11 @@
 import 'dart:async'; // Required for Future.delayed
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/router.dart';
+import 'package:oms/view/pages/Emp_User/breakInOut.dart';
 import 'package:oms/view/pages/Emp_User/emp_clock_in_screen.dart';
 import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
+import 'package:oms/view/pages/Emp_User/emp_leaveScreen.dart';
 
 // ==========================================================
 // 1. DATA MODEL (Defines the structure of your task data)
@@ -146,7 +150,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onBackground,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -176,12 +180,13 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                     Colors.green,
                     Colors.green,
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const EmployeeClockInScreen(),
-                        ),
-                      );
+                      // Navigator.push(
+                      //   context,
+                      //   MaterialPageRoute(
+                      //     builder: (context) => const EmployeeClockInScreen(),
+                      //   ),
+                      // );
+                      context.pushNamed(AppPath.empClockIn);
                     },
                   ),
                   _buildActionButton(
@@ -189,26 +194,54 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                     'Break',
                     Colors.orange,
                     Colors.orange,
+                    onTap: () {
+                      // Navigator.push(context, MaterialPageRoute(
+                      //   builder: (context) => const BreakInOutScreen(),
+                      // ));
+                      context.pushNamed(PathName.breakInOut);
+                    },
                   ),
-                  _buildActionButton(context, 'Leave', Colors.red, Colors.red),
+                  _buildActionButton(
+                    context,
+                    'Leave',
+                    Colors.red,
+                    Colors.red,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => EmpLeaveScreen(),
+                        ),
+                      );
+                    },
+                  ),
                   _buildActionButton(
                     context,
                     'Clock-out',
                     Colors.purple,
                     Colors.purple,
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const EmployeeClockOutScreen(),
-                        ),
-                      );
+                      // Navigator.push(
+                      //   context,
+                      //   MaterialPageRoute(
+                      //     builder: (context) => const EmployeeClockOutScreen(),
+                      //   ),
+                      // );
+                      context.pushNamed(AppPath.empClockOut);
                     },
                   ),
                 ],
               ),
               const SizedBox(height: 30),
 
+              TodayMeetingWidget(
+                meetings: [
+                  Meeting(title: 'Client Meeting', time: '10:00 AM - 11:00 AM'),
+                  Meeting(title: 'Team Standup', time: '1:00 PM - 1:30 PM'),
+                  Meeting(title: 'Project Review', time: '3:00 PM - 4:00 PM'),
+                ],
+              ),
+              SizedBox(height: 30),
               // =================================================================
               // 4. TASK WIDGET INTEGRATION using FutureBuilder
               // =================================================================
@@ -238,7 +271,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
               ),
 
               const SizedBox(height: 30),
-
+              // Today Meeting Widget (Your existing code)
               // Action Buttons Grid (Your existing code, modified for scrolling)
               const SizedBox(height: 20), // Added some padding at the bottom
             ],
@@ -266,10 +299,13 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor.withOpacity(0.7), width: 2),
+          border: Border.all(
+            color: borderColor.withValues(alpha: 0.7),
+            width: 2,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
+              color: Colors.grey.withValues(alpha: 0.1),
               spreadRadius: 1,
               blurRadius: 5,
               offset: const Offset(0, 3),
@@ -291,6 +327,158 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   }
 }
 
+class Meeting {
+  final String title;
+  final String time;
+
+  Meeting({required this.title, required this.time});
+}
+
+class TodayMeetingWidget extends StatelessWidget {
+  final List<Meeting> meetings;
+  const TodayMeetingWidget({super.key, required this.meetings});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18.0),
+      margin: const EdgeInsets.only(bottom: 1.0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16.0),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            children: [
+              Text(
+                'Today Meeting',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEEF2FF),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  meetings.length.toString(),
+                  style: TextStyle(
+                    color: Color(0xFF4F46E5),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Text(
+            'Your schedule for the day',
+            style: TextStyle(
+              fontSize: 13,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Meeting cards
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: meetings.length,
+            itemBuilder: (context, index) {
+              final m = meetings[index];
+              return Container(
+                margin: EdgeInsets.only(
+                  bottom: index == meetings.length - 1 ? 0 : 12,
+                ),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        Icons.circle,
+                        color: Color(0xFF3783F7),
+                        size: 16,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            m.title,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            m.time,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    SizedBox(
+                      height: 34,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Color(0xFF4F46E5),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          elevation: 0,
+                          padding: EdgeInsets.symmetric(horizontal: 15),
+                        ),
+                        child: Text(
+                          'Notify me',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        onPressed: () {
+                          // Notification logic here
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
 // =================================================================
 // 5. THE TASK WIDGETS (Copied from the previous answer)
 // =================================================================
@@ -343,7 +531,7 @@ class TodayTaskWidget extends StatelessWidget {
           children: [
             const Text(
               'Today Task',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(width: 8),
             Container(

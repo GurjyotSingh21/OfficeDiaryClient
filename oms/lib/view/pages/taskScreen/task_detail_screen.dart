@@ -1,7 +1,5 @@
-
 import 'package:flutter/material.dart';
 import 'package:oms/model/task_model.dart';
-
 
 class TaskDetailScreen extends StatelessWidget {
   // This screen expects a list of tasks.
@@ -12,9 +10,7 @@ class TaskDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Received Task List"),
-      ),
+      appBar: AppBar(title: const Text("Received Task List")),
       body: ListView.builder(
         itemCount: tasks.length,
         itemBuilder: (context, index) {
@@ -22,9 +18,7 @@ class TaskDetailScreen extends StatelessWidget {
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: ListTile(
-              leading: CircleAvatar(
-                child: Text(task.taskId.toString()),
-              ),
+              leading: CircleAvatar(child: Text(task.taskId.toString())),
               title: Text(task.taskName),
               subtitle: Text(task.taskDesc),
             ),

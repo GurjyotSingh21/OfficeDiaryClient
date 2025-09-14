@@ -7,6 +7,9 @@ import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/auth_instance.dart';
 import 'package:oms/model/task_model.dart';
 import 'package:oms/view/navigation_screen.dart';
+import 'package:oms/view/pages/Emp_User/breakInOut.dart';
+import 'package:oms/view/pages/Emp_User/emp_clock_in_screen.dart';
+import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
 import 'package:oms/view/pages/Emp_User/user_employee.dart' hide Task;
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
@@ -288,6 +291,23 @@ class AppGoRouter {
                 path: AppPath.empHome,
                 name: PathName.empHome,
                 builder: (context, state) => const UserEmployeeScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppPath.empClockIn,
+                    name: PathName.empClockIn,
+                    builder: (context, state) => const EmployeeClockInScreen(),
+                  ),
+                  GoRoute(
+                    path: AppPath.empClockOut,
+                    name: PathName.empClockOut,
+                    builder: (context, state) => const EmployeeClockOutScreen(),
+                  ),
+                  GoRoute(
+                    path: AppPath.breakInOut,
+                    name: PathName.breakInOut,
+                    builder: (context, state) => const BreakInOutScreen(),
+                  ),
+                ],
               ),
             ],
           ),

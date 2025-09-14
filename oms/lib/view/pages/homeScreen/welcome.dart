@@ -11,15 +11,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          
-        ],
-        automaticallyImplyLeading: true,
-      ),
-      body: Center(
-        child: Text("Welcome"),
-      ),
+      appBar: AppBar(actions: [], automaticallyImplyLeading: true),
+      body: Center(child: Text("Welcome")),
     );
   }
 }
