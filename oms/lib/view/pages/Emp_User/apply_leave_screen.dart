@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 class ApplyLeaveScreen extends StatefulWidget {
   const ApplyLeaveScreen({super.key});
@@ -19,25 +22,52 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   final durations = ['1 Day', '2 Days', '3 Days', 'Custom'];
   final departments = ['HR', 'Finance', 'Engineering', 'Marketing'];
 
+  // Image picker
+  final ImagePicker _picker = ImagePicker();
+  List<XFile> selectedFiles = [];
+
+  Future<void> pickImages() async {
+    final List<XFile>? images = await _picker.pickMultiImage(
+      imageQuality: 70,
+    );
+    if (images != null) {
+      setState(() {
+        selectedFiles.addAll(images);
+      });
+    }
+  }
+
+  Future<void> pickImageFromCamera() async {
+    final XFile? image = await _picker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 70,
+    );
+    if (image != null) {
+      setState(() {
+        selectedFiles.add(image);
+      });
+    }
+  }
+
   void _showConfirmationSheet() {
     showModalBottomSheet(
       context: context,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
       isScrollControlled: true,
       builder: (ctx) {
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              const Text(
                 "Submit Leave",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
               ),
-              SizedBox(height: 12),
-              Text(
+              const SizedBox(height: 12),
+              const Text(
                 "Double check your leave details to ensure everything is correct. Do you want to proceed?",
                 style: TextStyle(
                   fontSize: 13.5,
@@ -46,22 +76,22 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                 ),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: 22),
+              const SizedBox(height: 22),
               SizedBox(
                 width: double.infinity,
                 height: 44,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF5B2EEA),
+                    backgroundColor: const Color(0xFF5B2EEA),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   onPressed: () {
                     Navigator.of(ctx).pop();
-                    // Add your submit logic here!
+                    // TODO: Add your submit logic here, including sending selectedFiles to backend
                   },
-                  child: Text(
+                  child: const Text(
                     "Yes, Submit",
                     style: TextStyle(
                       color: Colors.white,
@@ -70,13 +100,13 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   ),
                 ),
               ),
-              SizedBox(height: 11),
+              const SizedBox(height: 11),
               SizedBox(
                 width: double.infinity,
                 height: 42,
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: Color(0xFF5B2EEA)),
+                    side: const BorderSide(color: Color(0xFF5B2EEA)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -84,7 +114,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   onPressed: () {
                     Navigator.of(ctx).pop();
                   },
-                  child: Text(
+                  child: const Text(
                     "No, Let me check",
                     style: TextStyle(color: Color(0xFF5B2EEA)),
                   ),
@@ -137,7 +167,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
                   "Information about leave details",
                   style: TextStyle(
@@ -145,7 +175,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                     fontSize: 13,
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
                 // Name
                 _buildLabel("Name"),
@@ -153,7 +183,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   controller: nameController,
                   hint: "Enter your full name",
                 ),
-                SizedBox(height: 18),
+                const SizedBox(height: 18),
 
                 // Leave Title
                 _buildLabel("Leave Title"),
@@ -161,7 +191,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   controller: titleController,
                   hint: "Enter leave title",
                 ),
-                SizedBox(height: 18),
+                const SizedBox(height: 18),
 
                 // Leave Duration
                 _buildLabel("Leave Duration"),
@@ -171,20 +201,20 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   items: durations,
                   onChanged: (val) => setState(() => selectedDuration = val!),
                 ),
-                SizedBox(height: 18),
+                const SizedBox(height: 18),
 
                 // Leave Description
                 _buildLabel("Leave Description"),
                 TextFormField(
                   controller: descController,
                   minLines: 4,
-                  maxLines: null, // Growable
+                  maxLines: null,
                   keyboardType: TextInputType.multiline,
                   validator: (val) =>
                       (val == null || val.trim().isEmpty) ? 'Required' : null,
                   decoration: InputDecoration(
                     hintText: "Write description",
-                    contentPadding: EdgeInsets.symmetric(
+                    contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 12,
                     ),
@@ -194,7 +224,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                     isDense: true,
                   ),
                 ),
-                SizedBox(height: 18),
+                const SizedBox(height: 18),
 
                 // Department
                 _buildLabel("Which Department"),
@@ -204,7 +234,89 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   items: departments,
                   onChanged: (val) => setState(() => selectedDept = val!),
                 ),
-                SizedBox(height: 28),
+                const SizedBox(height: 18),
+
+                // File / Image Upload
+                _buildLabel("Attach Files/Images"),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: pickImages,
+                      icon:  Icon(Icons.photo_library,color: Theme.of(context).colorScheme.onPrimary,),
+                      label:  Text("Gallery",style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF5B2EEA),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ElevatedButton.icon(
+                      onPressed: pickImageFromCamera,
+                      icon:  Icon(Icons.camera_alt,color: Theme.of(context).colorScheme.onPrimary,),
+                      label:  Text("Camera",style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF5B2EEA),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Display selected images
+                selectedFiles.isEmpty
+                    ? const Text(
+                        "No files selected",
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                      )
+                    : SizedBox(
+                        height: 100,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: selectedFiles.length,
+                          itemBuilder: (context, index) {
+                            final file = selectedFiles[index];
+                            return Stack(
+                              children: [
+                                Container(
+                                  margin: const EdgeInsets.only(right: 10),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Image.file(
+                                      File(file.path),
+                                      width: 100,
+                                      height: 100,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        selectedFiles.removeAt(index);
+                                      });
+                                    },
+                                    child: Container(
+                                      decoration: const BoxDecoration(
+                                        color: Colors.black54,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.close,
+                                        color: Colors.white,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                const SizedBox(height: 28),
 
                 // Submit Button
                 SizedBox(
@@ -212,7 +324,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF5B2EEA),
+                      backgroundColor: const Color(0xFF5B2EEA),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -222,7 +334,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                         _showConfirmationSheet();
                       }
                     },
-                    child: Text(
+                    child: const Text(
                       'Submit leave',
                       style: TextStyle(
                         color: Colors.white,
@@ -232,9 +344,9 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: 18),
+                const SizedBox(height: 18),
                 Center(
-                  child: Text(
+                  child: const Text(
                     "All fields are required to apply for leave.",
                     style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),
@@ -268,7 +380,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           (val == null || val.trim().isEmpty) ? 'Required' : null,
       decoration: InputDecoration(
         hintText: hint,
-        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         isDense: true,
       ),
@@ -282,7 +394,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      initialValue: value,
+      value: value,
       onChanged: onChanged,
       validator: (val) => (val == null || val.isEmpty) ? 'Required' : null,
       items: items
@@ -290,7 +402,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           .toList(),
       decoration: InputDecoration(
         hintText: hint,
-        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         isDense: true,
       ),

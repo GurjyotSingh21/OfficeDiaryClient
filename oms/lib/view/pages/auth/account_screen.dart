@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:oms/controllers/router/go_router.dart';
@@ -16,15 +17,112 @@ class AccountScreen extends StatefulWidget {
 
 class _AccountScreenState extends State<AccountScreen> {
   final AuthService _authService = AuthService();
-
-  // Local profile image (in case user updates inside app)
   File? _profileImage;
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage() async {
+    print("The Image Picker Called");
+    final result = await showModalBottomSheet<_PickAction?>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text('Choose from Gallery'),
+                onTap: () => Navigator.of(ctx).pop(_PickAction.gallery),
+              ),
+              ListTile(
+                leading: const Icon(Icons.camera_alt),
+                title: const Text('Take a Photo'),
+                onTap: () => Navigator.of(ctx).pop(_PickAction.camera),
+              ),
+              if (_profileImage != null)
+                ListTile(
+                  leading: Icon(Icons.delete, color: theme.colorScheme.error),
+                  title: Text(
+                    'Remove Photo',
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                  onTap: () => Navigator.of(ctx).pop(_PickAction.remove),
+                ),
+              const SizedBox(height: 8),
+              ListTile(
+                leading: const Icon(Icons.close),
+                title: const Text('Cancel'),
+                onTap: () => Navigator.of(ctx).pop(null),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    try {
+      if (result == null) return;
+
+      if (result == _PickAction.remove) {
+        setState(() {
+          _profileImage = null;
+        });
+        try {
+          AppGoRouter.authNotifier.updateUser({'image': null});
+        } catch (_) {}
+        showAwesomeSnackBar(
+          context,
+          "Removed",
+          "Profile photo removed.",
+          ContentType.warning,
+        );
+        return;
+      }
+
+      final source =
+          result == _PickAction.camera ? ImageSource.camera : ImageSource.gallery;
+      final pickedFile = await _picker.pickImage(
+        source: source,
+        maxWidth: 1200,
+        imageQuality: 85,
+      );
+
+      if (pickedFile != null) {
+        setState(() {
+          _profileImage = File(pickedFile.path);
+          print("The picked image path: ${pickedFile.path} and $_profileImage");
+          _profileImage!.readAsBytes().then((bytes) {
+            print("Picked image size: ${bytes.lengthInBytes} bytes");
+          });
+
+        });
+        try {
+          // Add BackEnd Logic to update the User Profile Picture
+        } catch (_) {}
+        showAwesomeSnackBar(
+          context,
+          "Success",
+          "Profile photo updated.",
+          ContentType.success,
+        );
+      }
+    } catch (e, st) {
+      debugPrint("Image pick error: $e\n$st");
+      showAwesomeSnackBar(
+        context,
+        "Error",
+        "Could not pick image. Please check permissions.",
+        ContentType.failure,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    // 👇 Pull from AuthNotifier
     final auth = AppGoRouter.authNotifier;
     final user = auth.user;
     final displayName = user?['displayName'] ?? "User";
@@ -40,50 +138,67 @@ class _AccountScreenState extends State<AccountScreen> {
       ),
       body: Column(
         children: [
-          // --- Profile Header ---
           Stack(
             alignment: Alignment.center,
             clipBehavior: Clip.none,
             children: [
-              Container(height: 170, color: theme.colorScheme.primary),
+              Container(
+                height: 180,
+                color: theme.colorScheme.primary,
+              ),
               Positioned(
                 bottom: -75,
                 child: Stack(
                   alignment: Alignment.bottomRight,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        color: theme.brightness == Brightness.light
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: _profileImage != null
-                            ? Image.file(
-                                _profileImage!,
-                                width: 120,
-                                height: 138,
-                                fit: BoxFit.cover,
-                              )
-                            : Image.asset(
-                                'assets/default.jpg',
-                                width: 120,
-                                height: 138,
-                                fit: BoxFit.cover,
-                              ),
+                    GestureDetector(
+                      onTap: (){}, // 👈 tap entire photo
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          color: theme.brightness == Brightness.light
+                              ? Colors.white
+                              : Colors.black,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: _profileImage != null
+                              ? Image.file(
+                                  _profileImage!,
+                                  width: 120,
+                                  height: 138,
+                                  fit: BoxFit.cover,
+                                )
+                              : Image.asset(
+                                  'assets/default.jpg',
+                                  width: 120,
+                                  height: 138,
+                                  fit: BoxFit.cover,
+                                ),
+                        ),
                       ),
                     ),
+                    // Positioned(
+                    //   bottom: 8,
+                    //   right: 8,
+                    //   child: InkWell(
+                    //     borderRadius: BorderRadius.circular(24),
+                    //     onTap: (){}, // 👈 tap camera icon also works
+                    //     child: CircleAvatar(
+                    //       radius: 18,
+                    //       backgroundColor: theme.colorScheme.primary,
+                    //       child: const Icon(Icons.camera_alt,
+                    //           color: Colors.white, size: 18),
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
             ],
           ),
-
-          const SizedBox(height: 70),
-          // --- Profile Info ---
+          const SizedBox(height: 90),
           Text(
             displayName,
             style: theme.textTheme.titleLarge?.copyWith(
@@ -96,11 +211,7 @@ class _AccountScreenState extends State<AccountScreen> {
               color: theme.colorScheme.onSurface,
             ),
           ),
-
-          //Text("DOB: $dob", style: theme.textTheme.bodySmall),
           const SizedBox(height: 20),
-
-          // --- Menu Items ---
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 30.0),
             child: Column(
@@ -121,19 +232,20 @@ class _AccountScreenState extends State<AccountScreen> {
                           },
                         )
                         .then((value) {
-                          if (value != null && mounted) {
-                            final data = value as Map<String, dynamic>;
-                            setState(() {
-                              _profileImage = data["image"];
-                            });
-                            // update AuthNotifier user state
-                            auth.updateUser({
-                              "name": data["name"],
-                              "role": data["role"],
-                              "dob": data["dob"],
-                            });
-                          }
+                      if (value != null && mounted) {
+                        final data = value as Map<String, dynamic>;
+                        setState(() {
+                          _profileImage = data["image"];
                         });
+                        try {
+                          auth.updateUser({
+                            "name": data["name"],
+                            "role": data["role"],
+                            "dob": data["dob"],
+                          });
+                        } catch (_) {}
+                      }
+                    });
                   },
                 ),
                 _divider(),
@@ -267,3 +379,5 @@ class _AccountScreenState extends State<AccountScreen> {
     return Divider(color: Colors.grey.shade300, thickness: 1, height: 1);
   }
 }
+
+enum _PickAction { gallery, camera, remove }
