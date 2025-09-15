@@ -11,28 +11,20 @@ class BreakInOutScreen extends StatefulWidget {
 
 class _BreakInOutScreenState extends State<BreakInOutScreen> {
   // --- Configuration ---
-  static const int _totalWorkSessionSeconds = 60 * 60; // 1 hour total
+  static const int _totalBreakSessionSeconds = 60 * 60; // 1 hour total
 
   // --- State Variables ---
   Timer? _timer;
-  int _secondsWorked = 12 * 60; // Start at 12 minutes
-  bool _isTimerRunning = true;
-
-  @override
-  void initState() {
-    super.initState();
-    // Start the timer as soon as the screen loads
-    _startTimer();
-  }
+  int _remainingSeconds = _totalBreakSessionSeconds; // starts full
+  bool _isTimerRunning = false;
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsWorked < _totalWorkSessionSeconds) {
+      if (_remainingSeconds > 0) {
         setState(() {
-          _secondsWorked++;
+          _remainingSeconds--;
         });
       } else {
-        // Stop the timer if the full hour is worked
         setState(() {
           _isTimerRunning = false;
         });
@@ -46,6 +38,10 @@ class _BreakInOutScreenState extends State<BreakInOutScreen> {
       if (_isTimerRunning) {
         _timer?.cancel();
       } else {
+        // Reset when starting fresh
+        if (_remainingSeconds == 0) {
+          _remainingSeconds = _totalBreakSessionSeconds;
+        }
         _startTimer();
       }
       _isTimerRunning = !_isTimerRunning;
@@ -61,37 +57,35 @@ class _BreakInOutScreenState extends State<BreakInOutScreen> {
   @override
   Widget build(BuildContext context) {
     return BreakInOut(
-      secondsWorked: _secondsWorked,
+      remainingSeconds: _remainingSeconds,
+      totalBreakSessionSeconds: _totalBreakSessionSeconds,
       isTimerRunning: _isTimerRunning,
       onToggleTimer: _toggleTimer,
-      totalWorkSessionSeconds: _totalWorkSessionSeconds,
     );
   }
 }
 
 // --- New UI Widget ---
 class BreakInOut extends StatelessWidget {
-  final int secondsWorked;
-  final int totalWorkSessionSeconds;
+  final int remainingSeconds;
+  final int totalBreakSessionSeconds;
   final bool isTimerRunning;
   final VoidCallback onToggleTimer;
 
   const BreakInOut({
     super.key,
-    required this.secondsWorked,
-    required this.totalWorkSessionSeconds,
+    required this.remainingSeconds,
+    required this.totalBreakSessionSeconds,
     required this.isTimerRunning,
     required this.onToggleTimer,
   });
 
   // --- Helper methods for formatting time ---
-  String _formatWorkedTime(int seconds) {
-    return '${(seconds / 60).floor()}min';
-  }
-
   String _formatRemainingTime(int seconds) {
-    final remainingSeconds = totalWorkSessionSeconds - seconds;
-    return '${(remainingSeconds / 60).floor()} mins left';
+    if (seconds <= 0) return '0:00 min left';
+    final minutes = (seconds / 60).floor();
+    final secs = (seconds % 60).toString().padLeft(2, '0');
+    return '$minutes:${secs} min left';
   }
 
   String _formatProgressMinutes(int seconds) {
@@ -104,13 +98,11 @@ class BreakInOut extends StatelessWidget {
   Widget build(BuildContext context) {
     // --- UI Colors ---
     final primaryPurple = Theme.of(context).colorScheme.primary;
-    const lightPurple = Color(0xFFC8C8F0);
     const backgroundGrey = Color(0xFFF0F2F5);
     const cardGrey = Color(0xFFF8F9FA);
-    const textDark = Color(0xFF333333);
-    const textLight = Color(0xFF6C757D);
 
-    final double progress = secondsWorked / totalWorkSessionSeconds;
+    final double progress =
+        (remainingSeconds / totalBreakSessionSeconds).clamp(0.0, 1.0);
 
     return Scaffold(
       backgroundColor: backgroundGrey,
@@ -152,18 +144,10 @@ class BreakInOut extends StatelessWidget {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(25),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    borderRadius: BorderRadius.only(
-                      // topLeft: Radius.circular(20),
-                      // topRight: Radius.circular(20),
-                    ),
-                  ),
+                  color: Theme.of(context).scaffoldBackgroundColor,
                   child: Column(
                     children: [
-                      const SizedBox(
-                        height: 130,
-                      ), // leave space for floating card
+                      const SizedBox(height: 130), // leave space for floating card
                       // --- Action Button ---
                       SizedBox(
                         width: double.infinity,
@@ -178,7 +162,7 @@ class BreakInOut extends StatelessWidget {
                             elevation: 0,
                           ),
                           child: Text(
-                            isTimerRunning ? 'Take a Break' : 'Resume Work',
+                            isTimerRunning ? 'End Break' : 'Take a Break',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
@@ -197,21 +181,21 @@ class BreakInOut extends StatelessWidget {
                             painter: _ProgressPainter(
                               progress: progress,
                               backgroundColor: cardGrey,
-                              progressColor: Theme.of(
-                                context,
-                              ).colorScheme.primary,
+                              progressColor:
+                                  Theme.of(context).colorScheme.primary,
                             ),
                             child: Center(
                               child: RichText(
                                 textAlign: TextAlign.center,
                                 text: TextSpan(
-                                  text: _formatProgressMinutes(secondsWorked),
+                                  text: _formatProgressMinutes(remainingSeconds),
                                   style: TextStyle(
                                     fontSize: 48,
                                     fontWeight: FontWeight.w600,
-                                    color: Theme.of(
-                                      context,
-                                    ).textTheme.bodyLarge?.color,
+                                    color: Theme.of(context)
+                                        .textTheme
+                                        .bodyLarge
+                                        ?.color,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
@@ -219,9 +203,10 @@ class BreakInOut extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 20,
                                         fontWeight: FontWeight.w500,
-                                        color: Theme.of(
-                                          context,
-                                        ).textTheme.bodyMedium?.color,
+                                        color: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.color,
                                       ),
                                     ),
                                   ],
@@ -253,7 +238,6 @@ class BreakInOut extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.05),
-
                     blurRadius: 10,
                     offset: const Offset(0, 5),
                   ),
@@ -269,7 +253,7 @@ class BreakInOut extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Total Working Hour',
+                    'Break Session',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -281,9 +265,9 @@ class BreakInOut extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _StatCard(
-                          icon: Icons.access_time_filled,
-                          label: 'Today',
-                          value: _formatWorkedTime(secondsWorked),
+                          icon: Icons.hourglass_full,
+                          label: 'Total',
+                          value: "1:00 hr",
                           color: primaryPurple,
                           cardColor: Theme.of(context).cardColor,
                         ),
@@ -292,8 +276,8 @@ class BreakInOut extends StatelessWidget {
                       Expanded(
                         child: _StatCard(
                           icon: Icons.timelapse,
-                          label: 'Time remaining',
-                          value: _formatRemainingTime(secondsWorked),
+                          label: 'Remaining',
+                          value: _formatRemainingTime(remainingSeconds),
                           color: primaryPurple,
                           cardColor: Theme.of(context).cardColor,
                         ),
@@ -329,9 +313,9 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 100,
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: cardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: Theme.of(context).brightness == Brightness.light
             ? [
@@ -342,7 +326,6 @@ class _StatCard extends StatelessWidget {
                 ),
               ]
             : null,
-        // border: Border.all(color: Theme.of(context).dividerColor)
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,6 +356,7 @@ class _StatCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

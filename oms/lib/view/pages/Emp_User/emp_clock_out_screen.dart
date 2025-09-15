@@ -307,12 +307,12 @@ class EmployeeClockOutScreen extends StatelessWidget {
           //   color: Colors.white.withOpacity(0.8),
           //   size: 60,
           // ),
-          Image.asset(
-            'assets/logos/time.png', // Ensure you have a clock image in assets
-            width: 60,
-            height: 60,
-            // color: Colors.white.withOpacity(0.8),
-          ),
+          // Image.asset(
+          //   'assets/logos/time.png', // Ensure you have a clock image in assets
+          //   width: 60,
+          //   height: 60,
+          //   // color: Colors.white.withOpacity(0.8),
+          // ),
         ],
       ),
     );
