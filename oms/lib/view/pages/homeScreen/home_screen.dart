@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
+import 'package:oms/controllers/services/attendance_service.dart';
 import 'package:oms/model/statusCard.dart';
 import 'package:oms/view/pages/Emp_User/user_employee.dart';
 import 'package:oms/view/pages/homeScreen/employee_graph.dart';
@@ -16,6 +17,36 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  List<Map<String, dynamic>>? _employeesNotClockIn;
+  List<Map<String, dynamic>>? _employeesClockedIn;
+
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchEmployeesClockOut();
+    _fetchEmployeesClockIn();
+  }
+
+  Future<void> _fetchEmployeesClockIn() async {
+    final employeesclockIn = await AttendanceService().getClockedInEmployees();
+
+    setState(() {
+      _employeesClockedIn = employeesclockIn;
+      _loading = false;
+    });
+  }
+
+  Future<void> _fetchEmployeesClockOut() async {
+    final data = await AttendanceService().getNotClockedInEmployees();
+    print("The home screen get employees were: $data");
+    setState(() {
+      _employeesNotClockIn = data;
+      _loading = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final statusColors = Theme.of(context).extension<StatusColors>()!;
@@ -23,79 +54,55 @@ class _HomeScreenState extends State<HomeScreen> {
     final List<StatusCardData> statusCards = [
       StatusCardData(
         title: 'Not Clocked In',
-        count: 5,
+        count: _employeesNotClockIn?.length ?? 0,
         color: statusColors.notClockedIn,
-        userImageUrls: [
-          'https://play-lh.googleusercontent.com/RagJ2nxqi-CTjLz7-c5ql7YEuGBJHRdYnfM-guPhc5tMcjhbFn19YSppbQsr1cqzDw',
-          'https://w0.peakpx.com/wallpaper/888/778/HD-wallpaper-handsome-anime-boy-h%C5%8Dtar%C5%8D-oreki-handsome-boy-anime.jpg',
-          'https://i.pinimg.com/736x/63/4f/58/634f581931b49fd08029d8edeedf3676.jpg',
-          'https://i.pinimg.com/736x/60/67/bb/6067bb057f1632fc1def109b3fc4e6d4.jpg',
-          'https://i.pinimg.com/564x/b6/d6/41/b6d641d39de5e4a0da13f70f6bc7b10c.jpg',
-        ],
+        userNames:
+            _employeesNotClockIn?.map((e) => e["name"].toString()).toList() ??
+            [],
       ),
       StatusCardData(
         title: 'Clocked In',
-        count: 5,
+        count: _employeesClockedIn?.length ?? 0,
         color: statusColors.clockIn,
-        userImageUrls: [
-          'https://play-lh.googleusercontent.com/RagJ2nxqi-CTjLz7-c5ql7YEuGBJHRdYnfM-guPhc5tMcjhbFn19YSppbQsr1cqzDw',
-          'https://w0.peakpx.com/wallpaper/888/778/HD-wallpaper-handsome-anime-boy-h%C5%8Dtar%C5%8D-oreki-handsome-boy-anime.jpg',
-          'https://i.pinimg.com/736x/63/4f/58/634f581931b49fd08029d8edeedf3676.jpg',
-          'https://i.pinimg.com/736x/60/67/bb/6067bb057f1632fc1def109b3fc4e6d4.jpg',
-          'https://i.pinimg.com/564x/b6/d6/41/b6d641d39de5e4a0da13f70f6bc7b10c.jpg',
-        ],
+        userNames:
+            _employeesClockedIn?.map((e) => e["name"].toString()).toList() ??
+            [],
       ),
       StatusCardData(
         title: 'Leave',
-        count: 3,
+        count: 0,
         color: statusColors.leave,
-        userImageUrls: [
-          'https://i.pinimg.com/736x/63/4f/58/634f581931b49fd08029d8edeedf3676.jpg',
-          'https://i.pinimg.com/736x/60/67/bb/6067bb057f1632fc1def109b3fc4e6d4.jpg',
-          'https://i.pinimg.com/564x/b6/d6/41/b6d641d39de5e4a0da13f70f6bc7b10c.jpg',
-        ],
+        userNames: [],
       ),
       StatusCardData(
         title: 'Break',
-        count: 2,
+        count: 0,
         color: statusColors.breakTime,
-        userImageUrls: [
-          'https://i.pinimg.com/736x/60/67/bb/6067bb057f1632fc1def109b3fc4e6d4.jpg',
-          'https://i.pinimg.com/564x/b6/d6/41/b6d641d39de5e4a0da13f70f6bc7b10c.jpg',
-        ],
+        userNames: [],
       ),
       StatusCardData(
         title: 'After Break',
-        count: 2,
+        count: 0,
         color: statusColors.afterBreak,
-        userImageUrls: [
-          'https://play-lh.googleusercontent.com/RagJ2nxqi-CTjLz7-c5ql7YEuGBJHRdYnfM-guPhc5tMcjhbFn19YSppbQsr1cqzDw',
-          'https://w0.peakpx.com/wallpaper/888/778/HD-wallpaper-handsome-anime-boy-h%C5%8Dtar%C5%8D-oreki-handsome-boy-anime.jpg',
-        ],
+        userNames: [],
       ),
       StatusCardData(
         title: 'Clocked Out',
-        count: 1,
+        count: 0,
         color: statusColors.clockOut,
-        userImageUrls: [
-          'https://play-lh.googleusercontent.com/RagJ2nxqi-CTjLz7-c5ql7YEuGBJHRdYnfM-guPhc5tMcjhbFn19YSppbQsr1cqzDw',
-        ],
+        userNames: [],
       ),
       StatusCardData(
         title: 'Overtime In',
-        count: 3,
+        count: 0,
         color: statusColors.overtimeIn,
-        userImageUrls: [
-          'https://play-lh.googleusercontent.com/RagJ2nxqi-CTjLz7-c5ql7YEuGBJHRdYnfM-guPhc5tMcjhbFn19YSppbQsr1cqzDw',
-          'https://w0.peakpx.com/wallpaper/888/778/HD-wallpaper-handsome-anime-boy-h%C5%8Dtar%C5%8D-oreki-handsome-boy-anime.jpg',
-          'https://w0.peakpx.com/wallpaper/888/778/HD-wallpaper-handsome-anime-boy-h%C5%8Dtar%C5%8D-oreki-handsome-boy-anime.jpg',
-        ],
+        userNames: [],
       ),
       StatusCardData(
         title: 'Overtime Out',
         count: 0,
         color: statusColors.overtimeOut,
-        userImageUrls: [],
+        userNames: [],
       ),
     ];
 
@@ -173,32 +180,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       title: cardData.title,
                       count: cardData.count,
                       color: cardData.color,
-                      userImageUrls: cardData.userImageUrls,
+                      userNames: cardData.userNames,
                     ),
                   );
                 },
               ),
-
-              // GridView.builder(
-              //   shrinkWrap: true,
-              //   physics: const NeverScrollableScrollPhysics(),
-              //   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              //     crossAxisCount: 2,
-              //     mainAxisSpacing: 16.0,
-              //     crossAxisSpacing: 16.0,
-              //     childAspectRatio: 1.3,
-              //   ),
-              //   itemCount: statusCards.length,
-              //   itemBuilder: (context, index) {
-              //     final cardData = statusCards[index];
-              //     return StatusCard(
-              //       title: cardData.title,
-              //       count: cardData.count,
-              //       color: cardData.color,
-              //       userImageUrls: cardData.userImageUrls,
-              //     );
-              //   },
-              // ),
               const SizedBox(height: 16),
               const EmployeeGraph(),
               const SizedBox(height: 16),
@@ -206,7 +192,6 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
-                  // context.goNamed(UserEmployeeScreen.routeName);
                   Navigator.push(
                     context,
                     MaterialPageRoute(
