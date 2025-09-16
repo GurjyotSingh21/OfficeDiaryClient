@@ -107,14 +107,14 @@ class EmployeeClockInScreen extends StatelessWidget {
           //   color: Colors.white.withOpacity(0.8),
           //   size: 60,
           // ),
-          Center(
-            child: Image.asset(
-              'assets/logos/time.png', // Ensure you have a clock image in assets
-              width: 80,
-              height: 90,
-              // color: Colors.white.withOpacity(0.8),
-            ),
-          ),
+          // Center(
+          //   child: Image.asset(
+          //     'assets/logos/time.png', // Ensure you have a clock image in assets
+          //     width: 80,
+          //     height: 90,
+          //     // color: Colors.white.withOpacity(0.8),
+          //   ),
+          // ),
         ],
       ),
     );
