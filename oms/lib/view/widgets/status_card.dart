@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+
 class StatusCard extends StatelessWidget {
   final String title;
   final int count;
   final Color color;
-  final List<String> userNames; // <-- instead of userImageUrls
+  final List<String> userNames;
 
   const StatusCard({
     super.key,
@@ -17,6 +18,7 @@ class StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final avatarCount = userNames.length > 5 ? 6 : userNames.length; // Include +N avatar if needed
 
     return Container(
       padding: const EdgeInsets.all(16.0),
@@ -52,7 +54,10 @@ class StatusCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8.0),
@@ -70,33 +75,57 @@ class StatusCard extends StatelessWidget {
 
           // Avatars with initials
           if (userNames.isNotEmpty)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SizedBox(
-                height: 40,
-                width: userNames.length * 36.0,
-                child: Stack(
-                  children: List.generate(
-                    userNames.length,
-                    (index) {
-                      final name = userNames[index];
-                      final initial = name.isNotEmpty ? name[0].toUpperCase() : "?";
+            Container(
+              height: 40,
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width - 32, // Adjust based on padding
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: SizedBox(
+                  width: avatarCount > 1 ? (avatarCount - 1) * 28.0 + 36.0 : 36.0,
+                  height: 40,
+                  child: Stack(
+                    children: [
+                      ...List.generate(
+                        userNames.length > 5 ? 5 : userNames.length, // Limit to 5 user avatars
+                        (index) {
+                          final name = userNames[index];
+                          final initial = name.isNotEmpty ? name[0].toUpperCase() : "?";
 
-                      return Positioned(
-                        left: index * 28.0,
-                        child: CircleAvatar(
-                          radius: 18,
-                          backgroundColor: color,
-                          child: Text(
-                            initial,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                          return Positioned(
+                            left: index * 28.0,
+                            child: CircleAvatar(
+                              radius: 18,
+                              backgroundColor: color,
+                              child: Text(
+                                initial,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      if (userNames.length > 5)
+                        Positioned(
+                          left: 5 * 28.0, // Position after the 5th avatar
+                          child: CircleAvatar(
+                            radius: 18,
+                            backgroundColor: color.withValues(alpha: 0.5),
+                            child: Text(
+                              '+${userNames.length - 5}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
-                      );
-                    },
+                    ],
                   ),
                 ),
               ),

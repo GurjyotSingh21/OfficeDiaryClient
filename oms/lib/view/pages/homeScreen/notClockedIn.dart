@@ -42,18 +42,24 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
     final colorScheme = theme.colorScheme;
 
     // ✅ Filter + sort employees (name OR role)
-    List<Map<String, dynamic>> filteredEmployees = (_employees ?? [])
-        .where((employee) {
-          final name = employee["name"].toString().toLowerCase();
-          final role = employee["role"].toString().toLowerCase();
-          final query = _searchController.text.toLowerCase();
-          return name.contains(query) || role.contains(query);
-        })
-        .toList();
+    List<Map<String, dynamic>> filteredEmployees = (_employees ?? []).where((
+      employee,
+    ) {
+      final name = employee["name"].toString().toLowerCase();
+      final role = employee["role"].toString().toLowerCase();
+      final query = _searchController.text.toLowerCase();
+      return name.contains(query) || role.contains(query);
+    }).toList();
 
-    filteredEmployees.sort((a, b) => _ascending
-        ? a["name"].toString().toLowerCase().compareTo(b["name"].toString().toLowerCase())
-        : b["name"].toString().toLowerCase().compareTo(a["name"].toString().toLowerCase()));
+    filteredEmployees.sort(
+      (a, b) => _ascending
+          ? a["name"].toString().toLowerCase().compareTo(
+              b["name"].toString().toLowerCase(),
+            )
+          : b["name"].toString().toLowerCase().compareTo(
+              a["name"].toString().toLowerCase(),
+            ),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -82,11 +88,14 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
                 children: [
                   // 🔍 Search bar with clear button
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search employees by name or role...",
+                        hintText: "Search by Name or Role",
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _searchController.text.isNotEmpty
                             ? IconButton(
@@ -100,7 +109,9 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
                       ),
                       onChanged: (value) => setState(() {}),
                     ),
@@ -112,7 +123,9 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
                         ? ListView(
                             children: const [
                               SizedBox(height: 200),
-                              Center(child: Text("All employees have clocked in 🎉")),
+                              Center(
+                                child: Text("All employees have clocked in 🎉"),
+                              ),
                             ],
                           )
                         : ListView.builder(
@@ -128,7 +141,9 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
                                   borderRadius: BorderRadius.circular(12),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: colorScheme.shadow.withValues(alpha: 0.05),
+                                      color: colorScheme.shadow.withValues(
+                                        alpha: 0.05,
+                                      ),
                                       blurRadius: 4,
                                       offset: const Offset(0, 2),
                                     ),
@@ -137,12 +152,18 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
                                 child: ListTile(
                                   leading: CircleAvatar(
                                     radius: 24,
-                                    backgroundImage: (employee["profilePic"] != null &&
-                                            employee["profilePic"].toString().isNotEmpty &&
-                                            !employee["profilePic"].toString().contains("default.jpg"))
+                                    backgroundImage:
+                                        (employee["profilePic"] != null &&
+                                            employee["profilePic"]
+                                                .toString()
+                                                .isNotEmpty &&
+                                            !employee["profilePic"]
+                                                .toString()
+                                                .contains("default.jpg"))
                                         ? NetworkImage(employee["profilePic"])
                                         : null,
-                                    child: (employee["profilePic"] == null ||
+                                    child:
+                                        (employee["profilePic"] == null ||
                                             employee["profilePic"]!.isEmpty)
                                         ? Text(
                                             employee["name"]

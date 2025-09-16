@@ -17,8 +17,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-    List<Map<String, dynamic>>? _employeesNotClockIn;
-    List<Map<String, dynamic>>? _employeesClockedIn;
+  List<Map<String, dynamic>>? _employeesNotClockIn;
+  List<Map<String, dynamic>>? _employeesClockedIn;
 
   bool _loading = true;
 
@@ -37,7 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
       _loading = false;
     });
   }
-    Future<void> _fetchEmployeesClockOut() async {
+
+  Future<void> _fetchEmployeesClockOut() async {
     final data = await AttendanceService().getNotClockedInEmployees();
     print("The home screen get employees were: $data");
     setState(() {
@@ -45,8 +46,6 @@ class _HomeScreenState extends State<HomeScreen> {
       _loading = false;
     });
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -57,43 +56,47 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 'Not Clocked In',
         count: _employeesNotClockIn?.length ?? 0,
         color: statusColors.notClockedIn,
-      userNames: _employeesNotClockIn?.map((e) => e["name"].toString()).toList() ?? [],
+        userNames:
+            _employeesNotClockIn?.map((e) => e["name"].toString()).toList() ??
+            [],
       ),
       StatusCardData(
         title: 'Clocked In',
         count: _employeesClockedIn?.length ?? 0,
         color: statusColors.clockIn,
-      userNames: _employeesClockedIn?.map((e) => e["name"].toString()).toList() ?? [],
+        userNames:
+            _employeesClockedIn?.map((e) => e["name"].toString()).toList() ??
+            [],
       ),
       StatusCardData(
         title: 'Leave',
-        count: 3,
+        count: 0,
         color: statusColors.leave,
-      userNames: _employeesNotClockIn?.map((e) => e["name"].toString()).toList() ?? [],
+        userNames: [],
       ),
       StatusCardData(
         title: 'Break',
-        count: 2,
+        count: 0,
         color: statusColors.breakTime,
-        userNames: []
+        userNames: [],
       ),
       StatusCardData(
         title: 'After Break',
-        count: 2,
+        count: 0,
         color: statusColors.afterBreak,
-        userNames: []
+        userNames: [],
       ),
       StatusCardData(
         title: 'Clocked Out',
-        count: 1,
+        count: 0,
         color: statusColors.clockOut,
-       userNames: []
+        userNames: [],
       ),
       StatusCardData(
         title: 'Overtime In',
-        count: 3,
+        count: 0,
         color: statusColors.overtimeIn,
-        userNames: []
+        userNames: [],
       ),
       StatusCardData(
         title: 'Overtime Out',
@@ -182,27 +185,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
               ),
-
-              // GridView.builder(
-              //   shrinkWrap: true,
-              //   physics: const NeverScrollableScrollPhysics(),
-              //   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              //     crossAxisCount: 2,
-              //     mainAxisSpacing: 16.0,
-              //     crossAxisSpacing: 16.0,
-              //     childAspectRatio: 1.3,
-              //   ),
-              //   itemCount: statusCards.length,
-              //   itemBuilder: (context, index) {
-              //     final cardData = statusCards[index];
-              //     return StatusCard(
-              //       title: cardData.title,
-              //       count: cardData.count,
-              //       color: cardData.color,
-              //       userImageUrls: cardData.userImageUrls,
-              //     );
-              //   },
-              // ),
               const SizedBox(height: 16),
               const EmployeeGraph(),
               const SizedBox(height: 16),
@@ -210,7 +192,6 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
-                  // context.goNamed(UserEmployeeScreen.routeName);
                   Navigator.push(
                     context,
                     MaterialPageRoute(
