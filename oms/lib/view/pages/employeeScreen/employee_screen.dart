@@ -5,8 +5,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/router/go_router.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class Employee {
   final int id;
@@ -48,7 +46,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
   List<Employee> employees = [];
   String query = "";
-  String selectedRole = "All"; // role filter
+  String selectedRole = "All";
+
   final FocusNode _searchFocusNode = FocusNode();
   bool isLoading = true;
 
@@ -86,7 +85,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-        print("The employees response body: $decoded");
 
         final List<dynamic>? data = decoded['employees'] ?? decoded['data'];
 
@@ -116,20 +114,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     super.dispose();
   }
 
-  Future<void> openWhatsApp(String phoneNumber) async {
-    final Uri url = Uri.parse("https://wa.me/$phoneNumber");
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      throw Exception('Could not launch $url');
-    }
-  }
-
-  Future<void> makePhoneCall(String phoneNumber) async {
-    final Uri url = Uri(scheme: 'tel', path: phoneNumber);
-    if (!await launchUrl(url)) {
-      throw Exception('Could not launch $url');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -149,6 +133,10 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Employees"),
+        // leading: IconButton(
+        //   icon: const Icon(Icons.arrow_back),
+        //   onPressed: () => context.pop(), //irrelevant for now since employee_screen is root
+        // ),
         actions: [
           if (role == 'admin')
             IconButton(
@@ -158,7 +146,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                   AppPath.createEmployee,
                 );
                 if (shouldRefresh == true) {
-                  fetchEmployees();
+                  fetchEmployees(); // <-- reload employees
                 }
               },
             ),
@@ -323,6 +311,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                         )
                                       : null,
                                 ),
+
                                 title: Text(
                                   emp.name,
                                   style: theme.textTheme.bodyLarge,
@@ -336,21 +325,13 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                   children: [
                                     if (role == 'admin')
                                       IconButton(
-                                        icon: const FaIcon(
-                                          FontAwesomeIcons.whatsapp,
-                                          color: Colors.green,
-                                          size: 28,
-                                        ),
-                                        onPressed: () {
-                                          openWhatsApp("9999999999");
-                                        },
+                                        icon: const Icon(Icons.phone),
+                                        onPressed: () {},
                                       ),
                                     if (role == 'admin')
                                       IconButton(
-                                        icon: const Icon(Icons.phone),
-                                        onPressed: () {
-                                          makePhoneCall("9999999999");
-                                        },
+                                        icon: Icon(Icons.message),
+                                        onPressed: () {},
                                       ),
                                   ],
                                 ),
