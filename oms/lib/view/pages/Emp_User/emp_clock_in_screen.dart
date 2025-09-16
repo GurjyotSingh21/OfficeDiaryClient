@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:oms/view/widgets/threeBar_loading.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 
 class EmployeeClockInScreen extends StatelessWidget {
@@ -179,38 +180,54 @@ class EmployeeClockInScreen extends StatelessWidget {
                         ),
                       ),
                       builder: (context) {
-                        return Padding(
-                          padding: const EdgeInsets.all(24.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const SizedBox(height: 20),
-                              const Text(
-                                "Clock-In Successful!",
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                result["message"] ??
-                                    "You're all set! Your clock-in was successful. "
+                        Future.delayed(const Duration(seconds: 3), () {
+                          Navigator.of(context).pop(); // Close the bottom sheet
+                        });
+                        return Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 20,
+                          ),
+                          height: 200,
+                          child: Positioned.fill(
+                            child: Stack(
+                              // mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const SizedBox(height: 20),
+                                      const Text(
+                                        "Clock-In Successful!",
+                                        style: TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        "You're all set! Your clock-in was successful. "
                                         "Heading over to your dashboard to see your assigned tasks.",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const Positioned(
+                                        bottom: 1,
+                                        left: 0,
+                                        right: 0,
+                                        child: Center(child: ThreeBarLoading()),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 30),
-                              const CircularProgressIndicator(
-                                color: Color(0xFF4838D1),
-                              ),
-                              const SizedBox(height: 20),
-                            ],
+                              ],
+                            ),
                           ),
                         );
                       },
@@ -235,38 +252,47 @@ class EmployeeClockInScreen extends StatelessWidget {
                           Navigator.of(context).pop(); // Close the bottom sheet
                         });
 
-                        return Padding(
-                          padding: const EdgeInsets.all(24.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const SizedBox(height: 20),
-                              const Text(
-                                "Already Clocked In",
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
+                        return Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 20,
+                          ),
+                          height: 200,
+                          child: Positioned.fill(
+                            child: Stack(
+                              // mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Center(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        "Already Clocked In",
+                                        style: TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(
+                                        "You have already clocked in for today. Please check your dashboard for details.",
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                "You have already clocked in for today. Please check your dashboard for details.",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                                const Positioned(
+                                  bottom: 1,
+                                  left: 0,
+                                  right: 0,
+                                  child: Center(child: ThreeBarLoading()),
                                 ),
-                              ),
-                              const SizedBox(height: 30),
-                              Image.asset(
-                                'assets/logos/loading.png',
-                                // width: 100,
-                                // height: 100,
-                              ),
-                              const SizedBox(height: 10),
-                            ],
+                              ],
+                            ),
                           ),
                         );
                       },

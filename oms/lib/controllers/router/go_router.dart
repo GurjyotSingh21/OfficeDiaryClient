@@ -127,6 +127,14 @@ class AuthNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> isAdmin() async {
+    if (_userRole == 'admin') {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     _token = null;
     _isLoggedIn = false;

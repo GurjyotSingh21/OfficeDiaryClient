@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/model/statusCard.dart';
-import 'package:oms/view/pages/Emp_User/user_employee.dart';
 import 'package:oms/view/pages/homeScreen/employee_graph.dart';
 import 'package:oms/view/pages/homeScreen/hoursWorkedCard.dart';
 import 'package:oms/view/widgets/status_card.dart';
@@ -203,19 +202,6 @@ class _HomeScreenState extends State<HomeScreen> {
               const EmployeeGraph(),
               const SizedBox(height: 16),
               HoursWorkedCard(),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () {
-                  // context.goNamed(UserEmployeeScreen.routeName);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const UserEmployeeScreen(),
-                    ),
-                  );
-                },
-                child: const Text("Go to User Employee Screen"),
-              ),
             ],
           ),
         ),

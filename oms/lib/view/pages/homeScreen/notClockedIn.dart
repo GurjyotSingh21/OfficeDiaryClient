@@ -36,10 +36,9 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
       appBar: AppBar(
         title: Text(
           "Not Clocked In (${_employees?.length ?? 0})",
-          style: TextStyle(color: colorScheme.onSurface),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
-        iconTheme: IconThemeData(color: colorScheme.onSurface),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

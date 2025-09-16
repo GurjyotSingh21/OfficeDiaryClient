@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/view/pages/taskScreen/add_task_details_screen.dart';
+import 'package:oms/controllers/services/employees_list_service.dart';
 
 class AddTaskScreen extends StatefulWidget {
   const AddTaskScreen({super.key});
@@ -14,16 +15,23 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   DateTime? _selectedDate;
-  String? _selectedEmployee;
+  Employee? _selectedEmployee;
   String? _taskPriority;
 
-  final List<String> employees = [
-    "Williom Bison",
-    "Jane Doe",
-    "John Smith",
-    "Alice Johnson",
-    "Robert Brown",
-  ];
+  List<Employee> employees = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEmployees();
+  }
+
+  Future<void> _loadEmployees() async {
+    final result = await EmployeesListService().fetchEmployees(); // API call
+    setState(() {
+      employees = result; // update dropdown list
+    });
+  }
 
   Future<void> _pickDeadline(BuildContext context) async {
     final today = DateTime.now();
@@ -56,7 +64,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
             title: _titleController.text,
             description: _descController.text,
             deadline: _selectedDate!,
-            employee: _selectedEmployee!,
+            employee: _selectedEmployee!.name,
+            empId: _selectedEmployee!.id,
             taskPriority: _taskPriority!,
           ),
         ),
@@ -150,9 +159,12 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               ),
               const SizedBox(height: 16),
 
-              DropdownSearch<String>(
-                items: (filter, loadProps) => employees,
+              DropdownSearch<Employee>(
+                // pass list directly
+                items: (fliter, loadProps) => employees,
                 selectedItem: _selectedEmployee,
+                itemAsString: (Employee e) => e.name, // display employee name
+                compareFn: (Employee a, Employee b) => a.id == b.id,
                 popupProps: const PopupProps.menu(
                   showSearchBox: true,
                   fit: FlexFit.loose,
