@@ -4,6 +4,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/employees_list_service.dart'; //fix to use this later:
+import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/router.dart';
 
 class Employee {
   final int id;
@@ -338,7 +340,14 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
           if (role == 'admin')
             IconButton(
               icon: const Icon(Icons.add),
-              onPressed: () async {},
+              onPressed: () async {
+                final shouldRefresh = await context.pushNamed<bool>(
+                  AppPath.createEmployee,
+                );
+                if (shouldRefresh == true) {
+                  fetchEmployees(); // <-- reload employees
+                }
+              },
             ),
         ],
       ),
