@@ -119,9 +119,15 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 35,
         leading: Padding(
-          padding: const EdgeInsets.all(13.0),
-          child: Image.asset('assets/logos/welcome_logo.png'),
+          padding: const EdgeInsets.only(left: 12),
+          child: SizedBox(
+            child: Image.asset(
+              "assets/logos/primedesk_logo.png",
+              fit: BoxFit.contain,
+            ),
+          ),
         ),
         title: const Text(
           'PrimeDesk',

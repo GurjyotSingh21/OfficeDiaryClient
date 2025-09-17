@@ -36,39 +36,12 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Settings and activity")),
+      appBar: AppBar(title: const Text("Settings"), centerTitle: true),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: TextField(
-              focusNode: _searchFocusNode,
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: "Search settings",
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          setState(() {
-                            _searchController.clear();
-                          });
-                        },
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onChanged: (_) => setState(() {}),
-              onTapOutside: (_) => _searchFocusNode.unfocus(),
-            ),
-          ),
-
           Expanded(
             child: ListView(
-              // padding: EdgeInsets.symmetric(horizontal: 30),
+              padding: EdgeInsets.symmetric(horizontal: 16),
               children: [
                 ListTile(
                   title: const Text("Change Password"),

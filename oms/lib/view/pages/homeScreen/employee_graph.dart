@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:oms/model/ststusCardGraph.dart';
-import 'package:oms/view/widgets/ststus_card_graph.dart';
+import 'package:oms/view/widgets/status_card_graph.dart';
 
 class EmployeeGraph extends StatelessWidget {
   const EmployeeGraph({super.key});

@@ -43,14 +43,82 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final Color selectedColor = Theme.of(context).colorScheme.primary;
+    final Color unselectedColor =
+        Theme.of(context).brightness == Brightness.light
+        ? Colors.grey.shade800
+        : Colors.grey.shade400;
     return Scaffold(
       body: widget.navigationShell,
+      resizeToAvoidBottomInset: true,
       bottomNavigationBar: BottomNavigationBar(
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.task), label: 'Task'),
-          BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Employee'),
-          BottomNavigationBarItem(icon: Icon(Icons.man), label: 'Profile'),
+        type: BottomNavigationBarType.fixed,
+        elevation: 4,
+        iconSize: 32,
+        items: <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            // icon: Icon(Icons.home_outlined),
+            icon: Image.asset(
+              "assets/logos/homePage.png",
+              color: unselectedColor,
+              width: 24,
+              height: 24,
+            ),
+            activeIcon: Image.asset(
+              "assets/logos/homePage.png",
+              color: selectedColor,
+              width: 24,
+              height: 24,
+            ),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            // icon: Icon(Icons.task_outlined),
+            icon: Image.asset(
+              "assets/logos/taskPage.png",
+              color: unselectedColor,
+              width: 24,
+              height: 24,
+            ),
+            activeIcon: Image.asset(
+              "assets/logos/taskPage.png",
+              color: selectedColor,
+              width: 24,
+              height: 24,
+            ),
+            label: 'Task',
+          ),
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "assets/logos/employeePage.png",
+              color: unselectedColor,
+              width: 30,
+              height: 30,
+            ),
+            activeIcon: Image.asset(
+              "assets/logos/employeePage.png",
+              color: selectedColor,
+              width: 30,
+              height: 30,
+            ),
+            label: 'Employee',
+            // activeIcon:
+          ),
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "assets/logos/profilePage.png",
+              color: unselectedColor,
+              width: 24,
+              height: 24,
+            ),
+            activeIcon: Image.asset(
+              "assets/logos/profilePage.png",
+              color: selectedColor,
+              width: 24,
+              height: 24,
+            ),
+            label: 'Profile',
+          ),
         ],
         currentIndex: widget.navigationShell!.currentIndex,
         selectedItemColor: Theme.of(context).colorScheme.primary,

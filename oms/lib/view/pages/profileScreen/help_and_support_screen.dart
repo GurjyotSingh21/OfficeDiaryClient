@@ -30,6 +30,7 @@ class HelpAndSupportScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
+        centerTitle: true,
         title: const Text(
           'Help & Support',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
