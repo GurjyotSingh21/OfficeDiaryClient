@@ -42,7 +42,17 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
     super.initState();
     _nameController = TextEditingController(text: widget.name);
     _dobController = TextEditingController(text: widget.dob);
-    _selectedRole = widget.role;
+
+    // normalize role value
+    if (roles.contains(widget.role)) {
+      _selectedRole = widget.role;
+    } else {
+      _selectedRole = roles.firstWhere(
+        (r) => r.toLowerCase() == widget.role.toLowerCase(),
+        orElse: () => widget.role,
+      );
+    }
+
     _image = widget.image;
   }
 
@@ -60,14 +70,47 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
     }
   }
 
-  Future<void> _pickImage() async {
+  Future<void> _pickImage(ImageSource source) async {
     final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
+    final picked = await picker.pickImage(source: source);
     if (picked != null) {
       setState(() {
         _image = File(picked.path);
       });
     }
+  }
+
+  void _showImagePickerOptions() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.camera_alt_outlined),
+                title: const Text("Take Photo"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: const Text("Choose from Gallery"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.gallery);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   bool get _isFormValid =>
@@ -112,31 +155,34 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                 child: Stack(
                   alignment: Alignment.bottomRight,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        color: theme.brightness == Brightness.light
-                            ? Colors.white
-                            : Colors.black,
+                    GestureDetector(
+                      onTap: _showImagePickerOptions, // tap profile photo
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          color: theme.brightness == Brightness.light
+                              ? Colors.white
+                              : Colors.black,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: _image != null
+                              ? Image.file(
+                                  _image!,
+                                  width: 120,
+                                  height: 138,
+                                  fit: BoxFit.cover,
+                                )
+                              : Image.asset(
+                                  'assets/ProfilePhoto.JPG',
+                                  width: 120,
+                                  height: 138,
+                                  fit: BoxFit.cover,
+                                ),
+                        ),
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: _image != null
-                            ? Image.file(
-                                _image!,
-                                width: 120,
-                                height: 138,
-                                fit: BoxFit.cover,
-                              )
-                            : Image.asset(
-                                'assets/ProfilePhoto.JPG',
-                                width: 120,
-                                height: 138,
-                                fit: BoxFit.cover,
-                              ),
-                      ),
-                    ), //Edit button -> Go to MyAccountScreen
+                    ),
                     Container(
                       width: 33,
                       height: 33,
@@ -150,9 +196,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                           color: Colors.white,
                           size: 22,
                         ),
-                        onPressed: () => setState(() {
-                          _pickImage();
-                        }),
+                        onPressed: _showImagePickerOptions, // edit icon also works
                       ),
                     ),
                   ],
@@ -196,7 +240,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                   const SizedBox(height: 20),
 
                   DropdownButtonFormField<String>(
-                    initialValue: _selectedRole,
+                    value: _selectedRole,
                     items: roles
                         .map(
                           (role) =>

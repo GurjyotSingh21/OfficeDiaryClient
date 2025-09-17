@@ -56,6 +56,7 @@ class AttendanceService {
 
       if (response.statusCode == 200) {
         final body = json.decode(response.body);
+        print("The getClockedInEmployees response body: $body");
 
         if (body["success"] == true) {
           return List<Map<String, dynamic>>.from(body["data"]);
@@ -145,6 +146,7 @@ class AttendanceService {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
+        print("The getNotClockedInEmployees response body: $data");
         if (data["success"] == true && data["data"] is List) {
           return List<Map<String, dynamic>>.from(data["data"]);
         }

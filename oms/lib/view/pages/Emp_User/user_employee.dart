@@ -1,7 +1,9 @@
 import 'dart:async'; // Required for Future.delayed
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
+import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/pages/Emp_User/breakInOut.dart';
 import 'package:oms/view/pages/Emp_User/emp_clock_in_screen.dart';
 import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
@@ -48,11 +50,23 @@ class UserEmployeeScreen extends StatefulWidget {
 
 class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   // This Future will hold the state of our API call
+  final AuthService _authService = AuthService();
   late Future<List<Task>> _tasksFuture;
+  final auth = AppGoRouter.authNotifier;
+  late final dynamic user;
+  late final String displayName;
+  late final String role;
 
   @override
   void initState() {
     super.initState();
+    // Initialize user-related fields here
+    user = auth.user;
+    print("The Auth is : $auth");
+    print("The User is : $user");
+
+    displayName = user?['displayName'] ?? "User";
+    role = auth.userRole ?? "Unknown";
     // Start fetching the data as soon as the widget is created
     _tasksFuture = _fetchTasksFromApi();
   }
@@ -107,11 +121,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
       appBar: AppBar(
         leading: Padding(
           padding: const EdgeInsets.all(13.0),
-          child: Image.asset(
-            'assets/logos/about_primedesk_logo(white).png',
-            height: 10,
-            width: 10,
-          ),
+          child: Image.asset('assets/logos/welcome_logo.png'),
         ),
         title: const Text(
           'PrimeDesk',
@@ -146,7 +156,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Tonald Drump',
+                        displayName,
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -154,9 +164,9 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                         ),
                       ),
                       const SizedBox(height: 5),
-                      const Text(
-                        'Junior Full Stack Developer',
-                        style: TextStyle(
+                      Text(
+                        role,
+                        style: const TextStyle(
                           fontSize: 16,
                           color: Colors.blueAccent,
                         ),
