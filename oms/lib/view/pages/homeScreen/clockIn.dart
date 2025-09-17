@@ -68,7 +68,7 @@ class _ClockInPageState extends State<ClockInPage> {
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
         title: Text(
@@ -77,6 +77,7 @@ class _ClockInPageState extends State<ClockInPage> {
             color: colorScheme.onSurface,
             fontWeight: FontWeight.w600,
           ),
+
         ),
         centerTitle: true,
         actions: [

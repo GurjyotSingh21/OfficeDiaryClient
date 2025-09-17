@@ -1,8 +1,10 @@
+import 'dart:ffi';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:oms/main.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -13,8 +15,23 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   final TextEditingController _searchController = TextEditingController();
-  ThemeMode _selectedThemeMode = ThemeMode.system;
   final FocusNode _searchFocusNode = FocusNode();
+  ThemeMode _selectedThemeMode = ThemeMode.system; // default fallback
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTheme(); // load theme when settings page starts
+  }
+
+  Future<void> _loadTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedThemeIndex = prefs.getInt('themeMode') ?? 0;
+
+    setState(() {
+      _selectedThemeMode = ThemeMode.values[savedThemeIndex];
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

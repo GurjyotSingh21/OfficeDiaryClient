@@ -132,25 +132,28 @@ class EmployeeClockOutScreen extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () async {
-                          Navigator.pop(context); // Close the bottom sheet
                           final attendanceService = AttendanceService();
-                          // try {
-                          final result = await attendanceService.clockOut();
+                          try {
+                            final result = await attendanceService.clockOut();
+                            print("Result Message: $result");
 
-                          //   if (context.mounted) {
-                          //     ScaffoldMessenger.of(context).showSnackBar(
-                          //       SnackBar(
-                          //         content: Text(result["message"] ?? "Clocked Out"),
-                          //       ),
-                          //     );
-                          //   }
-                          // } catch (e) {
-                          //   if (context.mounted) {
-                          //     ScaffoldMessenger.of(context).showSnackBar(
-                          //       SnackBar(content: Text("Clock Out failed: $e")),
-                          //     );
-                          //   }
-                          // }
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    result["message"] ?? "Clocked Out",
+                                  ),
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text("Clock Out failed: $e")),
+                              );
+                            }
+                          }
+                          Navigator.pop(context); // Close the bottom sheet
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Color(0xFF7F60FB),

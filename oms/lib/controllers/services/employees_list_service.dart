@@ -1,0 +1,51 @@
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+class Employee {
+  final int id;
+  final String name;
+
+  Employee({required this.id, required this.name});
+
+  factory Employee.fromJson(Map<String, dynamic> json) {
+    return Employee(
+      id: json['id'],
+      name: json['name'], // adjust if API uses 'full_name' etc.
+    );
+  }
+}
+
+class EmployeesListService {
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
+  static const String baseUrl =
+      'https://omsshopcarddserver-production.up.railway.app';
+
+  Future<List<Employee>> fetchEmployees() async {
+    final token = await _storage.read(key: 'jwt_token');
+    if (token == null) return [];
+
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/api/admin/employees'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+
+        final List<dynamic>? data = decoded['employees'] ?? decoded['data'];
+        if (data == null) return [];
+
+        return data.map((e) => Employee.fromJson(e)).toList();
+      } else {
+        throw Exception("Failed to fetch: ${response.body}");
+      }
+    } catch (e) {
+      throw Exception("Error fetching Employee List: $e");
+    }
+  }
+}
