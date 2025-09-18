@@ -82,8 +82,9 @@ class _AccountScreenState extends State<AccountScreen> {
         return;
       }
 
-      final source =
-          result == _PickAction.camera ? ImageSource.camera : ImageSource.gallery;
+      final source = result == _PickAction.camera
+          ? ImageSource.camera
+          : ImageSource.gallery;
       final pickedFile = await _picker.pickImage(
         source: source,
         maxWidth: 1200,
@@ -97,7 +98,6 @@ class _AccountScreenState extends State<AccountScreen> {
           _profileImage!.readAsBytes().then((bytes) {
             print("Picked image size: ${bytes.lengthInBytes} bytes");
           });
-
         });
         try {
           // Add BackEnd Logic to update the User Profile Picture
@@ -125,7 +125,7 @@ class _AccountScreenState extends State<AccountScreen> {
     final theme = Theme.of(context);
     final auth = AppGoRouter.authNotifier;
     final user = auth.user;
-    final displayName = user?['displayName'] ?? "User";
+    final displayName = user?['name'] ?? "User";
     final role = auth.userRole ?? "Unknown";
     final dob = user?['dob'] ?? "01/01/2000";
 
@@ -142,17 +142,14 @@ class _AccountScreenState extends State<AccountScreen> {
             alignment: Alignment.center,
             clipBehavior: Clip.none,
             children: [
-              Container(
-                height: 180,
-                color: theme.colorScheme.primary,
-              ),
+              Container(height: 180, color: theme.colorScheme.primary),
               Positioned(
                 bottom: -75,
                 child: Stack(
                   alignment: Alignment.bottomRight,
                   children: [
                     GestureDetector(
-                      onTap: (){}, // 👈 tap entire photo
+                      onTap: () {}, // 👈 tap entire photo
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
@@ -221,31 +218,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   icon: Icons.person_outline,
                   title: "My Account",
                   onTap: () {
-                    context
-                        .pushNamed(
-                          PathName.myAccount,
-                          extra: {
-                            "name": displayName,
-                            "role": role,
-                            "dob": dob,
-                            "image": _profileImage,
-                          },
-                        )
-                        .then((value) {
-                      if (value != null && mounted) {
-                        final data = value as Map<String, dynamic>;
-                        setState(() {
-                          _profileImage = data["image"];
-                        });
-                        try {
-                          auth.updateUser({
-                            "name": data["name"],
-                            "role": data["role"],
-                            "dob": data["dob"],
-                          });
-                        } catch (_) {}
-                      }
-                    });
+                    context.pushNamed(PathName.myAccount);
                   },
                 ),
                 _divider(),

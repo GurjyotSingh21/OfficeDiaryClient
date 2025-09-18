@@ -184,7 +184,7 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
                                   );
                                   context.go(
                                     AppPath.auth,
-                                  ); // 👈 send back to login
+                                  ); // 👈 send to login page
                                 } else {
                                   showAwesomeSnackBar(
                                     context,

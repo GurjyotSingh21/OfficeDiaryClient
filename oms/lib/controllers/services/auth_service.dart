@@ -8,46 +8,6 @@ class AuthService {
       'https://omsshopcarddserver-production.up.railway.app';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
-
-  /// Login API call
-  // Future<String?> login(String email, String password) async {
-  //   print(  'Attempting login for $email and password $password'); // Debug log
-  //   try {
-  //     final response = await http.post(
-  //       Uri.parse('$baseUrl/api/auth/login'),
-  //       headers: {'Content-Type': 'application/json'},
-  //       body: jsonEncode({'email': email, 'password': password}),
-  //     );
-
-  //     if (response.statusCode == 200) {
-  //       print("The User is : ${response.body}");
-  //       final data = jsonDecode(response.body);
-  //       final token = data['token'];
-  //       final role = data['user']['role'];
-
-  //       // await _storage.write(key: tokenKey, value: token);
-  //       // await _storage.write(key: 'user_role', value: role);
-
-  //       await AppGoRouter.authNotifier.setLogin(token, role); // 👈 FIXED
-
-  //       return null; // success
-  //     } else if (response.statusCode == 403) {
-  //       final data = jsonDecode(response.body);
-  //       if (data['resetRequired'] == true) {
-  //         AppGoRouter.authNotifier.setResetRequired(true);
-  //       }
-  //       return '__RESET_REQUIRED__';
-  //     } else if (response.statusCode == 401) {
-  //       return 'Invalid credentials';
-  //     } else {
-  //       return 'Login failed: ${response.statusCode}';
-  //     }
-  //   } catch (e) {
-  //     print('Login error: $e');
-  //     return 'Error: $e';
-  //   }
-  // }
-
   Future<String?> login(String email, String password) async {
     print('Attempting login for $email and password $password'); // Debug log
     try {
@@ -71,6 +31,7 @@ class AuthService {
         final data = jsonDecode(response.body);
         if (data['resetRequired'] == true) {
           AppGoRouter.authNotifier.setResetRequired(true);
+          AppGoRouter.authNotifier.setIsProfileSetupDone(false);
         }
         return '__RESET_REQUIRED__';
       } else if (response.statusCode == 401) {
@@ -155,35 +116,6 @@ class AuthService {
       return "Error: ${e.toString()}";
     }
   }
-
-  // ///Get All ClockedIn Employees
-  // Future<List<Map<String, dynamic>>?> getClockedInEmployees() async {
-  //   try {
-  //     final token = await getToken();
-  //     if (token == null) return null;
-
-  //     final response = await http.get(
-  //       Uri.parse('$baseUrl/api/attendance/clocked-in'),
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //         'Authorization': 'Bearer $token',
-  //       },
-  //     );
-
-  //     if (response.statusCode == 200) {
-  //       final List data = jsonDecode(response.body);
-  //       return data.cast<Map<String, dynamic>>(); // ✅ list of employees
-  //     } else {
-  //       print("Failed to fetch clocked-in employees: ${response.body}");
-  //       return null;
-  //     }
-  //   } catch (e) {
-  //     print("Error fetching clocked-in employees: $e");
-  //     return null;
-  //   }
-  // }
-
-  /// Logout helper
 
   Future<String?> logout() async {
     try {
