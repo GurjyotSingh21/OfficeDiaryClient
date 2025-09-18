@@ -2,8 +2,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/employees_list_service.dart'; //fix to use this later:
 
@@ -46,11 +44,22 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
       'https://omsshopcarddserver-production.up.railway.app';
 
   List<Employee> employees = [];
+  List<Employee> originalEmployees = [];
   String query = "";
-  String selectedRole = "All";
+
+  String _activeSortOption = 'Newest to Oldest (Newest First)';
+  String _activeRoleFilter = 'All';
+  List<String> _availableRoles = ['All'];
 
   final FocusNode _searchFocusNode = FocusNode();
+  // UPDATED: Added a TextEditingController for better control over the search field
+  final TextEditingController _searchController = TextEditingController();
   bool isLoading = true;
+
+  // UPDATED: A getter to check if any filter is currently active.
+  bool get _isFilterActive =>
+      _activeSortOption != 'Newest to Oldest (Newest First)' ||
+      _activeRoleFilter != 'All';
 
   @override
   void initState() {
@@ -63,9 +72,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
   String _getInitials(String fullName) {
     final parts = fullName.trim().split(' ');
-    if (parts.length >= 2) {
+    if (parts.length >= 2 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
       return (parts[0][0] + parts[1][0]).toUpperCase();
-    } else if (parts.isNotEmpty) {
+    } else if (parts.isNotEmpty && parts[0].isNotEmpty) {
       return parts[0][0].toUpperCase();
     }
     return "?";
@@ -73,7 +82,11 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
   Future<void> fetchEmployees() async {
     final token = await _storage.read(key: 'jwt_token');
-    if (token == null) return;
+    if (token == null) {
+      print("JWT Token is null. Aborting fetch.");
+      setState(() => isLoading = false);
+      return;
+    }
 
     try {
       final response = await http.get(
@@ -86,33 +99,197 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-
         final List<dynamic>? data = decoded['employees'] ?? decoded['data'];
 
         if (data != null) {
+          final fetchedEmployees =
+              data.map((e) => Employee.fromJson(e)).toList();
+          final roles =
+              fetchedEmployees.map((e) => e.role).toSet().toList()..sort();
+
           setState(() {
-            employees = data.map((e) => Employee.fromJson(e)).toList();
+            employees = List<Employee>.from(fetchedEmployees);
+            originalEmployees = List<Employee>.from(fetchedEmployees);
+            _availableRoles = ['All', ...roles];
             isLoading = false;
           });
         } else {
           setState(() => isLoading = false);
-          print("No employees found in response: $decoded");
         }
       } else {
         setState(() => isLoading = false);
-        print("Failed to load employees: ${response.statusCode}");
-        print("Response body: ${response.body}");
       }
     } catch (e) {
       setState(() => isLoading = false);
-      print("Error: $e");
+      print("Error fetching employees: $e");
     }
   }
 
   @override
   void dispose() {
     _searchFocusNode.dispose();
+    // UPDATED: Dispose the controller
+    _searchController.dispose();
     super.dispose();
+  }
+
+  void _showFilterSortSheet() {
+    String tempSortOption = _activeSortOption;
+    String tempRoleFilter = _activeRoleFilter;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setModalState) {
+            int filterCount = 0;
+            if (tempSortOption != 'Newest to Oldest (Newest First)') {
+              filterCount++;
+            }
+            if (tempRoleFilter != 'All') filterCount++;
+
+            return SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                  left: 20,
+                  right: 20,
+                  top: 20,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "Filter by:",
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setModalState(() {
+                              tempSortOption = 'Newest to Oldest (Newest First)';
+                              tempRoleFilter = 'All';
+                            });
+                          },
+                          child: const Text("Reset"),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const Text("Sort by"),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        border: Border.all(color: Colors.grey.shade400),
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: tempSortOption,
+                          onChanged: (String? newValue) {
+                            if (newValue != null) {
+                              setModalState(() => tempSortOption = newValue);
+                            }
+                          },
+                          items: <String>[
+                            'Newest to Oldest (Newest First)',
+                            'Alphabetical (A → Z)',
+                            'Alphabetical (Z → A)',
+                            'Role wise',
+                          ].map<DropdownMenuItem<String>>((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text("Filter by Role"),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        border: Border.all(color: Colors.grey.shade400),
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: tempRoleFilter,
+                          onChanged: (String? newValue) {
+                            if (newValue != null) {
+                              setModalState(() => tempRoleFilter = newValue);
+                            }
+                          },
+                          items: _availableRoles
+                              .map<DropdownMenuItem<String>>((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            // UPDATED: "Reset All" functionality
+                            onPressed: () {
+                              setState(() {
+                                _activeSortOption = 'Newest to Oldest (Newest First)';
+                                _activeRoleFilter = 'All';
+                                query = "";
+                                _searchController.clear();
+                              });
+                              Navigator.pop(context); // Close the dialog
+                            },
+                            child: const Text("Reset All"),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.deepPurple,
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _activeSortOption = tempSortOption;
+                                _activeRoleFilter = tempRoleFilter;
+                              });
+                              Navigator.pop(context);
+                            },
+                            child: Text("Apply Filters($filterCount)"),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -120,36 +297,48 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     final theme = Theme.of(context);
     final role = AppGoRouter.authNotifier.userRole;
 
-    // Apply filters
-    final filteredEmployees = employees.where((emp) {
-      final matchesSearch = emp.name.toLowerCase().contains(
-        query.toLowerCase(),
-      );
-      final matchesRole =
-          (selectedRole == "All") ||
-          (emp.role.toLowerCase() == selectedRole.toLowerCase());
+    List<Employee> processedEmployees = employees.where((emp) {
+      final matchesSearch =
+          query.isEmpty || emp.name.toLowerCase().contains(query.toLowerCase());
+      final matchesRole = (_activeRoleFilter == "All") ||
+          (emp.role.toLowerCase() == _activeRoleFilter.toLowerCase());
       return matchesSearch && matchesRole;
     }).toList();
+
+    switch (_activeSortOption) {
+      case 'Newest to Oldest (Newest First)':
+        final originalIndices = {
+          for (var i = 0; i < originalEmployees.length; i++)
+            originalEmployees[i].id: i
+        };
+        processedEmployees.sort((a, b) => (originalIndices[a.id] ?? 9999)
+            .compareTo(originalIndices[b.id] ?? 9999));
+        break;
+      case 'Alphabetical (A → Z)':
+        processedEmployees.sort(
+            (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        break;
+      case 'Alphabetical (Z → A)':
+        processedEmployees.sort(
+            (a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
+        break;
+      case 'Role wise':
+        processedEmployees.sort((a, b) {
+          int roleCompare = a.role.toLowerCase().compareTo(b.role.toLowerCase());
+          if (roleCompare != 0) return roleCompare;
+          return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        });
+        break;
+    }
 
     return Scaffold(
       appBar: AppBar(
         title: const Text("Employees"),
-        // leading: IconButton(
-        //   icon: const Icon(Icons.arrow_back),
-        //   onPressed: () => context.pop(), //irrelevant for now since employee_screen is root
-        // ),
         actions: [
           if (role == 'admin')
             IconButton(
               icon: const Icon(Icons.add),
-              onPressed: () async {
-                final shouldRefresh = await context.pushNamed<bool>(
-                  AppPath.createEmployee,
-                );
-                if (shouldRefresh == true) {
-                  fetchEmployees(); // <-- reload employees
-                }
-              },
+              onPressed: () async {},
             ),
         ],
       ),
@@ -157,132 +346,57 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                // Search + Filter Bar
                 Padding(
                   padding: const EdgeInsets.all(12.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          focusNode: _searchFocusNode,
-                          decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.search),
-                            hintText: "Search Employees",
-                            filled: true,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            suffixIcon: IconButton(
-                              icon: const Icon(Icons.sort),
-                              onPressed: () {
-                                // Sorting bottom sheet
-                                showModalBottomSheet(
-                                  context: context,
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(20),
-                                    ),
+                  child: TextField(
+                    controller: _searchController, // UPDATED: Using controller
+                    focusNode: _searchFocusNode,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: "Search Employees",
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      // UPDATED: Suffix icon is now a Stack to show the indicator
+                      suffixIcon: IconButton(
+                        icon: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            const Icon(Icons.filter_list),
+                            if (_isFilterActive)
+                              Positioned(
+                                top: 0,
+                                right: 0,
+                                child: Container(
+                                  padding: const EdgeInsets.all(1),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red,
+                                    borderRadius: BorderRadius.circular(6),
                                   ),
-                                  builder: (context) {
-                                    return Padding(
-                                      padding: const EdgeInsets.all(20.0),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          ListTile(
-                                            leading: const Icon(
-                                              Icons.sort_by_alpha,
-                                            ),
-                                            title: const Text(
-                                              "Sort by Name (A-Z)",
-                                            ),
-                                            onTap: () {
-                                              setState(() {
-                                                employees.sort(
-                                                  (a, b) => a.name
-                                                      .toLowerCase()
-                                                      .compareTo(
-                                                        b.name.toLowerCase(),
-                                                      ),
-                                                );
-                                              });
-                                              Navigator.pop(context);
-                                            },
-                                          ),
-                                          ListTile(
-                                            leading: const Icon(Icons.sort),
-                                            title: const Text("Sort by Role"),
-                                            onTap: () {
-                                              setState(() {
-                                                employees.sort(
-                                                  (a, b) => a.role
-                                                      .toLowerCase()
-                                                      .compareTo(
-                                                        b.role.toLowerCase(),
-                                                      ),
-                                                );
-                                              });
-                                              Navigator.pop(context);
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-                          ),
-                          onChanged: (value) {
-                            setState(() {
-                              query = value;
-                            });
-                          },
-                          onTapOutside: (_) => _searchFocusNode.unfocus(),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 12,
+                                    minHeight: 12,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
+                        onPressed: _showFilterSortSheet,
                       ),
-                      const SizedBox(width: 10),
-                      DropdownButton<String>(
-                        value: selectedRole,
-                        items:
-                            ['All',
-                                  'CEO',
-                                  'General Manager',
-                                  'Product Manager',
-                                  'HR',
-                                  'Team Leader',
-                                  'Developer',
-                                  'UI-UX Designer',
-                                ]
-                                .map(
-                                  (r) => DropdownMenuItem(
-                                    value: r,
-                                    child: Text(r),
-                                  ),
-                                )
-                                .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              selectedRole = value;
-                            });
-                          }
-                        },
-                      ),
-                    ],
+                    ),
+                    onChanged: (value) => setState(() => query = value),
+                    onTapOutside: (_) => _searchFocusNode.unfocus(),
                   ),
                 ),
-
-                // Employee List
                 Expanded(
-                  child: filteredEmployees.isEmpty
+                  child: processedEmployees.isEmpty
                       ? const Center(child: Text("No employees found"))
                       : ListView.builder(
-                          itemCount: filteredEmployees.length,
+                          itemCount: processedEmployees.length,
                           itemBuilder: (context, index) {
-                            final emp = filteredEmployees[index];
+                            final emp = processedEmployees[index];
                             return Card(
                               margin: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -299,8 +413,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                   backgroundImage: (emp.imageUrl != null)
                                       ? NetworkImage(emp.imageUrl!)
                                       : null,
-                                  child:
-                                      (emp.imageUrl == null ||
+                                  child: (emp.imageUrl == null ||
                                           emp.imageUrl!.isEmpty)
                                       ? Text(
                                           _getInitials(emp.name),
@@ -312,7 +425,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                         )
                                       : null,
                                 ),
-
                                 title: Text(
                                   emp.name,
                                   style: theme.textTheme.bodyLarge,
@@ -331,7 +443,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                       ),
                                     if (role == 'admin')
                                       IconButton(
-                                        icon: Icon(Icons.message),
+                                        icon: const Icon(Icons.message),
                                         onPressed: () {},
                                       ),
                                   ],

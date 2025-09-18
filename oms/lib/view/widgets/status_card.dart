@@ -1,32 +1,33 @@
-// The reusable StatusCard widget
 import 'package:flutter/material.dart';
 
 class StatusCard extends StatelessWidget {
   final String title;
   final int count;
   final Color color;
-  final List<String> userImageUrls;
+  final List<String> userNames;
 
   const StatusCard({
     super.key,
     required this.title,
     required this.count,
     required this.color,
-    required this.userImageUrls,
+    required this.userNames,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final avatarCount = userNames.length > 5 ? 6 : userNames.length; // Include +N avatar if needed
+
     return Container(
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: theme.cardColor, // adapts to dark/light
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(color: color, width: 2),
         boxShadow: [
-          if (!isDark) // Only show shadow in light mode
+          if (!isDark)
             BoxShadow(
               color: Colors.grey.withValues(alpha: 0.1),
               spreadRadius: 2,
@@ -39,10 +40,9 @@ class StatusCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Header row with title and count
+          // Title + Count
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Flexible(
                 child: Text(
@@ -53,7 +53,6 @@ class StatusCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -72,33 +71,61 @@ class StatusCard extends StatelessWidget {
                 ),
               ),
             ],
-          ), // Row of user avatars
-          if (userImageUrls.isNotEmpty)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20.0),
+          ),
+
+          // Avatars with initials
+          if (userNames.isNotEmpty)
+            Container(
+              height: 40,
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width - 32, // Adjust based on padding
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
                 child: SizedBox(
+                  width: avatarCount > 1 ? (avatarCount - 1) * 28.0 + 36.0 : 36.0,
                   height: 40,
-                  width: userImageUrls.length * 28.0 + 12.0,
                   child: Stack(
-                    children: List.generate(
-                      userImageUrls.length,
-                      (index) => Positioned(
-                        left: index * 28.0,
-                        child: CircleAvatar(
-                          radius: 19,
-                          backgroundColor: color,
+                    children: [
+                      ...List.generate(
+                        userNames.length > 5 ? 5 : userNames.length, // Limit to 5 user avatars
+                        (index) {
+                          final name = userNames[index];
+                          final initial = name.isNotEmpty ? name[0].toUpperCase() : "?";
+
+                          return Positioned(
+                            left: index * 28.0,
+                            child: CircleAvatar(
+                              radius: 18,
+                              backgroundColor: color,
+                              child: Text(
+                                initial,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      if (userNames.length > 5)
+                        Positioned(
+                          left: 5 * 28.0, // Position after the 5th avatar
                           child: CircleAvatar(
                             radius: 18,
-                            backgroundImage: NetworkImage(userImageUrls[index]),
-                            onBackgroundImageError: (exception, stackTrace) {
-                              // fallback icon if error
-                            },
+                            backgroundColor: color.withValues(alpha: 0.5),
+                            child: Text(
+                              '+${userNames.length - 5}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -115,92 +142,3 @@ class StatusCard extends StatelessWidget {
     );
   }
 }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       padding: const EdgeInsets.all(16.0),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(12.0),
-//         border: Border.all(color: color, width: 2),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.grey.withOpacity(0.1),
-//             spreadRadius: 2,
-//             blurRadius: 5,
-//             offset: const Offset(0, 3),
-//           ),
-//         ],
-//       ),
-//       // The content of the card is wrapped in a scroll view
-//       // to handle extreme cases with a very large number of images.
-//       child: SingleChildScrollView(
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           mainAxisSize: MainAxisSize.min, // Takes up minimum vertical space
-//           children: [
-//             // Header row with title and count
-//             Row(
-//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 // Flexible widget allows the title to wrap if it's too long
-//                 Flexible(
-//                   child: Text(
-//                     title,
-//                     style: const TextStyle(
-//                       fontWeight: FontWeight.bold,
-//                       fontSize: 18,
-//                     ),
-//                   ),
-//                 ),
-//                 const SizedBox(width: 8),
-//                 Container(
-//                   padding:
-//                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-//                   decoration: BoxDecoration(
-//                     color: color.withOpacity(0.2),
-//                     borderRadius: BorderRadius.circular(8.0),
-//                   ),
-//                   child: Text(
-//                     count.toString(),
-//                     style: TextStyle(
-//                       fontWeight: FontWeight.bold,
-//                       fontSize: 16,
-//                       color: color,
-//                     ),
-//                   ),
-//                 ),
-//               ],
-//             ),
-//             const SizedBox(height: 16), // Space between title and images
-//             // Row of user avatars
-//             if (userImageUrls.isNotEmpty)
-//               // Using a Wrap widget to display avatars without overlap.
-//               // It automatically wraps to a new line if there's not enough space.
-//               Wrap(
-//                 spacing: 4.0, // Horizontal space between avatars
-//                 runSpacing: 4.0, // Vertical space between rows of avatars
-//                 children: userImageUrls
-//                     .map((url) => CircleAvatar(
-//                           radius: 18,
-//                           backgroundImage: NetworkImage(url),
-//                           onBackgroundImageError: (exception, stackTrace) {
-//                             // Handle image loading errors gracefully
-//                           },
-//                         ))
-//                     .toList(),
-//               )
-//             else
-//               // Show a message if there are no users
-//               Text(
-//                 'No users in this category.',
-//                 style: TextStyle(color: Colors.grey[600]),
-//               ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }

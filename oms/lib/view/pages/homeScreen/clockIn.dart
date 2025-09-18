@@ -13,7 +13,11 @@ class ClockInPage extends StatefulWidget {
 class _ClockInPageState extends State<ClockInPage> {
   final _attendanceService = AttendanceService();
   List<Map<String, dynamic>>? _employees;
+  List<Map<String, dynamic>>? _filteredEmployees;
   bool _loading = true;
+
+  String _searchQuery = "";
+  bool _isAscending = true; // filter flag
 
   @override
   void initState() {
@@ -25,7 +29,32 @@ class _ClockInPageState extends State<ClockInPage> {
     final employees = await _attendanceService.getClockedInEmployees();
     setState(() {
       _employees = employees;
+      _filteredEmployees = employees;
       _loading = false;
+    });
+  }
+
+  void _filterEmployees(String query) {
+    setState(() {
+      _searchQuery = query.toLowerCase();
+      _filteredEmployees = _employees!
+          .where((emp) =>
+              emp["name"].toString().toLowerCase().contains(_searchQuery) ||
+              emp["role"].toString().toLowerCase().contains(_searchQuery))
+          .toList();
+    });
+  }
+
+  void _sortEmployees() {
+    setState(() {
+      _isAscending = !_isAscending;
+      _filteredEmployees!.sort((a, b) {
+        final nameA = a["name"].toString().toLowerCase();
+        final nameB = b["name"].toString().toLowerCase();
+        return _isAscending
+            ? nameA.compareTo(nameB)
+            : nameB.compareTo(nameA);
+      });
     });
   }
 
@@ -43,103 +72,146 @@ class _ClockInPageState extends State<ClockInPage> {
           onPressed: () => context.pop(),
         ),
         title: Text(
-          "Clock in (${_employees?.length ?? 0})",
-          style: TextStyle(fontWeight: FontWeight.w600),
+          "Clock in (${_filteredEmployees?.length ?? 0})",
+          style: TextStyle(
+            color: colorScheme.onSurface,
+            fontWeight: FontWeight.w600,
+          ),
+
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: Icon(
+              _isAscending ? Icons.sort_by_alpha : Icons.sort,
+              color: colorScheme.onSurface,
+            ),
+            onPressed: _sortEmployees,
+          ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : (_employees == null || _employees!.isEmpty)
-          ? ListView(
-              children: const [
-                SizedBox(height: 200),
-                Center(child: Text("No employees clocked in")),
-              ],
-            )
-          : RefreshIndicator(
-              onRefresh: _fetchEmployees,
-              child: ListView.builder(
-                padding: const EdgeInsets.all(12),
-                itemCount: _employees!.length,
-                itemBuilder: (context, index) {
-                  final employee = _employees![index];
-                  final isLate = employee["status"] == "late";
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colorScheme.shadow.withValues(alpha: 0.05),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+          : Column(
+              children: [
+                // Search Bar
+                Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: TextField(
+                    decoration: InputDecoration(
+                      hintText: "Search by name or role",
+                      prefixIcon: const Icon(Icons.search),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 12),
                     ),
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        radius: 24,
-                        backgroundImage: (employee["profilePic"] != null)
-                            ? NetworkImage(employee["profilePic"])
-                            : null,
-                        child:
-                            (employee["profilePic"] == null ||
-                                employee["profilePic"]!.isEmpty)
-                            ? Text(
-                                employee["name"]
-                                    .toString()
-                                    .substring(0, 1)
-                                    .toUpperCase(),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 25,
-                                ),
-                              )
-                            : null,
-                      ),
-                      title: Text(
-                        employee["name"] ?? "",
-                        style: TextStyle(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        employee["role"].toString().toUpperCase(),
-                        style: TextStyle(color: colorScheme.onSurfaceVariant),
-                      ),
-                      trailing: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            employee["check_out"] != null
-                                ? DateFormat('hh:mm a').format(
-                                    DateTime.parse(
-                                      employee["record"]["check_out"],
+                    onChanged: _filterEmployees,
+                  ),
+                ),
+
+                Expanded(
+                  child: (_filteredEmployees == null ||
+                          _filteredEmployees!.isEmpty)
+                      ? ListView(
+                          children: const [
+                            SizedBox(height: 200),
+                            Center(child: Text("No employees clocked in")),
+                          ],
+                        )
+                      : RefreshIndicator(
+                          onRefresh: _fetchEmployees,
+                          child: ListView.builder(
+                            padding: const EdgeInsets.all(12),
+                            itemCount: _filteredEmployees!.length,
+                            itemBuilder: (context, index) {
+                              final employee = _filteredEmployees![index];
+                              final isLate = employee["status"] == "late";
+
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 12),
+                                decoration: BoxDecoration(
+                                  color: theme.cardColor,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: colorScheme.shadow
+                                          .withValues(alpha: 0.05),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
                                     ),
-                                  )
-                                : "--",
-                            style: const TextStyle(fontWeight: FontWeight.w500),
+                                  ],
+                                ),
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    radius: 24,
+                                    backgroundImage:
+                                        (employee["profilePic"] != null &&
+                                                employee["profilePic"].isNotEmpty)
+                                            ? NetworkImage(
+                                                employee["profilePic"])
+                                            : null,
+                                    child: (employee["profilePic"] == null ||
+                                            employee["profilePic"].isEmpty)
+                                        ? Text(
+                                            employee["name"]
+                                                .toString()
+                                                .substring(0, 1)
+                                                .toUpperCase(),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 25,
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                  title: Text(
+                                    employee["name"] ?? "",
+                                    style: TextStyle(
+                                      color: colorScheme.onSurface,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    employee["role"].toString().toUpperCase(),
+                                    style: TextStyle(
+                                        color: colorScheme.onSurfaceVariant),
+                                  ),
+                                  trailing: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        employee["check_out"] != null
+                                            ? DateFormat('hh:mm a').format(
+                                                DateTime.parse(
+                                                  employee["record"]
+                                                      ["check_out"],
+                                                ),
+                                              )
+                                            : "--",
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w500),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        isLate ? "Late" : "On Time",
+                                        style: TextStyle(
+                                          color: isLate
+                                              ? Colors.red
+                                              : Colors.green,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
                           ),
-                          const SizedBox(width: 12),
-
-                          // Show Early / On Time
-                          Text(
-                            isLate ? "Late" : "On Time",
-                            style: TextStyle(
-                              color: isLate ? Colors.red : Colors.green,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
+                        ),
+                ),
+              ],
             ),
     );
   }

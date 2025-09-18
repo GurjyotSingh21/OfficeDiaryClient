@@ -121,11 +121,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
       appBar: AppBar(
         leading: Padding(
           padding: const EdgeInsets.all(13.0),
-          child: Image.asset(
-            'assets/logos/about_primedesk_logo(white).png',
-            height: 10,
-            width: 10,
-          ),
+          child: Image.asset('assets/logos/welcome_logo.png'),
         ),
         title: const Text(
           'PrimeDesk',
