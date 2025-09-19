@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/auth_instance.dart';
+import 'package:oms/controllers/services/profile_service.dart';
 import 'package:oms/model/task_model.dart';
 import 'package:oms/view/navigation_screen.dart';
 import 'package:oms/view/pages/Emp_User/breakInOut.dart';
@@ -14,6 +16,7 @@ import 'package:oms/view/pages/Emp_User/user_employee.dart' hide Task;
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
 import 'package:oms/view/pages/auth/first_password_reset_page.dart';
+import 'package:oms/view/pages/auth/first_time_profile_setup.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/pages/employeeScreen/create_employee_screen.dart';
 import 'package:oms/view/pages/homeScreen/break.dart';
@@ -39,10 +42,9 @@ import 'package:oms/view/pages/employeeScreen/employee_screen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AuthNotifier extends ChangeNotifier {
-  static const String _baseUrl =
-      'https://omsshopcarddserver-production.up.railway.app';
   static const String _tokenKey = 'jwt_token';
   static const String _roleKey = 'user_role';
+  static const String _userProfileKey = 'user_profile';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
@@ -65,6 +67,31 @@ class AuthNotifier extends ChangeNotifier {
 
     if (_token != null) {
       _isLoggedIn = true;
+      // Decode token and set user info
+      final decoded = JwtDecoder.decode(_token!);
+      print("Decoded token on init: $decoded");
+      _user = {
+        "id": decoded["id"],
+        "name": decoded["name"],
+        "email": decoded["email"],
+        "role": decoded["role"],
+        "phoneNumber": decoded["phoneNumber"],
+        "permanentAddress": decoded["permanentAddress"],
+        "currentAddress": decoded["currentAddress"],
+      };
+
+      // Load saved profile data
+      final savedProfile = await _storage.read(key: _userProfileKey);
+      if (savedProfile != null) {
+        try {
+          final profileData = jsonDecode(savedProfile) as Map<String, dynamic>;
+          _user = {...?_user, ...profileData};
+          print("Loaded saved profile: $_user");
+        } catch (e) {
+          print("Error loading saved profile: $e");
+        }
+      }
+
       await fetchUserProfile(); // auto fetch /auth/me
     } else {
       _isLoggedIn = false;
@@ -73,10 +100,17 @@ class AuthNotifier extends ChangeNotifier {
   }
 
   bool _resetRequired = false;
+  bool _isProfileSetupDone = true;
   bool get resetRequired => _resetRequired;
+  bool get isProfileSetupDone => _isProfileSetupDone;
 
   void setResetRequired(bool value) {
     _resetRequired = value;
+    notifyListeners();
+  }
+
+  void setIsProfileSetupDone(bool value) {
+    _isProfileSetupDone = value;
     notifyListeners();
   }
 
@@ -89,6 +123,19 @@ class AuthNotifier extends ChangeNotifier {
     await _storage.write(key: _tokenKey, value: token);
     await _storage.write(key: _roleKey, value: role);
 
+    //Decode token and store user info immediately
+    final decoded = JwtDecoder.decode(token);
+    print("Decoded token: $decoded");
+    _user = {
+      "id": decoded["id"],
+      "name": decoded["name"],
+      "email": decoded["email"],
+      "role": decoded["role"],
+      "phoneNumber": decoded["phoneNumber"],
+      "permanentAddress": decoded["permanentAddress"],
+      "currentAddress": decoded["currentAddress"],
+    };
+
     // still fetch profile in background (fills _user details)
     fetchUserProfile();
 
@@ -99,31 +146,71 @@ class AuthNotifier extends ChangeNotifier {
     if (_token == null) return;
 
     try {
-      final response = await http.get(
-        Uri.parse('$_baseUrl/api/auth/me'),
-        headers: {'Authorization': 'Bearer $_token'},
-      );
+      final profile = await ProfileService.getProfile();
+      print("Get profile response: $profile");
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        _user = data;
-        _userRole = data['role'];
-        _user!['displayName'] = (data['name']?.toString().isNotEmpty ?? false)
-            ? data['name']
-            : data['email'];
-      } else {
-        debugPrint("Failed to fetch user profile: ${response.body}");
-      }
+      // Fix: Ensure flags are updated correctly even if empty strings are returned
+      final phoneNumber =
+          (profile["phoneNumber"] != null && profile["phoneNumber"].isNotEmpty)
+          ? profile["phoneNumber"]
+          : _user?["phoneNumber"];
+      final permanentAddress =
+          (profile["permanentAddress"] != null &&
+              profile["permanentAddress"].isNotEmpty)
+          ? profile["permanentAddress"]
+          : _user?["permanentAddress"];
+      final currentAddress =
+          (profile["currentAddress"] != null &&
+              profile["currentAddress"].isNotEmpty)
+          ? profile["currentAddress"]
+          : _user?["currentAddress"];
+
+      final profileCompleted =
+          profile["profileCompleted"] == true ||
+          _user?["profileCompleted"] == true;
+      final phoneVerified =
+          profile["phoneVerified"] == true || _user?["phoneVerified"] == true;
+
+      _user = {
+        ...?_user,
+        "id": profile["id"] ?? _user?["id"],
+        "name": profile["name"] ?? _user?["name"],
+        "email": profile["email"] ?? _user?["email"],
+        "role": profile["role"] ?? _user?["role"],
+        "phoneNumber": phoneNumber,
+        "permanentAddress": permanentAddress,
+        "currentAddress": currentAddress,
+        "profileCompleted": profileCompleted,
+        "phoneVerified": phoneVerified,
+        // "profilePic": profile["profilePic"],
+        // "photoIdUrl": profile["photoIdUrl"],
+      };
+
+      _isProfileSetupDone = profile['profileCompleted'] == true;
+
+      notifyListeners();
+
+      print("✅ User profile loaded: $_user");
     } catch (e) {
-      debugPrint("Error fetching profile: $e");
+      print("❌ Failed to load profile: $e");
     }
-
-    notifyListeners();
   }
 
   void updateUser(Map<String, dynamic> newUser) {
-    _user = newUser;
+    _user = {...?_user, ...newUser};
     _userRole = newUser['role'] ?? _userRole;
+
+    if (newUser.containsKey('profileCompleted')) {
+      _isProfileSetupDone = newUser['profileCompleted'];
+    }
+
+    // Save profile data to storage (include all fields for persistence)
+    final profileToSave = Map<String, dynamic>.from(_user ?? {});
+    profileToSave.removeWhere(
+      (key, value) => value == null || (value is String && value.isEmpty),
+    );
+    _storage.write(key: _userProfileKey, value: jsonEncode(profileToSave));
+
     notifyListeners();
   }
 
@@ -143,6 +230,7 @@ class AuthNotifier extends ChangeNotifier {
 
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _roleKey);
+    await _storage.delete(key: _userProfileKey);
 
     notifyListeners();
   }
@@ -181,9 +269,11 @@ class AppGoRouter {
       final isLoggedIn = _authNotifier.isLoggedIn;
       final role = _authNotifier.userRole;
       final resetRequired = _authNotifier.resetRequired;
+      final profileSetup = _authNotifier.isProfileSetupDone;
       final loggingIn = state.uri.toString() == AppPath.auth;
       final onSplash = state.uri.toString() == AppPath.splash;
       final onFirstReset = state.uri.toString() == AppPath.firstReset;
+      final onProfileSetup = state.uri.toString() == AppPath.profileSetup;
 
       if (onSplash) return null;
 
@@ -193,6 +283,10 @@ class AppGoRouter {
       }
       if (!isLoggedIn) {
         return loggingIn ? null : AppPath.auth;
+      }
+      // 🎯 Logged in but profile setup not done → go to profile setup
+      if (isLoggedIn && !profileSetup && role != 'admin') {
+        return onProfileSetup ? null : AppPath.profileSetup;
       }
 
       if (isLoggedIn && loggingIn) {
@@ -243,6 +337,12 @@ class AppGoRouter {
             currentPassword: extra?['currentPassword'] ?? '',
           );
         },
+      ),
+      GoRoute(
+        path: AppPath.profileSetup,
+        name: PathName.profileSetup,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => FirstTimeProfileSetupScreen(),
       ),
 
       /// --- Main Navigation (Shell) ---
@@ -408,16 +508,17 @@ class AppGoRouter {
                   GoRoute(
                     path: AppPath.myAccount,
                     name: PathName.myAccount,
-                    builder: (context, state) {
-                      final data = state.extra as Map<String, dynamic>?;
+                    builder: (context, state) => const MyAccountScreen(),
+                    // {
+                    //   final data = state.extra as Map<String, dynamic>?;
 
-                      return MyAccountScreen(
-                        name: data?['name'] ?? '',
-                        role: data?['role'] ?? '',
-                        dob: data?['dob'] ?? '',
-                        image: data?['image'],
-                      );
-                    },
+                    //   return MyAccountScreen(
+                    //     name: data?['name'] ?? '',
+                    //     role: data?['role'] ?? '',
+                    //     dob: data?['dob'] ?? '',
+                    //     image: data?['image'],
+                    //   );
+                    // },
                   ),
                   GoRoute(
                     path: AppPath.helpSupport,

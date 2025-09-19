@@ -65,8 +65,8 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
     print("The Auth is : $auth");
     print("The User is : $user");
 
-    displayName = user?['displayName'] ?? "User";
-    role = auth.userRole ?? "Unknown";
+    displayName = user?['name'] ?? "User";
+    role = auth.userRole?.toUpperCase() ?? "Unknown";
     // Start fetching the data as soon as the widget is created
     _tasksFuture = _fetchTasksFromApi();
   }

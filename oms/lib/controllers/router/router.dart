@@ -11,6 +11,7 @@ class AppPath {
   static const taskDetail = "/taskDetail";
   static const auth = "/auth";
   static const firstReset = "/firstReset";
+  static const profileSetup = "/profileSetup";
   static const notClockedIn = "notClockedIn";
   static const clockIn = "clockIn";
   static const clockOut = "clockOut";
@@ -42,6 +43,7 @@ class PathName {
   static const taskDetail = "taskDetail";
   static const auth = "auth";
   static const firstReset = "firstReset";
+  static const profileSetup = "profileSetup";
   static const notClockedIn = "notClockedIn";
   static const clockIn = "clockIn";
   static const clockOut = "clockOut";

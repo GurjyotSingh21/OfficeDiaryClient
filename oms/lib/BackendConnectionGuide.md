@@ -241,7 +241,113 @@ json
   ]
 }
 ---
-nn Settings Routes
+**Profile Routes**
+🧩 1. GET /api/profile
+Purpose: Fetch full profile details Auth: ✅ Required
+
+✅ Sample Response
+json
+{
+  "name": "Kaushal",
+  "email": "kaushal@example.com",
+  "phoneNumber": "9876543210",
+  "phoneVerified": true,
+  "currentAddress": "Nagpur",
+  "permanentAddress": "Pune",
+  "photoIdUrl": "https://bucket.supabase.com/user-123/aadhar.jpg",
+  "profilePic": "https://bucket.supabase.com/user-123/profile.jpg",
+  "milestonePic": "https://bucket.supabase.com/user-123/award.jpg",
+  "profileCompleted": true
+}
+🧩 2. POST /api/profile/complete
+Purpose: Submit first-time profile setup Auth: ✅ Required
+
+📝 Sample Request
+json
+{
+  "phoneNumber": "9876543210",
+  "currentAddress": "Nagpur",
+  "permanentAddress": "Pune",
+  "photoIdUrl": "https://bucket.supabase.com/user-123/aadhar.jpg",
+  "profilePic": "https://bucket.supabase.com/user-123/profile.jpg"
+}
+✅ Sample Response
+json
+{
+  "message": "Profile completed successfully"
+}
+✏ 3. PATCH /api/profile/edit
+Purpose: Update phone number, current address, or milestone photo Auth: ✅ Required
+
+📝 Sample Request
+json
+{
+  "phoneNumber": "9876543210",
+  "currentAddress": "Nagpur",
+  "milestonePic": "https://bucket.supabase.com/user-123/award.jpg"
+}
+✅ Sample Response
+json
+{
+  "message": "Profile updated",
+  "user": {
+    "id": "uuid",
+    "phoneNumber": "9876543210",
+    "currentAddress": "Nagpur",
+    "milestonePic": "https://bucket.supabase.com/user-123/award.jpg"
+  }
+}
+🖼 4. PUT /api/profile/upload-pic
+Purpose: Upload first profile photo Auth: ✅ Required FormData: file (JPG/PNG, max 2MB)
+
+✅ Sample Response
+json
+{
+  "message": "Profile picture updated",
+  "profilePic": "https://bucket.supabase.com/user-123/profile.jpg",
+  "user": { ... }
+}
+🏅 5. PUT /api/profile/upload-milestone
+Purpose: Upload milestone photo Auth: ✅ Required FormData: file (JPG/PNG, max 2MB)
+
+✅ Sample Response
+json
+{
+  "message": "Milestone photo uploaded",
+  "milestonePic": "https://bucket.supabase.com/user-123/award.jpg",
+  "user": { ... }
+}
+📲 6. POST /api/profile/send-otp
+Purpose: Send OTP to phone number Auth: ✅ Required
+
+📝 Sample Request
+json
+{
+  "phoneNumber": "9876543210"
+}
+✅ Sample Response
+json
+{
+  "message": "OTP sent"
+}
+🔍 OTP will be logged in backend console for now.
+
+📲 7. POST /api/profile/verify-otp
+Purpose: Verify OTP for phone number Auth: ✅ Required
+
+📝 Sample Request
+json
+{
+  "phoneNumber": "9876543210",
+  "otp": "834219"
+}
+✅ Sample Response
+json
+{
+  "message": "Phone verified"
+}
+---
+**Settings Routes**
 All routes require Authorization: Bearer
 1. **Get Task Assignment Mode**
 GET /settings/task-assignment-mode
@@ -404,6 +510,8 @@ json
   ]
 }
 ---
+
+
 n Notes for Flutter Team
 - Use http or dio package for API calls
 - Store JWT securely using flutter_secure_storage

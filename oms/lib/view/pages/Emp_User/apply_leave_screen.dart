@@ -27,9 +27,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   List<XFile> selectedFiles = [];
 
   Future<void> pickImages() async {
-    final List<XFile>? images = await _picker.pickMultiImage(
-      imageQuality: 70,
-    );
+    final List<XFile>? images = await _picker.pickMultiImage(imageQuality: 70);
     if (images != null) {
       setState(() {
         selectedFiles.addAll(images);
@@ -132,22 +130,14 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).iconTheme.color,
-          ),
+          icon: Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           "Submit Leave",
-          style: TextStyle(
-            color: Theme.of(context).textTheme.titleLarge?.color,
-            fontWeight: FontWeight.bold,
-            fontSize: 19,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
         ),
         centerTitle: true,
       ),
@@ -243,8 +233,16 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   children: [
                     ElevatedButton.icon(
                       onPressed: pickImages,
-                      icon:  Icon(Icons.photo_library,color: Theme.of(context).colorScheme.onPrimary,),
-                      label:  Text("Gallery",style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),),
+                      icon: Icon(
+                        Icons.photo_library,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                      label: Text(
+                        "Gallery",
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF5B2EEA),
                       ),
@@ -252,8 +250,16 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                     const SizedBox(width: 12),
                     ElevatedButton.icon(
                       onPressed: pickImageFromCamera,
-                      icon:  Icon(Icons.camera_alt,color: Theme.of(context).colorScheme.onPrimary,),
-                      label:  Text("Camera",style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),),
+                      icon: Icon(
+                        Icons.camera_alt,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                      label: Text(
+                        "Camera",
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF5B2EEA),
                       ),
@@ -380,7 +386,10 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           (val == null || val.trim().isEmpty) ? 'Required' : null,
       decoration: InputDecoration(
         hintText: hint,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         isDense: true,
       ),
@@ -402,7 +411,10 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           .toList(),
       decoration: InputDecoration(
         hintText: hint,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         isDense: true,
       ),

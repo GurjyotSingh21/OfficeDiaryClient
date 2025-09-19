@@ -1,0 +1,457 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:oms/controllers/router/router.dart';
+import 'package:oms/controllers/router/go_router.dart';
+import 'package:oms/controllers/services/profile_service.dart';
+import 'package:oms/view/widgets/snackbars.dart';
+import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+
+class FirstTimeProfileSetupScreen extends StatefulWidget {
+  const FirstTimeProfileSetupScreen({super.key});
+
+  @override
+  State<FirstTimeProfileSetupScreen> createState() =>
+      _FirstTimeProfileSetupScreenState();
+}
+
+class _FirstTimeProfileSetupScreenState
+    extends State<FirstTimeProfileSetupScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  // Controllers
+  late TextEditingController _phoneController;
+  late TextEditingController _permAddressController;
+  late TextEditingController _currAddressController;
+  late TextEditingController _otpController;
+  late TextEditingController _nameController;
+  late TextEditingController _emailController;
+  late TextEditingController _roleController;
+
+  // File? _profilePhoto1;
+  // File? _profilePhoto2;
+  // String? _profilePhoto2Name;
+  bool _sameAddress = false;
+
+  // OTP state
+  bool _otpRequested = false;
+  bool _phoneValidated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _phoneController = TextEditingController();
+    _permAddressController = TextEditingController();
+    _currAddressController = TextEditingController();
+    _otpController = TextEditingController();
+    _nameController = TextEditingController();
+    _emailController = TextEditingController();
+    _roleController = TextEditingController();
+
+    // Initialize controllers with existing user data
+    final user = AppGoRouter.authNotifier.user;
+    _phoneController.text = user?['phoneNumber'] ?? '';
+    _permAddressController.text = user?['permanentAddress'] ?? '';
+    _currAddressController.text = user?['currentAddress'] ?? '';
+    _nameController.text = user?['name'] ?? '';
+    _emailController.text = user?['email'] ?? '';
+    _roleController.text = AppGoRouter.authNotifier.userRole ?? '';
+
+    // Add listener to update UI when user data changes
+    AppGoRouter.authNotifier.addListener(_onAuthChanged);
+  }
+
+  void _onAuthChanged() {
+    final user = AppGoRouter.authNotifier.user;
+    _nameController.text = user?['name'] ?? '';
+    _emailController.text = user?['email'] ?? '';
+    _roleController.text = AppGoRouter.authNotifier.userRole ?? '';
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    AppGoRouter.authNotifier.removeListener(_onAuthChanged);
+    _phoneController.dispose();
+    _permAddressController.dispose();
+    _currAddressController.dispose();
+    _otpController.dispose();
+    _nameController.dispose();
+    _emailController.dispose();
+    _roleController.dispose();
+    super.dispose();
+  }
+
+  // 📸 Pick image for profile photo 1
+  // Future<void> _pickImage1(ImageSource source) async {
+  //   final picker = ImagePicker();
+  //   final picked = await picker.pickImage(source: source);
+  //   if (picked != null) {
+  //     setState(() => _profilePhoto1 = File(picked.path));
+  //   }
+  // }
+
+  // void _showImagePickerOptionsForProfile1() {
+  //   showModalBottomSheet(
+  //     context: context,
+  //     builder: (_) => SafeArea(
+  //       child: Wrap(
+  //         children: [
+  //           ListTile(
+  //             leading: const Icon(Icons.camera_alt_outlined),
+  //             title: const Text("Take Photo"),
+  //             onTap: () {
+  //               Navigator.pop(context);
+  //               _pickImage1(ImageSource.camera);
+  //             },
+  //           ),
+  //           ListTile(
+  //             leading: const Icon(Icons.photo_library_outlined),
+  //             title: const Text("Choose from Gallery"),
+  //             onTap: () {
+  //               Navigator.pop(context);
+  //               _pickImage1(ImageSource.gallery);
+  //             },
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
+
+  // // 📂 Pick file for profile photo 2
+  // Future<void> _pickFileForProfile2() async {
+  //   FilePickerResult? result = await FilePicker.platform.pickFiles(
+  //     type: FileType.image,
+  //   );
+
+  //   if (result != null && result.files.single.path != null) {
+  //     setState(() {
+  //       _profilePhoto2 = File(result.files.single.path!);
+  //       _profilePhoto2Name = result.files.single.name;
+  //     });
+  //   }
+  // }
+
+  // 📲 Send OTP
+  Future<void> _requestOtp() async {
+    try {
+      if (_phoneController.text.length == 10) {
+        await ProfileService.sendOtp(_phoneController.text);
+        setState(() => _otpRequested = true);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("OTP sent to your phone number.")),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Enter a valid phone number.")),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to send OTP: $e")));
+    }
+  }
+
+  // ✅ Verify OTP
+  Future<void> _validateOtp() async {
+    try {
+      await ProfileService.verifyOtp(
+        _phoneController.text,
+        _otpController.text,
+      );
+
+      setState(() => _phoneValidated = true);
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Phone number validated ✅")));
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Invalid OTP ❌ $e")));
+    }
+  }
+
+  // 📝 Complete Profile
+  Future<void> _completeProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    try {
+      // Upload images if selected
+      // String? profilePicUrl;
+      // String? photoIdUrl;
+
+      // if (_profilePhoto1 != null) {
+      //   final res = await ProfileService.uploadProfilePic(_profilePhoto1!);
+      //   print("profilePic url: ${res["profilepic"]}");
+      //   profilePicUrl = res["profilepic"];
+      // } else {
+      //   print("profile photo null");
+      // }
+
+      // if (_profilePhoto2 != null) {
+      //   final res = await ProfileService.uploadMilestonePic(_profilePhoto2!);
+      //   photoIdUrl = res["photoidurl"];
+      // }
+
+      final response = await ProfileService.completeProfile({
+        "phoneNumber": _phoneController.text,
+        "currentAddress": _currAddressController.text,
+        "permanentAddress": _permAddressController.text,
+        // "photoidurl": photoIdUrl ?? "",
+        // "profilepic": profilePicUrl ?? "",
+      });
+
+      if (response['success'] == true) {
+        if (!context.mounted) return;
+
+        // Update local user data immediately with entered values
+        AppGoRouter.authNotifier.updateUser({
+          "name": _nameController.text,
+          "role": _roleController.text,
+          "email": _emailController.text,
+          "phoneNumber": _phoneController.text,
+          "permanentAddress": _permAddressController.text,
+          "currentAddress": _currAddressController.text,
+          "profileCompleted": true,
+          "phoneVerified": true,
+        });
+
+        AppGoRouter.authNotifier.setIsProfileSetupDone(true);
+
+        // Add a small delay to allow backend processing
+        await Future.delayed(const Duration(seconds: 2));
+
+        await AppGoRouter.authNotifier.fetchUserProfile();
+        showAwesomeSnackBar(
+          context,
+          "Success",
+          "Profile set up successfully.",
+          ContentType.success,
+        );
+        context.go(AppPath.auth); // 👈 send back to login
+      } else {
+        showAwesomeSnackBar(
+          context,
+          "Error",
+          response['message'],
+          ContentType.failure,
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error: $e")));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text("Profile Set up")),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              Text("Please enter valid details to setup your profile"),
+              // --- Profile Photo #1 ---
+              // Stack(
+              //   alignment: Alignment.bottomRight,
+              //   children: [
+              //     GestureDetector(
+              //       onTap: _showImagePickerOptionsForProfile1,
+              //       child: CircleAvatar(
+              //         radius: 60,
+              //         backgroundImage: _profilePhoto1 != null
+              //             ? FileImage(_profilePhoto1!)
+              //             : const AssetImage("assets/ProfilePhoto.JPG")
+              //                   as ImageProvider,
+              //       ),
+              //     ),
+              //     Positioned(
+              //       bottom: 0,
+              //       right: 4,
+              //       child: Container(
+              //         decoration: BoxDecoration(
+              //           shape: BoxShape.circle,
+              //           color: theme.colorScheme.primary,
+              //         ),
+              //         child: const Padding(
+              //           padding: EdgeInsets.all(6.0),
+              //           child: Icon(Icons.edit, color: Colors.white, size: 20),
+              //         ),
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              const SizedBox(height: 30),
+
+              // Read-only fields
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: "Name",
+                  prefixIcon: Icon(Icons.person_outline),
+                ),
+                readOnly: true,
+              ),
+              const SizedBox(height: 15),
+              TextFormField(
+                controller: _roleController,
+                decoration: const InputDecoration(
+                  labelText: "Role",
+                  prefixIcon: Icon(Icons.work_outline),
+                ),
+                readOnly: true,
+              ),
+              const SizedBox(height: 15),
+              TextFormField(
+                controller: _emailController,
+                decoration: const InputDecoration(
+                  labelText: "Email",
+                  prefixIcon: Icon(Icons.email_outlined),
+                ),
+                readOnly: true,
+              ),
+              const SizedBox(height: 15),
+
+              // Phone with OTP
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _phoneController,
+                      decoration: InputDecoration(
+                        labelText: "Phone Number",
+                        prefixIcon: const Icon(Icons.phone_outlined),
+                        suffixIcon: _phoneValidated
+                            ? const Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                              )
+                            : null,
+                      ),
+                      keyboardType: TextInputType.phone,
+                      validator: (v) =>
+                          v == null || v.isEmpty ? "Enter phone number" : null,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  if (!_otpRequested)
+                    ElevatedButton(
+                      onPressed: _requestOtp,
+                      child: const Text("Get OTP"),
+                    ),
+                ],
+              ),
+              if (_otpRequested && !_phoneValidated) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _otpController,
+                        decoration: const InputDecoration(
+                          labelText: "Enter OTP",
+                          prefixIcon: Icon(Icons.lock_outlined),
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    ElevatedButton(
+                      onPressed: _validateOtp,
+                      child: const Text("Validate"),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 15),
+
+              // Addresses
+              TextFormField(
+                controller: _permAddressController,
+                decoration: const InputDecoration(
+                  labelText: "Permanent Address",
+                  prefixIcon: Icon(Icons.home_outlined),
+                ),
+                validator: (v) =>
+                    v == null || v.isEmpty ? "Enter permanent address" : null,
+              ),
+              const SizedBox(height: 15),
+              TextFormField(
+                controller: _currAddressController,
+                decoration: const InputDecoration(
+                  labelText: "Current Address",
+                  prefixIcon: Icon(Icons.location_on_outlined),
+                ),
+                validator: (v) =>
+                    v == null || v.isEmpty ? "Enter current address" : null,
+              ),
+              Row(
+                children: [
+                  Checkbox(
+                    value: _sameAddress,
+                    onChanged: (val) {
+                      setState(() {
+                        _sameAddress = val ?? false;
+                        if (_sameAddress) {
+                          _currAddressController.text =
+                              _permAddressController.text;
+                        } else {
+                          _currAddressController.clear();
+                        }
+                      });
+                    },
+                  ),
+                  const Text("Same as Permanent Address?"),
+                ],
+              ),
+              const SizedBox(height: 15),
+
+              // Profile Photo #2 (File Picker)
+              // GestureDetector(
+              //   onTap: _pickFileForProfile2,
+              //   child: AbsorbPointer(
+              //     child: TextFormField(
+              //       decoration: const InputDecoration(
+              //         labelText: "ID Proof",
+              //         prefixIcon: Icon(Icons.insert_drive_file_outlined),
+              //         suffixIcon: const Icon(Icons.upload_file),
+              //       ),
+              //       controller: TextEditingController(
+              //         text: _profilePhoto2Name ?? "",
+              //       ),
+              //       readOnly: true,
+              //     ),
+              //   ),
+              // ),
+              const SizedBox(height: 30),
+
+              // Update button
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _completeProfile,
+                  child: const Text(
+                    "Update Profile",
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

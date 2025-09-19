@@ -1,21 +1,10 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:oms/controllers/router/go_router.dart';
+import 'package:oms/controllers/services/profile_service.dart';
 
 class MyAccountScreen extends StatefulWidget {
-  final String name;
-  final String role;
-  final String dob;
-  final File? image;
-
-  const MyAccountScreen({
-    super.key,
-    required this.name,
-    required this.role,
-    required this.dob,
-    this.image,
-  });
+  const MyAccountScreen({super.key});
 
   @override
   State<MyAccountScreen> createState() => _MyAccountScreenState();
@@ -23,112 +12,94 @@ class MyAccountScreen extends StatefulWidget {
 
 class _MyAccountScreenState extends State<MyAccountScreen> {
   final _formKey = GlobalKey<FormState>();
-  late TextEditingController _nameController;
-  late TextEditingController _dobController;
-  String? _selectedRole;
-  File? _image;
 
-  final List<String> roles = [
-    'Admin',
-    'HR',
-    'Product Manager',
-    'Team Leader',
-    'Developer',
-    'UI-UX',
-  ];
+  // Controllers
+  late TextEditingController _phoneController;
+  late TextEditingController _currAddressController;
+  late TextEditingController _otpController;
+
+  bool _sameAddress = false;
+
+  // OTP state
+  bool _otpRequested = false;
+  bool _phoneValidated = false;
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.name);
-    _dobController = TextEditingController(text: widget.dob);
 
-    // normalize role value
-    if (roles.contains(widget.role)) {
-      _selectedRole = widget.role;
-    } else {
-      _selectedRole = roles.firstWhere(
-        (r) => r.toLowerCase() == widget.role.toLowerCase(),
-        orElse: () => widget.role,
-      );
-    }
+    final auth = AppGoRouter.authNotifier;
 
-    _image = widget.image;
-  }
-
-  Future<void> _pickDate(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1950),
-      lastDate: DateTime.now(),
+    _phoneController = TextEditingController(
+      text: auth.user?['phoneNumber'] ?? "",
     );
-    if (picked != null) {
-      setState(() {
-        _dobController.text = "${picked.day}/${picked.month}/${picked.year}";
-      });
-    }
+    _currAddressController = TextEditingController(
+      text: auth.user?['currentAddress'] ?? "",
+    );
+    _otpController = TextEditingController();
   }
 
-  Future<void> _pickImage(ImageSource source) async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: source);
-    if (picked != null) {
-      setState(() {
-        _image = File(picked.path);
-      });
-    }
-  }
+  // 📲 Send OTP
+  Future<void> _requestOtp() async {
+    try {
+      if (_phoneController.text.length == 10) {
+        await ProfileService.sendOtp(_phoneController.text);
+        setState(() => _otpRequested = true);
 
-  void _showImagePickerOptions() {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return SafeArea(
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.camera_alt_outlined),
-                title: const Text("Take Photo"),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickImage(ImageSource.camera);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.photo_library_outlined),
-                title: const Text("Choose from Gallery"),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickImage(ImageSource.gallery);
-                },
-              ),
-            ],
-          ),
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("OTP sent to your phone number.")),
         );
-      },
-    );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Enter a valid phone number.")),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to send OTP: $e")));
+    }
   }
 
-  bool get _isFormValid =>
-      _nameController.text.isNotEmpty &&
-      _dobController.text.isNotEmpty &&
-      _selectedRole != null;
-
-  void _updateProfile() {
-    if (_formKey.currentState!.validate()) {
-      context.go(
-        '/profile',
-        extra: {
-          "name": _nameController.text,
-          "dob": _dobController.text,
-          "role": _selectedRole,
-          "image": _image,
-        },
+  // ✅ Verify OTP
+  Future<void> _validateOtp() async {
+    try {
+      await ProfileService.verifyOtp(
+        _phoneController.text,
+        _otpController.text,
       );
+
+      setState(() => _phoneValidated = true);
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Phone number validated ✅")));
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Invalid OTP ❌ $e")));
+    }
+  }
+
+  // 📝 Update Profile (PATCH)
+  Future<void> _updateProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    try {
+      final response = await ProfileService.updateProfile(
+        phoneNumber: _phoneController.text,
+        currentAddress: _currAddressController.text,
+      );
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response["message"] ?? "Profile updated")),
+      );
+
+      context.pop();
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error: $e")));
     }
   }
 
@@ -136,140 +107,159 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final auth = AppGoRouter.authNotifier;
+    final String name = auth.user?['name'] ?? "Unknown";
+    final String role = auth.userRole ?? "N/A";
+    final String email = auth.user?['email'] ?? "no-email";
+    final String permanentAdd =
+        auth.user?['permanentAddress'] ?? "no-PermanentAddress";
+
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: const Text("Edit Profile"),
-        centerTitle: true,
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
+      appBar: AppBar(title: const Text("Edit Profile")),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
+          child: Column(
             children: [
-              Container(height: 170, color: theme.colorScheme.primary),
-              Positioned(
-                bottom: -75,
-                child: Stack(
-                  alignment: Alignment.bottomRight,
+              Text("You can edit some of your personal details here"),
+              const SizedBox(height: 30),
+
+              // Read-only fields
+              TextFormField(
+                initialValue: name,
+                decoration: const InputDecoration(
+                  labelText: "Name",
+                  prefixIcon: Icon(Icons.person_outline),
+                ),
+                readOnly: true,
+              ),
+              const SizedBox(height: 15),
+              TextFormField(
+                initialValue: role.toUpperCase(),
+                decoration: const InputDecoration(
+                  labelText: "Role",
+                  prefixIcon: Icon(Icons.work_outline),
+                ),
+                readOnly: true,
+              ),
+              const SizedBox(height: 15),
+              TextFormField(
+                initialValue: email,
+                decoration: const InputDecoration(
+                  labelText: "Email",
+                  prefixIcon: Icon(Icons.email_outlined),
+                ),
+                readOnly: true,
+              ),
+              const SizedBox(height: 15),
+
+              // Phone with OTP
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _phoneController,
+                      decoration: InputDecoration(
+                        labelText: "Phone Number",
+                        prefixIcon: const Icon(Icons.phone_outlined),
+                        suffixIcon: _phoneValidated
+                            ? const Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                              )
+                            : null,
+                      ),
+                      keyboardType: TextInputType.phone,
+                      validator: (v) =>
+                          v == null || v.isEmpty ? "Enter phone number" : null,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  if (!_otpRequested)
+                    ElevatedButton(
+                      onPressed: _requestOtp,
+                      child: const Text("Get OTP"),
+                    ),
+                ],
+              ),
+              if (_otpRequested && !_phoneValidated) ...[
+                const SizedBox(height: 10),
+                Row(
                   children: [
-                    GestureDetector(
-                      onTap: _showImagePickerOptions, // tap profile photo
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          color: theme.brightness == Brightness.light
-                              ? Colors.white
-                              : Colors.black,
+                    Expanded(
+                      child: TextFormField(
+                        controller: _otpController,
+                        decoration: const InputDecoration(
+                          labelText: "Enter OTP",
+                          prefixIcon: Icon(Icons.lock_outlined),
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: _image != null
-                              ? Image.file(
-                                  _image!,
-                                  width: 120,
-                                  height: 138,
-                                  fit: BoxFit.cover,
-                                )
-                              : Image.asset(
-                                  'assets/ProfilePhoto.JPG',
-                                  width: 120,
-                                  height: 138,
-                                  fit: BoxFit.cover,
-                                ),
-                        ),
+                        keyboardType: TextInputType.number,
                       ),
                     ),
-                    Container(
-                      width: 33,
-                      height: 33,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: theme.colorScheme.primary,
-                      ),
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.mode_edit_outlined,
-                          color: Colors.white,
-                          size: 22,
-                        ),
-                        onPressed: _showImagePickerOptions, // edit icon also works
-                      ),
+                    const SizedBox(width: 10),
+                    ElevatedButton(
+                      onPressed: _validateOtp,
+                      child: const Text("Validate"),
                     ),
                   ],
+                ),
+              ],
+              const SizedBox(height: 15),
+
+              // Addresses
+              TextFormField(
+                initialValue: permanentAdd,
+                decoration: const InputDecoration(
+                  labelText: "Permanent Address",
+                  prefixIcon: Icon(Icons.home_outlined),
+                ),
+                readOnly: true,
+              ),
+              const SizedBox(height: 15),
+              TextFormField(
+                controller: _currAddressController,
+                decoration: const InputDecoration(
+                  labelText: "Current Address",
+                  prefixIcon: Icon(Icons.location_on_outlined),
+                ),
+                validator: (v) =>
+                    v == null || v.isEmpty ? "Enter current address" : null,
+              ),
+              // Row(
+              //   children: [
+              //     Checkbox(
+              //       value: _sameAddress,
+              //       onChanged: (val) {
+              //         setState(() {
+              //           _sameAddress = val ?? false;
+              //           if (_sameAddress) {
+              //             _currAddressController.text = permanentAdd;
+              //           } else {
+              //             _currAddressController.clear();
+              //           }
+              //         });
+              //       },
+              //     ),
+              //     const Text("Same as Permanent Address?"),
+              //   ],
+              // ),
+              const SizedBox(height: 30),
+
+              // Update button
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _updateProfile,
+                  child: const Text(
+                    "Update Profile",
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 90),
-
-          // --- Form ---
-          Form(
-            key: _formKey,
-            onChanged: () => setState(() {}),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30.0),
-              child: Column(
-                children: [
-                  TextFormField(
-                    controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: "Name",
-                      prefixIcon: Icon(Icons.person_outline),
-                    ),
-                    validator: (value) =>
-                        value!.isEmpty ? "Enter your name" : null,
-                  ),
-                  const SizedBox(height: 20),
-
-                  GestureDetector(
-                    onTap: () => _pickDate(context),
-                    child: AbsorbPointer(
-                      child: TextField(
-                        controller: _dobController,
-                        decoration: const InputDecoration(
-                          labelText: "Date of Birth",
-                          suffixIcon: Icon(Icons.calendar_today),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  DropdownButtonFormField<String>(
-                    value: _selectedRole,
-                    items: roles
-                        .map(
-                          (role) =>
-                              DropdownMenuItem(value: role, child: Text(role)),
-                        )
-                        .toList(),
-                    onChanged: (val) => setState(() => _selectedRole = val),
-                    decoration: const InputDecoration(
-                      labelText: "Role",
-                      prefixIcon: Icon(Icons.work_outline),
-                    ),
-                    validator: (value) =>
-                        value == null ? "Please select a role" : null,
-                  ),
-
-                  const SizedBox(height: 30),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _isFormValid ? _updateProfile : null,
-                      child: const Text("Update Profile"),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
