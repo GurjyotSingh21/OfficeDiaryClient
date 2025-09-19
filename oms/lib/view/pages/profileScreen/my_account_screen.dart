@@ -15,10 +15,11 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
 
   // Controllers
   late TextEditingController _phoneController;
+  late String oldPhoneNumber;
   late TextEditingController _currAddressController;
   late TextEditingController _otpController;
 
-  bool _sameAddress = false;
+  // bool _sameAddress = false;
 
   // OTP state
   bool _otpRequested = false;
@@ -29,6 +30,8 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
     super.initState();
 
     final auth = AppGoRouter.authNotifier;
+
+    oldPhoneNumber = auth.user?['phoneNumber'] ?? "";
 
     _phoneController = TextEditingController(
       text: auth.user?['phoneNumber'] ?? "",
@@ -79,6 +82,12 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text("Invalid OTP ❌ $e")));
     }
+  }
+
+  void _showNotValidNumber() {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text("New phone number not validated❌")));
   }
 
   // 📝 Update Profile (PATCH)
@@ -249,8 +258,15 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
               // Update button
               SizedBox(
                 width: double.infinity,
+
                 child: FilledButton(
-                  onPressed: _updateProfile,
+                  onPressed:
+                      _phoneController.toString() != oldPhoneNumber &&
+                          _phoneValidated
+                      ? _updateProfile
+                      : _phoneController.toString() == oldPhoneNumber
+                      ? _updateProfile
+                      : _showNotValidNumber,
                   child: const Text(
                     "Update Profile",
                     style: TextStyle(color: Colors.white),

@@ -29,6 +29,7 @@ class _FirstTimeProfileSetupScreenState
   late TextEditingController _nameController;
   late TextEditingController _emailController;
   late TextEditingController _roleController;
+  late String oldPhoneNumber;
 
   // File? _profilePhoto1;
   // File? _profilePhoto2;
@@ -58,6 +59,7 @@ class _FirstTimeProfileSetupScreenState
     _nameController.text = user?['name'] ?? '';
     _emailController.text = user?['email'] ?? '';
     _roleController.text = AppGoRouter.authNotifier.userRole ?? '';
+    oldPhoneNumber = user?['phoneNumber'] ?? "";
 
     // Add listener to update UI when user data changes
     AppGoRouter.authNotifier.addListener(_onAuthChanged);
@@ -175,6 +177,12 @@ class _FirstTimeProfileSetupScreenState
         context,
       ).showSnackBar(SnackBar(content: Text("Invalid OTP ❌ $e")));
     }
+  }
+
+  void _showNotValidNumber() {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text("New phone number not validated❌")));
   }
 
   // 📝 Complete Profile
@@ -441,7 +449,13 @@ class _FirstTimeProfileSetupScreenState
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _completeProfile,
+                  onPressed:
+                      _phoneController.toString() != oldPhoneNumber &&
+                          _phoneValidated
+                      ? _completeProfile
+                      : _phoneController.toString() == oldPhoneNumber
+                      ? _completeProfile
+                      : _showNotValidNumber,
                   child: const Text(
                     "Update Profile",
                     style: TextStyle(color: Colors.white),
