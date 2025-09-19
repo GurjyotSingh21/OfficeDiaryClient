@@ -68,7 +68,6 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
-        iconTheme: IconThemeData(color: colorScheme.onSurface),
         actions: [
           IconButton(
             icon: const Icon(Icons.filter_list),
@@ -79,7 +78,6 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
             },
           ),
         ],
-
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

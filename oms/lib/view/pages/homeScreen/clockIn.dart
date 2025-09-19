@@ -38,9 +38,11 @@ class _ClockInPageState extends State<ClockInPage> {
     setState(() {
       _searchQuery = query.toLowerCase();
       _filteredEmployees = _employees!
-          .where((emp) =>
-              emp["name"].toString().toLowerCase().contains(_searchQuery) ||
-              emp["role"].toString().toLowerCase().contains(_searchQuery))
+          .where(
+            (emp) =>
+                emp["name"].toString().toLowerCase().contains(_searchQuery) ||
+                emp["role"].toString().toLowerCase().contains(_searchQuery),
+          )
           .toList();
     });
   }
@@ -51,9 +53,7 @@ class _ClockInPageState extends State<ClockInPage> {
       _filteredEmployees!.sort((a, b) {
         final nameA = a["name"].toString().toLowerCase();
         final nameB = b["name"].toString().toLowerCase();
-        return _isAscending
-            ? nameA.compareTo(nameB)
-            : nameB.compareTo(nameA);
+        return _isAscending ? nameA.compareTo(nameB) : nameB.compareTo(nameA);
       });
     });
   }
@@ -73,19 +73,12 @@ class _ClockInPageState extends State<ClockInPage> {
         ),
         title: Text(
           "Clock in (${_filteredEmployees?.length ?? 0})",
-          style: TextStyle(
-            color: colorScheme.onSurface,
-            fontWeight: FontWeight.w600,
-          ),
-
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: Icon(
-              _isAscending ? Icons.sort_by_alpha : Icons.sort,
-              color: colorScheme.onSurface,
-            ),
+            icon: Icon(_isAscending ? Icons.sort_by_alpha : Icons.sort),
             onPressed: _sortEmployees,
           ),
         ],
@@ -104,15 +97,17 @@ class _ClockInPageState extends State<ClockInPage> {
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                      ),
                     ),
                     onChanged: _filterEmployees,
                   ),
                 ),
 
                 Expanded(
-                  child: (_filteredEmployees == null ||
+                  child:
+                      (_filteredEmployees == null ||
                           _filteredEmployees!.isEmpty)
                       ? ListView(
                           children: const [
@@ -136,8 +131,9 @@ class _ClockInPageState extends State<ClockInPage> {
                                   borderRadius: BorderRadius.circular(12),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: colorScheme.shadow
-                                          .withValues(alpha: 0.05),
+                                      color: colorScheme.shadow.withValues(
+                                        alpha: 0.05,
+                                      ),
                                       blurRadius: 4,
                                       offset: const Offset(0, 2),
                                     ),
@@ -148,11 +144,11 @@ class _ClockInPageState extends State<ClockInPage> {
                                     radius: 24,
                                     backgroundImage:
                                         (employee["profilePic"] != null &&
-                                                employee["profilePic"].isNotEmpty)
-                                            ? NetworkImage(
-                                                employee["profilePic"])
-                                            : null,
-                                    child: (employee["profilePic"] == null ||
+                                            employee["profilePic"].isNotEmpty)
+                                        ? NetworkImage(employee["profilePic"])
+                                        : null,
+                                    child:
+                                        (employee["profilePic"] == null ||
                                             employee["profilePic"].isEmpty)
                                         ? Text(
                                             employee["name"]
@@ -176,22 +172,23 @@ class _ClockInPageState extends State<ClockInPage> {
                                   subtitle: Text(
                                     employee["role"].toString().toUpperCase(),
                                     style: TextStyle(
-                                        color: colorScheme.onSurfaceVariant),
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
                                   ),
                                   trailing: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        employee["check_out"] != null
-                                            ? DateFormat('hh:mm a').format(
+                                        employee["clockintime"] != null
+                                            ? DateFormat('hh:mm:ss a').format(
                                                 DateTime.parse(
-                                                  employee["record"]
-                                                      ["check_out"],
+                                                  employee["clockintime"],
                                                 ),
                                               )
                                             : "--",
                                         style: const TextStyle(
-                                            fontWeight: FontWeight.w500),
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                       const SizedBox(width: 12),
                                       Text(

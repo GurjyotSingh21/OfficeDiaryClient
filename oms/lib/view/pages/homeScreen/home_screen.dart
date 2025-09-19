@@ -18,14 +18,16 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   List<Map<String, dynamic>>? _employeesNotClockIn;
   List<Map<String, dynamic>>? _employeesClockedIn;
+  List<Map<String, dynamic>>? _employeesClockedOut;
 
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _fetchEmployeesClockOut();
+    _fetchEmployeesNotClockIn();
     _fetchEmployeesClockIn();
+    _fetchEmployeesClockOut();
   }
 
   Future<void> _fetchEmployeesClockIn() async {
@@ -38,6 +40,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _fetchEmployeesClockOut() async {
+    final employeesclockOut = await AttendanceService()
+        .getClockedOutEmployees();
+
+    setState(() {
+      _employeesClockedOut = employeesclockOut;
+      _loading = false;
+    });
+  }
+
+  Future<void> _fetchEmployeesNotClockIn() async {
     final data = await AttendanceService().getNotClockedInEmployees();
     print("The home screen get employees were: $data");
     setState(() {
@@ -87,9 +99,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       StatusCardData(
         title: 'Clocked Out',
-        count: 0,
+        count: _employeesClockedOut?.length ?? 0,
         color: statusColors.clockOut,
-        userNames: [],
+        userNames:
+            _employeesClockedOut?.map((e) => e["name"].toString()).toList() ??
+            [],
       ),
       StatusCardData(
         title: 'Overtime In',

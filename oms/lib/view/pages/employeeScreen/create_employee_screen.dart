@@ -52,6 +52,81 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
     }
   }
 
+  Future<void> showEmployeeDetailsCard(
+    BuildContext context, {
+    required String generatedPassword,
+  }) {
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: false,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            elevation: 6,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.check_circle, color: Colors.green, size: 40),
+                  const SizedBox(height: 12),
+                  Text(
+                    "Employee Created",
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    "Copy these details to share with employee",
+                    style: TextStyle(fontSize: 14),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 20),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: SelectableText(
+                      "Temporary password: $generatedPassword",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text(
+                      "Close",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   bool get _isFormValid =>
       _nameController.text.isNotEmpty &&
       _emailController.text.isNotEmpty &&
@@ -193,17 +268,16 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                                 final generatedPassword =
                                     body["generated_password"];
 
-                                showAwesomeSnackBar(
+                                if (!context.mounted) return;
+
+                                await showEmployeeDetailsCard(
                                   context,
-                                  "Employee Created",
-                                  "Temporary password: $generatedPassword",
-                                  ContentType.success,
+                                  generatedPassword: generatedPassword,
                                 );
 
-                                ///remove kardena baadme
-                                print("success: ${response.statusCode}");
-                                print("Response body: ${response.body}");
-                                context.pop(true); // refresh employee list
+                                if (context.mounted) {
+                                  context.pop(true); // refresh employee list
+                                }
                               } else {
                                 showAwesomeSnackBar(
                                   context,
