@@ -1,46 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:oms/controllers/services/break_service.dart';
 
-class BreakPage extends StatelessWidget {
+class BreakPage extends StatefulWidget {
   const BreakPage({super.key});
+  @override
+  State<BreakPage> createState() => _BreakPageState();
+}
+
+class _BreakPageState extends State<BreakPage> {
+  final _breakService = BreakService();
+  late Future<List<Map<String, dynamic>>> _futureBreaks;
+  List<Map<String, dynamic>>? _employeesBreak;
+
+  @override
+  void initState() {
+    super.initState();
+    _futureBreaks = _breakService.getAllBreaks();
+  }
+
+  String formatDuration(double seconds) {
+    final int totalSec = seconds.floor();
+    final int minutes = totalSec ~/ 60;
+    final int hrs = minutes ~/ 60;
+    final int mins = minutes % 60;
+
+    if (hrs > 0) {
+      return "${hrs}h ${mins}m";
+    } else {
+      return "${mins}m";
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-
-    // 🔹 Sample employee list (replace with API or database later)
-    final List<Map<String, String>> employees = [
-      {
-        "name": "William Brown",
-        "role": "Product Engineer",
-        "image": "https://randomuser.me/api/portraits/men/1.jpg",
-        "breakTime": "14:00:00",
-      },
-      {
-        "name": "John Doe",
-        "role": "Product Engineer",
-        "image": "https://randomuser.me/api/portraits/men/2.jpg",
-        "breakTime": "14:01:56",
-      },
-      {
-        "name": "Alexa Bilonchi",
-        "role": "Product Engineer",
-        "image": "https://randomuser.me/api/portraits/women/3.jpg",
-        "breakTime": "14:00:35",
-      },
-      {
-        "name": "William Brown",
-        "role": "Product Engineer",
-        "image": "https://randomuser.me/api/portraits/men/4.jpg",
-        "breakTime": "14:20:10",
-      },
-      {
-        "name": "William Brown",
-        "role": "Product Engineer",
-        "image": "https://randomuser.me/api/portraits/men/5.jpg",
-        "breakTime": "13:58:30",
-      },
-    ];
+    // final employeesBreak = _breakService.getAllBreaks();
 
     return Scaffold(
       appBar: AppBar(
@@ -51,64 +46,94 @@ class BreakPage extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          "Break (${employees.length})",
+          "Break (${_employeesBreak?.length ?? 0})",
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(12),
-        itemCount: employees.length,
-        itemBuilder: (context, index) {
-          final employee = employees[index];
-          return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: theme.cardColor,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: 0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _futureBreaks,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(child: Text("Error: ${snapshot.error}"));
+          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return const Center(child: Text("No break records found"));
+          }
+
+          final employees = snapshot.data!;
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: employees.length,
+            itemBuilder: (context, index) {
+              final employee = employees[index];
+
+              // Safely parse total_seconds
+              final totalSecondsRaw = employee["total_seconds"];
+              double totalSeconds = 0;
+
+              if (totalSecondsRaw is num) {
+                totalSeconds = totalSecondsRaw.toDouble();
+              } else if (totalSecondsRaw is String) {
+                totalSeconds = double.tryParse(totalSecondsRaw) ?? 0;
+              }
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: theme.cardColor,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: Theme.of(context).cardTheme.elevation != null
+                      ? [
+                          BoxShadow(
+                            color: colorScheme.shadow.withOpacity(0.05),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : [
+                          BoxShadow(
+                            color: colorScheme.shadow.withOpacity(0.05),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                 ),
-              ],
-            ),
-            child: ListTile(
-              leading: CircleAvatar(
-                radius: 24,
-                backgroundImage: NetworkImage(employee["image"]!),
-              ),
-              title: Text(
-                employee["name"]!,
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              subtitle: Text(
-                employee["role"]!,
-                style: TextStyle(color: colorScheme.onSurfaceVariant),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    employee["breakTime"]!,
+                child: ListTile(
+                  leading: CircleAvatar(
+                    radius: 24,
+                    backgroundColor: colorScheme.primary.withOpacity(0.2),
+                    child: Text(
+                      (employee["name"] ?? "U")[0].toUpperCase(),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    employee["name"] ?? "Unknown",
                     style: TextStyle(
                       color: colorScheme.onSurface,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    size: 16,
-                    color: colorScheme.onSurface,
+                  subtitle: Text(
+                    employee["role"] ?? "",
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
                   ),
-                ],
-              ),
-            ),
+                  trailing: Text(
+                    formatDuration(totalSeconds),
+                    style: TextStyle(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

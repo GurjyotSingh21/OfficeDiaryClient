@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
+import 'package:oms/controllers/services/break_service.dart';
 import 'package:oms/model/statusCard.dart';
 import 'package:oms/view/pages/homeScreen/employee_graph.dart';
 import 'package:oms/view/pages/homeScreen/hoursWorkedCard.dart';
@@ -19,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Map<String, dynamic>>? _employeesNotClockIn;
   List<Map<String, dynamic>>? _employeesClockedIn;
   List<Map<String, dynamic>>? _employeesClockedOut;
+  List<Map<String, dynamic>>? _employeesBreak;
 
   bool _loading = true;
 
@@ -28,6 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _fetchEmployeesNotClockIn();
     _fetchEmployeesClockIn();
     _fetchEmployeesClockOut();
+    _fetchEmployeesBreak();
   }
 
   Future<void> _fetchEmployeesClockIn() async {
@@ -51,9 +54,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _fetchEmployeesNotClockIn() async {
     final data = await AttendanceService().getNotClockedInEmployees();
-    print("The home screen get employees were: $data");
     setState(() {
       _employeesNotClockIn = data;
+      _loading = false;
+    });
+  }
+
+  Future<void> _fetchEmployeesBreak() async {
+    final employeesBreak = await BreakService().getAllBreaks();
+
+    setState(() {
+      _employeesBreak = employeesBreak;
       _loading = false;
     });
   }
@@ -87,9 +98,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       StatusCardData(
         title: 'Break',
-        count: 0,
+        count: _employeesBreak?.length ?? 0,
         color: statusColors.breakTime,
-        userNames: [],
+        userNames:
+            _employeesBreak?.map((e) => e["name"].toString()).toList() ?? [],
       ),
       StatusCardData(
         title: 'After Break',
@@ -150,71 +162,74 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 16.0,
-                  crossAxisSpacing: 16.0,
-                  childAspectRatio: 1.3,
-                ),
-                itemCount: statusCards.length,
-                itemBuilder: (context, index) {
-                  final cardData = statusCards[index];
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 16.0,
+                            crossAxisSpacing: 16.0,
+                            childAspectRatio: 1.3,
+                          ),
+                      itemCount: statusCards.length,
+                      itemBuilder: (context, index) {
+                        final cardData = statusCards[index];
 
-                  return GestureDetector(
-                    onTap: () {
-                      // Navigate based on card title or index
-                      switch (cardData.title) {
-                        case "Not Clocked In":
-                          context.goNamed(AppPath.notClockedIn);
-                          break;
-                        case "Clocked In":
-                          context.goNamed(AppPath.clockIn);
-                          break;
-                        case "Clocked Out":
-                          context.goNamed(AppPath.clockOut);
-                          break;
-                        case "Leave":
-                          context.goNamed(AppPath.leave);
-                          break;
-                        case "Break":
-                          context.goNamed(AppPath.breakTime);
-                        case "Overtime In":
-                          context.goNamed(AppPath.overtime);
-                        // Add more cases as needed
-                        default:
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Page not implemented yet"),
-                            ),
-                          );
-                      }
-                    },
-                    child: StatusCard(
-                      title: cardData.title,
-                      count: cardData.count,
-                      color: cardData.color,
-                      userNames: cardData.userNames,
+                        return GestureDetector(
+                          onTap: () {
+                            // Navigate based on card title or index
+                            switch (cardData.title) {
+                              case "Not Clocked In":
+                                context.goNamed(AppPath.notClockedIn);
+                                break;
+                              case "Clocked In":
+                                context.goNamed(AppPath.clockIn);
+                                break;
+                              case "Clocked Out":
+                                context.goNamed(AppPath.clockOut);
+                                break;
+                              case "Leave":
+                                context.goNamed(AppPath.leave);
+                                break;
+                              case "Break":
+                                context.goNamed(AppPath.breakTime);
+                              case "Overtime In":
+                                context.goNamed(AppPath.overtime);
+                              // Add more cases as needed
+                              default:
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Page not implemented yet"),
+                                  ),
+                                );
+                            }
+                          },
+                          child: StatusCard(
+                            title: cardData.title,
+                            count: cardData.count,
+                            color: cardData.color,
+                            userNames: cardData.userNames,
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
+                    const SizedBox(height: 16),
+                    const EmployeeGraph(),
+                    const SizedBox(height: 16),
+                    HoursWorkedCard(),
+                  ],
+                ),
               ),
-              const SizedBox(height: 16),
-              const EmployeeGraph(),
-              const SizedBox(height: 16),
-              HoursWorkedCard(),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 }

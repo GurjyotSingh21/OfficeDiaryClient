@@ -181,9 +181,7 @@ class EmployeeClockInScreen extends StatelessWidget {
                               children: [
                                 Center(
                                   child: Column(
-                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const SizedBox(height: 20),
                                       const Text(
                                         "Clock-In Successful!",
                                         style: TextStyle(
@@ -234,7 +232,7 @@ class EmployeeClockInScreen extends StatelessWidget {
                         ),
                       ),
                       builder: (context) {
-                        Future.delayed(const Duration(seconds: 3), () {
+                        Future.delayed(const Duration(seconds: 2), () {
                           Navigator.of(context).pop(); // Close the bottom sheet
                         });
 
@@ -246,7 +244,6 @@ class EmployeeClockInScreen extends StatelessWidget {
                           height: 200,
                           child: Positioned.fill(
                             child: Stack(
-                              // mainAxisSize: MainAxisSize.min,
                               children: [
                                 Center(
                                   child: Column(
