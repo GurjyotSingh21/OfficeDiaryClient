@@ -242,7 +242,7 @@ json
 }
 ---
 **Profile Routes**
-🧩 1. GET /api/profile
+🧩 1. GET /api/profile ✅
 Purpose: Fetch full profile details Auth: ✅ Required
 
 ✅ Sample Response
@@ -259,7 +259,7 @@ json
   "milestonePic": "https://bucket.supabase.com/user-123/award.jpg",
   "profileCompleted": true
 }
-🧩 2. POST /api/profile/complete
+🧩 2. POST /api/profile/complete ✅
 Purpose: Submit first-time profile setup Auth: ✅ Required
 
 📝 Sample Request
@@ -276,7 +276,7 @@ json
 {
   "message": "Profile completed successfully"
 }
-✏ 3. PATCH /api/profile/edit
+✏ 3. PATCH /api/profile/edit ✅
 Purpose: Update phone number, current address, or milestone photo Auth: ✅ Required
 
 📝 Sample Request
@@ -317,7 +317,7 @@ json
   "milestonePic": "https://bucket.supabase.com/user-123/award.jpg",
   "user": { ... }
 }
-📲 6. POST /api/profile/send-otp
+📲 6. POST /api/profile/send-otp ✅
 Purpose: Send OTP to phone number Auth: ✅ Required
 
 📝 Sample Request
@@ -332,7 +332,7 @@ json
 }
 🔍 OTP will be logged in backend console for now.
 
-📲 7. POST /api/profile/verify-otp
+📲 7. POST /api/profile/verify-otp ✅
 Purpose: Verify OTP for phone number Auth: ✅ Required
 
 📝 Sample Request

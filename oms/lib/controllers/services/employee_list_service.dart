@@ -16,7 +16,7 @@ class Employee {
   }
 }
 
-class EmployeesListService {
+class EmployeeListService {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   static const String baseUrl =
       'https://omsshopcarddserver-production.up.railway.app';
@@ -47,5 +47,44 @@ class EmployeesListService {
     } catch (e) {
       throw Exception("Error fetching Employee List: $e");
     }
+  }
+
+  //Block employee API
+  Future<bool> blockEmployee(int userId) async {
+    final token = await _storage.read(key: 'jwt_token');
+    final response = await http.post(
+      Uri.parse("$baseUrl/api/settings/employee/block/$userId"),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    final body = json.decode(response.body);
+    print("Block Employee response $body");
+    if (response.statusCode == 200 && body["success"] == true) {
+      return true;
+    }
+    throw Exception(body["message"] ?? "Failed to block employee");
+  }
+
+  //Delete employee API
+  Future<bool> deleteEmployee(int userId) async {
+    final token = await _storage.read(key: 'jwt_token');
+    final response = await http.delete(
+      Uri.parse("$baseUrl/api/settings/employee/$userId"),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    final body = json.decode(response.body);
+    print("Delete Employee response $body");
+    if (response.statusCode == 200 && body["success"] == true) {
+      return true;
+    }
+    print("Delete Employee response $body");
+    throw Exception(body["message"] ?? "Failed to delete employee");
   }
 }
