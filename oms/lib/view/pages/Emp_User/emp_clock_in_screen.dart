@@ -189,7 +189,6 @@ class EmployeeClockInScreen extends StatelessWidget {
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                      const SizedBox(height: 12),
                                       Text(
                                         "You're all set! Your clock-in was successful. "
                                         "Heading over to your dashboard to see your assigned tasks.",

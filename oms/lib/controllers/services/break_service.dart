@@ -78,7 +78,7 @@ class BreakService {
         print("The getAllBreaks response body: $body");
 
         if (body["success"] == true) {
-          return List<Map<String, dynamic>>.from(body["usage"]);
+          return List<Map<String, dynamic>>.from(body["data"]);
         }
       }
       print("Status: ${response.statusCode}");

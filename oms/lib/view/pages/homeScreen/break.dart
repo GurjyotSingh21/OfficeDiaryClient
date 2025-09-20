@@ -18,11 +18,10 @@ class _BreakPageState extends State<BreakPage> {
     _futureBreaks = _breakService.getAllBreaks();
   }
 
-  String formatDuration(double seconds) {
-    final int totalSec = seconds.floor();
-    final int minutes = totalSec ~/ 60;
-    final int hrs = minutes ~/ 60;
-    final int mins = minutes % 60;
+  String formatMinutes(double minutes) {
+    final int totalMinutes = minutes.floor();
+    final int hrs = totalMinutes ~/ 60;
+    final int mins = totalMinutes % 60;
 
     if (hrs > 0) {
       return "${hrs}h ${mins}m";
@@ -62,22 +61,26 @@ class _BreakPageState extends State<BreakPage> {
             return const Center(child: Text("No break records found"));
           }
 
-          final employees = snapshot.data!;
+          // final employees = snapshot.data!;
+          _employeesBreak = snapshot.data!;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) setState(() {});
+          });
 
           return ListView.builder(
             padding: const EdgeInsets.all(12),
-            itemCount: employees.length,
+            itemCount: _employeesBreak!.length,
             itemBuilder: (context, index) {
-              final employee = employees[index];
+              final employee = _employeesBreak![index];
 
               // Safely parse total_seconds
-              final totalSecondsRaw = employee["total_seconds"];
-              double totalSeconds = 0;
+              final totalMinutesRaw = employee["totalbreakminutes"];
+              double totalMinutes = 0;
 
-              if (totalSecondsRaw is num) {
-                totalSeconds = totalSecondsRaw.toDouble();
-              } else if (totalSecondsRaw is String) {
-                totalSeconds = double.tryParse(totalSecondsRaw) ?? 0;
+              if (totalMinutesRaw is num) {
+                totalMinutes = totalMinutesRaw.toDouble();
+              } else if (totalMinutesRaw is String) {
+                totalMinutes = double.tryParse(totalMinutesRaw) ?? 0;
               }
 
               return Container(
@@ -125,7 +128,7 @@ class _BreakPageState extends State<BreakPage> {
                     style: TextStyle(color: colorScheme.onSurfaceVariant),
                   ),
                   trailing: Text(
-                    formatDuration(totalSeconds),
+                    formatMinutes(totalMinutes),
                     style: TextStyle(
                       color: colorScheme.onSurface,
                       fontWeight: FontWeight.w600,
