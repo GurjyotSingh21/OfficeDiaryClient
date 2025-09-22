@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:oms/view/widgets/threeBar_loading.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 
-class EmployeeClockInScreen extends StatelessWidget {
+class EmployeeClockInScreen extends StatefulWidget {
   const EmployeeClockInScreen({super.key});
+
+  @override
+  State<EmployeeClockInScreen> createState() => _EmployeeClockInScreenState();
+}
+
+class _EmployeeClockInScreenState extends State<EmployeeClockInScreen> {
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -150,133 +157,149 @@ class EmployeeClockInScreen extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () async {
-                final attendanceService = AttendanceService();
-                try {
-                  final result = await attendanceService.clockIn();
+              onPressed: _isLoading
+                  ? null
+                  : () async {
+                      setState(() {
+                        _isLoading = true;
+                      });
 
-                  if (context.mounted) {
-                    showModalBottomSheet(
-                      context: context,
-                      isDismissible:
-                          false, // prevent closing by tapping outside
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(30),
-                        ),
-                      ),
-                      builder: (context) {
-                        Future.delayed(const Duration(seconds: 3), () {
-                          Navigator.of(context).pop(); // Close the bottom sheet
-                        });
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 20,
-                          ),
-                          height: 200,
-                          child: Stack(
-                            children: [
-                              Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
+                      final attendanceService = AttendanceService();
+                      try {
+                        await attendanceService.clockIn();
+
+                        if (context.mounted) {
+                          showModalBottomSheet(
+                            context: context,
+                            isDismissible:
+                                false, // prevent closing by tapping outside
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(30),
+                              ),
+                            ),
+                            builder: (context) {
+                              Future.delayed(const Duration(seconds: 3), () {
+                                Navigator.of(
+                                  context,
+                                ).pop(); // Close the bottom sheet
+                              });
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 20,
+                                ),
+                                height: 200,
+                                child: Stack(
                                   children: [
-                                    Text(
-                                      "Clock-In Successful!",
-                                      style: TextStyle(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.bold,
+                                    Center(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            "Clock-In Successful!",
+                                            style: TextStyle(
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          Text(
+                                            "You're all set! Your clock-in was successful. Heading over to your dashboard to see your assigned tasks.",
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    Text(
-                                      "You're all set! Your clock-in was successful. Heading over to your dashboard to see your assigned tasks.",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                      ),
+                                    const Positioned(
+                                      bottom: 1,
+                                      left: 0,
+                                      right: 0,
+                                      child: Center(child: ThreeBarLoading()),
                                     ),
                                   ],
                                 ),
+                              );
+                            },
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          // ScaffoldMessenger.of(context).showSnackBar(
+                          //   SnackBar(content: Text("Clock In failed: $e")),
+                          // );
+                          showModalBottomSheet(
+                            context: context,
+                            isDismissible:
+                                false, // prevent closing by tapping outside
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(30),
                               ),
-                              const Positioned(
-                                bottom: 1,
-                                left: 0,
-                                right: 0,
-                                child: Center(child: ThreeBarLoading()),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    // ScaffoldMessenger.of(context).showSnackBar(
-                    //   SnackBar(content: Text("Clock In failed: $e")),
-                    // );
-                    showModalBottomSheet(
-                      context: context,
-                      isDismissible:
-                          false, // prevent closing by tapping outside
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(30),
-                        ),
-                      ),
-                      builder: (context) {
-                        Future.delayed(const Duration(seconds: 2), () {
-                          Navigator.of(context).pop(); // Close the bottom sheet
-                        });
+                            ),
+                            builder: (context) {
+                              Future.delayed(const Duration(seconds: 2), () {
+                                Navigator.of(
+                                  context,
+                                ).pop(); // Close the bottom sheet
+                              });
 
-                        return Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 20,
-                          ),
-                          height: 200,
-                          child: Stack(
-                            children: [
-                              Center(
-                                child: Column(
+                              return Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 20,
+                                ),
+                                height: 200,
+                                child: Stack(
                                   children: [
-                                    Text(
-                                      "Already Clocked In",
-                                      style: TextStyle(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.bold,
+                                    Center(
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            "Already Clocked In",
+                                            style: TextStyle(
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          Text(
+                                            "You have already clocked in for today. Please check your dashboard for details.",
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    Text(
-                                      "You have already clocked in for today. Please check your dashboard for details.",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                      ),
+                                    const Positioned(
+                                      bottom: 1,
+                                      left: 0,
+                                      right: 0,
+                                      child: Center(child: ThreeBarLoading()),
                                     ),
                                   ],
                                 ),
-                              ),
-                              const Positioned(
-                                bottom: 1,
-                                left: 0,
-                                right: 0,
-                                child: Center(child: ThreeBarLoading()),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  }
-                }
-              },
+                              );
+                            },
+                          );
+                        }
+                      } finally {
+                        if (mounted) {
+                          setState(() {
+                            _isLoading = false;
+                          });
+                        }
+                      }
+                    },
 
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF4838D1),
@@ -285,14 +308,39 @@ class EmployeeClockInScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
-                "Clock In",
-                style: TextStyle(
-                  fontSize: 18,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              child: _isLoading
+                  ? const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 12),
+                        Text(
+                          "Processing...",
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    )
+                  : const Text(
+                      "Clock In",
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
         ],
