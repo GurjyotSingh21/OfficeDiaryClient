@@ -22,7 +22,7 @@ class AttendanceService {
           "Authorization": "Bearer $token",
         },
         body: json.encode({
-          "timestamp": DateTime.now().toUtc().toIso8601String(),
+          "timestamp": DateTime.now().toLocal().toIso8601String(),
         }),
       );
 
@@ -85,9 +85,8 @@ class AttendanceService {
         },
       );
       if (response.statusCode == 200) {
-        // print("Status: ${response.statusCode}");
-        // print("Body: ${response.body}");
         final body = json.decode(response.body);
+        print("The getClockedOutEmployees response body: $body");
         if (body["success"] == true) {
           return List<Map<String, dynamic>>.from(body["data"]);
         }
@@ -114,7 +113,7 @@ class AttendanceService {
           "Authorization": "Bearer $token",
         },
         body: json.encode({
-          "timestamp": DateTime.now().toUtc().toIso8601String(),
+          "timestamp": DateTime.now().toLocal().toIso8601String(),
         }),
       );
 

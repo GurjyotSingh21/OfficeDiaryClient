@@ -256,7 +256,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       barrierDismissible: false,
                       builder: (context) => AlertDialog(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         title: const Text(
                           'Log out',
@@ -265,50 +265,60 @@ class _AccountScreenState extends State<AccountScreen> {
                         ),
                         content: const Text(
                           'Are you sure you want to log out? You\'ll need to login again to use the app.',
+                          textAlign: TextAlign.center,
                         ),
                         actions: [
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              backgroundColor: theme.colorScheme.primary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    backgroundColor: theme.colorScheme.primary,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                  onPressed: () => Navigator.of(context).pop(),
+                                  child: const Text('Cancel'),
+                                ),
                               ),
-                            ),
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('Cancel'),
-                          ),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.red,
-                              side: const BorderSide(color: Colors.red),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Colors.red,
+                                    side: const BorderSide(color: Colors.red),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                  onPressed: () async {
+                                    Navigator.of(context).pop();
+                                    final res = await _authService.logout();
+                                    if (!mounted) return;
+                                    if (res == null) {
+                                      showAwesomeSnackBar(
+                                        context,
+                                        "Success",
+                                        "You have been signed out.",
+                                        ContentType.success,
+                                      );
+                                      if (!mounted) return;
+                                      context.goNamed(AppPath.auth);
+                                    } else {
+                                      showAwesomeSnackBar(
+                                        context,
+                                        "Error",
+                                        res,
+                                        ContentType.failure,
+                                      );
+                                    }
+                                  },
+                                  child: const Text('Log out'),
+                                ),
                               ),
-                            ),
-                            onPressed: () async {
-                              Navigator.of(context).pop();
-                              final res = await _authService.logout();
-                              if (!mounted) return;
-                              if (res == null) {
-                                showAwesomeSnackBar(
-                                  context,
-                                  "Success",
-                                  "You have been signed out.",
-                                  ContentType.success,
-                                );
-                                if (!mounted) return;
-                                context.goNamed(AppPath.auth);
-                              } else {
-                                showAwesomeSnackBar(
-                                  context,
-                                  "Error",
-                                  res,
-                                  ContentType.failure,
-                                );
-                              }
-                            },
-                            child: const Text('Log out'),
+                            ],
                           ),
                         ],
                       ),

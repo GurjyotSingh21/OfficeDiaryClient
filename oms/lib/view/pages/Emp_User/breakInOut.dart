@@ -1,6 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:oms/controllers/services/break_service.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
 
 class BreakInOutScreen extends StatefulWidget {
   const BreakInOutScreen({super.key});
@@ -11,46 +16,226 @@ class BreakInOutScreen extends StatefulWidget {
 
 class _BreakInOutScreenState extends State<BreakInOutScreen> {
   // --- Configuration ---
-  static const int _totalBreakSessionSeconds = 60 * 60; // 1 hour total
+  static const int _totalBreakSessionSeconds = 60 * 60; // 1 hour fallback
+  static const int _totalBreakSessionMinutes = 60;
+
+  // SharedPreferences keys
+  static const String _kIsRunning = 'break_is_running';
+  static const String _kBreakStartEpoch = 'break_start_epoch';
+  static const String _kRemainingAtStart = 'break_remaining_at_start';
+  static const String _kUsedAtStart = 'break_used_at_start';
+  static const String _kLastKnownRemaining = 'break_last_known_remaining';
+  static const String _kLastKnownUsed = 'break_last_known_used';
 
   // --- State Variables ---
   Timer? _timer;
-  int _remainingSeconds = _totalBreakSessionSeconds; // starts full
+  int _remainingSeconds = _totalBreakSessionSeconds;
+  int _usedSeconds = 0;
   bool _isTimerRunning = false;
+  int? _breakStartEpoch; // milliseconds since epoch, UTC
+  int _remainingAtStart = _totalBreakSessionSeconds;
+  int _usedAtStart = 0;
+
+  final BreakService _breakService = BreakService();
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreOrFetchState();
+  }
+
+  Future<void> _restoreOrFetchState() async {
+    await _loadBreakState();
+
+    // If timer is running, restore timer from persisted state
+    if (_isTimerRunning && _breakStartEpoch != null) {
+      _updateFromStart();
+      if (_remainingSeconds > 0) {
+        _startTimer();
+      } else {
+        await _clearRunningState();
+        await _fetchRemainingBreakTiming();
+      }
+    } else {
+      await _fetchRemainingBreakTiming();
+    }
+  }
+
+  Future<void> _loadBreakState() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final lastKnownRemaining = prefs.getInt(_kLastKnownRemaining);
+    final lastKnownUsed = prefs.getInt(_kLastKnownUsed);
+
+    setState(() {
+      _isTimerRunning = prefs.getBool(_kIsRunning) ?? false;
+      _breakStartEpoch = prefs.getInt(_kBreakStartEpoch);
+      _remainingAtStart =
+          prefs.getInt(_kRemainingAtStart) ??
+          lastKnownRemaining ??
+          _totalBreakSessionSeconds;
+      _usedAtStart = prefs.getInt(_kUsedAtStart) ?? lastKnownUsed ?? 0;
+      _remainingSeconds = lastKnownRemaining ?? _remainingAtStart;
+      _usedSeconds = lastKnownUsed ?? _usedAtStart;
+    });
+  }
+
+  Future<void> _saveBreakState() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setBool(_kIsRunning, _isTimerRunning);
+    await prefs.setInt(_kLastKnownRemaining, _remainingSeconds);
+    await prefs.setInt(_kLastKnownUsed, _usedSeconds);
+
+    if (_isTimerRunning && _breakStartEpoch != null) {
+      await prefs.setInt(_kBreakStartEpoch, _breakStartEpoch!);
+      await prefs.setInt(_kRemainingAtStart, _remainingAtStart);
+      await prefs.setInt(_kUsedAtStart, _usedAtStart);
+    } else {
+      await prefs.remove(_kBreakStartEpoch);
+      await prefs.remove(_kRemainingAtStart);
+      await prefs.remove(_kUsedAtStart);
+    }
+  }
+
+  Future<void> _clearRunningState() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kIsRunning, false);
+    // Do NOT clear last known remaining/used!
+    await prefs.remove(_kBreakStartEpoch);
+    await prefs.remove(_kRemainingAtStart);
+    await prefs.remove(_kUsedAtStart);
+
+    setState(() {
+      _isTimerRunning = false;
+      _breakStartEpoch = null;
+      // Keep _remainingSeconds and _usedSeconds as they are
+      // so user can resume from here
+    });
+  }
+
+  Future<void> _fetchRemainingBreakTiming() async {
+    try {
+      final token = await _storage.read(key: 'jwt_token');
+      final response = await http.get(
+        Uri.parse("${BreakService.baseUrl}/api/breaks/remaining"),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final body = json.decode(response.body);
+        if (body["success"] == true) {
+          final usedMinutesRaw = body["used"] ?? 0;
+          final remainingMinutesRaw = body["remaining"] ?? 0;
+
+          // backend gives minutes; clamp so total matches 60 minutes (UI policy)
+          final int totalMinutes = _totalBreakSessionMinutes;
+          final int usedMinutes = (usedMinutesRaw is num)
+              ? usedMinutesRaw.toInt()
+              : int.tryParse(usedMinutesRaw.toString()) ?? 0;
+          final normalizedUsed = usedMinutes > totalMinutes
+              ? totalMinutes
+              : usedMinutes;
+          final normalizedRemaining = totalMinutes - normalizedUsed;
+
+          // Only update state if NOT running a live session!
+          if (!_isTimerRunning) {
+            setState(() {
+              _usedSeconds = normalizedUsed * 60;
+              _remainingSeconds = normalizedRemaining * 60;
+              _usedAtStart = _usedSeconds;
+              _remainingAtStart = _remainingSeconds;
+            });
+            await _saveBreakState();
+          }
+        }
+      } else {
+        debugPrint(
+          "remaining API status: ${response.statusCode} body: ${response.body}",
+        );
+      }
+    } catch (e) {
+      debugPrint("Error fetching remaining break timing: $e");
+    }
+  }
+
+  void _updateFromStart() {
+    if (_breakStartEpoch == null) return;
+
+    final nowEpoch = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final elapsedSec = ((nowEpoch - _breakStartEpoch!) / 1000).floor();
+    int newRemaining = _remainingAtStart - elapsedSec;
+    int newUsed = _usedAtStart + elapsedSec;
+
+    if (newRemaining <= 0) {
+      newRemaining = 0;
+      newUsed = _usedAtStart + _remainingAtStart;
+      final capUsed = _totalBreakSessionSeconds;
+      if (newUsed > capUsed) newUsed = capUsed;
+      _timer?.cancel();
+      _breakStartEpoch = null;
+      _isTimerRunning = false;
+      _remainingAtStart = 0;
+      _usedAtStart = newUsed;
+    }
+    setState(() {
+      _remainingSeconds = newRemaining;
+      _usedSeconds = newUsed;
+    });
+  }
 
   void _startTimer() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_remainingSeconds > 0) {
-        setState(() {
-          _remainingSeconds--;
-        });
-      } else {
-        setState(() {
-          _isTimerRunning = false;
-        });
-        timer.cancel();
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      _updateFromStart();
+      _saveBreakState();
+
+      if (!_isTimerRunning) {
+        _clearRunningState();
       }
     });
   }
 
-  void _toggleTimer() {
-    setState(() {
-      if (_isTimerRunning) {
-        _timer?.cancel();
-      } else {
-        // Reset when starting fresh
-        if (_remainingSeconds == 0) {
-          _remainingSeconds = _totalBreakSessionSeconds;
-        }
-        _startTimer();
+  Future<void> _toggleTimer() async {
+    if (_isTimerRunning) {
+      // STOP: Just pause the timer, do not reset values
+      _updateFromStart(); // Get correct live snapshot
+      try {
+        await _breakService.breakEndEmployee();
+      } catch (e) {
+        debugPrint("breakEndEmployee error: $e");
       }
-      _isTimerRunning = !_isTimerRunning;
-    });
+      _timer?.cancel();
+      await _clearRunningState(); // Now only marks session as paused, not reset
+      await _saveBreakState(); // Persist paused state values!
+      setState(() {});
+    } else {
+      // START: Resume from where paused (use last-used/remaining)
+      if (_remainingSeconds <= 0) {
+        _remainingSeconds = _totalBreakSessionSeconds;
+        _usedSeconds = 0;
+      }
+      _remainingAtStart = _remainingSeconds;
+      _usedAtStart = _usedSeconds;
+      _breakStartEpoch = DateTime.now().toUtc().millisecondsSinceEpoch;
+      _isTimerRunning = true;
+      _breakService.breakEmployee().catchError(
+        (e) => debugPrint("breakEmployee error: $e"),
+      );
+      _startTimer();
+      await _saveBreakState();
+      setState(() {});
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _saveBreakState();
     super.dispose();
   }
 
@@ -58,9 +243,12 @@ class _BreakInOutScreenState extends State<BreakInOutScreen> {
   Widget build(BuildContext context) {
     return BreakInOut(
       remainingSeconds: _remainingSeconds,
+      usedSeconds: _usedSeconds,
       totalBreakSessionSeconds: _totalBreakSessionSeconds,
       isTimerRunning: _isTimerRunning,
-      onToggleTimer: _toggleTimer,
+      onToggleTimer: () {
+        _toggleTimer();
+      },
     );
   }
 }
@@ -68,6 +256,7 @@ class _BreakInOutScreenState extends State<BreakInOutScreen> {
 // --- New UI Widget ---
 class BreakInOut extends StatelessWidget {
   final int remainingSeconds;
+  final int usedSeconds;
   final int totalBreakSessionSeconds;
   final bool isTimerRunning;
   final VoidCallback onToggleTimer;
@@ -75,23 +264,24 @@ class BreakInOut extends StatelessWidget {
   const BreakInOut({
     super.key,
     required this.remainingSeconds,
+    required this.usedSeconds,
     required this.totalBreakSessionSeconds,
     required this.isTimerRunning,
     required this.onToggleTimer,
   });
 
   // --- Helper methods for formatting time ---
+  String _formatTime(int seconds) {
+    final minutes = (seconds / 60).floor();
+    final secs = (seconds % 60).toString().padLeft(2, '0');
+    return "$minutes:${secs} min";
+  }
+
   String _formatRemainingTime(int seconds) {
     if (seconds <= 0) return '0:00 min left';
     final minutes = (seconds / 60).floor();
     final secs = (seconds % 60).toString().padLeft(2, '0');
     return '$minutes:${secs} min left';
-  }
-
-  String _formatProgressMinutes(int seconds) {
-    final minutes = (seconds / 60).floor().toString().padLeft(2, '0');
-    final secs = (seconds % 60).toString().padLeft(2, '0');
-    return "$minutes:$secs";
   }
 
   @override
@@ -101,8 +291,10 @@ class BreakInOut extends StatelessWidget {
     const backgroundGrey = Color(0xFFF0F2F5);
     const cardGrey = Color(0xFFF8F9FA);
 
-    final double progress =
-        (remainingSeconds / totalBreakSessionSeconds).clamp(0.0, 1.0);
+    final double progress = (remainingSeconds / totalBreakSessionSeconds).clamp(
+      0.0,
+      1.0,
+    );
 
     return Scaffold(
       backgroundColor: backgroundGrey,
@@ -147,8 +339,7 @@ class BreakInOut extends StatelessWidget {
                   color: Theme.of(context).scaffoldBackgroundColor,
                   child: Column(
                     children: [
-                      const SizedBox(height: 130), // leave space for floating card
-                      // --- Action Button ---
+                      const SizedBox(height: 130),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
@@ -181,35 +372,19 @@ class BreakInOut extends StatelessWidget {
                             painter: _ProgressPainter(
                               progress: progress,
                               backgroundColor: cardGrey,
-                              progressColor:
-                                  Theme.of(context).colorScheme.primary,
+                              progressColor: Theme.of(
+                                context,
+                              ).colorScheme.primary,
                             ),
                             child: Center(
-                              child: RichText(
-                                textAlign: TextAlign.center,
-                                text: TextSpan(
-                                  text: _formatProgressMinutes(remainingSeconds),
-                                  style: TextStyle(
-                                    fontSize: 48,
-                                    fontWeight: FontWeight.w600,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color,
-                                  ),
-                                  children: <TextSpan>[
-                                    TextSpan(
-                                      text: ' min',
-                                      style: TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w500,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.color,
-                                      ),
-                                    ),
-                                  ],
+                              child: Text(
+                                _formatTime(remainingSeconds),
+                                style: TextStyle(
+                                  fontSize: 36,
+                                  fontWeight: FontWeight.w600,
+                                  color: Theme.of(
+                                    context,
+                                  ).textTheme.bodyLarge?.color,
                                 ),
                               ),
                             ),
@@ -237,12 +412,12 @@ class BreakInOut extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
+                    color: Colors.black.withAlpha(13), // 0.05*255
                     blurRadius: 10,
                     offset: const Offset(0, 5),
                   ),
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
+                    color: Colors.black.withAlpha(7), // 0.03*255
                     spreadRadius: 3,
                     blurRadius: 5,
                     offset: const Offset(0, -3),
@@ -266,8 +441,8 @@ class BreakInOut extends StatelessWidget {
                       Expanded(
                         child: _StatCard(
                           icon: Icons.hourglass_full,
-                          label: 'Total',
-                          value: "1:00 hr",
+                          label: 'Today',
+                          value: _formatTime(usedSeconds),
                           color: primaryPurple,
                           cardColor: Theme.of(context).cardColor,
                         ),
@@ -320,7 +495,7 @@ class _StatCard extends StatelessWidget {
         boxShadow: Theme.of(context).brightness == Brightness.light
             ? [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
+                  color: Colors.black.withAlpha(13),
                   blurRadius: 10,
                   offset: const Offset(0, 5),
                 ),

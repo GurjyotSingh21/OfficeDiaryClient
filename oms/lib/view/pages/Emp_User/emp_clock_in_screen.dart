@@ -170,50 +170,44 @@ class EmployeeClockInScreen extends StatelessWidget {
                           Navigator.of(context).pop(); // Close the bottom sheet
                         });
                         return Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 20,
                           ),
                           height: 200,
-                          child: Positioned.fill(
-                            child: Stack(
-                              // mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const SizedBox(height: 20),
-                                      const Text(
-                                        "Clock-In Successful!",
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                          child: Stack(
+                            children: [
+                              Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      "Clock-In Successful!",
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold,
                                       ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        "You're all set! Your clock-in was successful. "
-                                        "Heading over to your dashboard to see your assigned tasks.",
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurfaceVariant,
-                                        ),
+                                    ),
+                                    Text(
+                                      "You're all set! Your clock-in was successful. Heading over to your dashboard to see your assigned tasks.",
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
                                       ),
-                                      const Positioned(
-                                        bottom: 1,
-                                        left: 0,
-                                        right: 0,
-                                        child: Center(child: ThreeBarLoading()),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              const Positioned(
+                                bottom: 1,
+                                left: 0,
+                                right: 0,
+                                child: Center(child: ThreeBarLoading()),
+                              ),
+                            ],
                           ),
                         );
                       },
@@ -234,7 +228,7 @@ class EmployeeClockInScreen extends StatelessWidget {
                         ),
                       ),
                       builder: (context) {
-                        Future.delayed(const Duration(seconds: 3), () {
+                        Future.delayed(const Duration(seconds: 2), () {
                           Navigator.of(context).pop(); // Close the bottom sheet
                         });
 
@@ -244,41 +238,38 @@ class EmployeeClockInScreen extends StatelessWidget {
                             vertical: 20,
                           ),
                           height: 200,
-                          child: Positioned.fill(
-                            child: Stack(
-                              // mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Center(
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        "Already Clocked In",
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                          child: Stack(
+                            children: [
+                              Center(
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      "Already Clocked In",
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold,
                                       ),
-                                      Text(
-                                        "You have already clocked in for today. Please check your dashboard for details.",
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurfaceVariant,
-                                        ),
+                                    ),
+                                    Text(
+                                      "You have already clocked in for today. Please check your dashboard for details.",
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                                const Positioned(
-                                  bottom: 1,
-                                  left: 0,
-                                  right: 0,
-                                  child: Center(child: ThreeBarLoading()),
-                                ),
-                              ],
-                            ),
+                              ),
+                              const Positioned(
+                                bottom: 1,
+                                left: 0,
+                                right: 0,
+                                child: Center(child: ThreeBarLoading()),
+                              ),
+                            ],
                           ),
                         );
                       },
