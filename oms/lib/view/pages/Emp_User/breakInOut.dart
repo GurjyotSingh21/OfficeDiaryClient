@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/services/break_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+
 
 class BreakInOutScreen extends StatefulWidget {
   const BreakInOutScreen({super.key});
@@ -306,31 +308,50 @@ class BreakInOut extends StatelessWidget {
               // Purple Header
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(25, 60, 25, 80),
+                padding: const EdgeInsets.fromLTRB(20, 60, 15, 80),
                 color: primaryPurple,
-                child: const Column(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Time for a Break!',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    // SizedBox(height: 20,),
+                    IconButton(
+                      onPressed: () {
+                        context.pop();
+                      },
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Relax and recharge — you\'ve got up to 1 hour.',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w400,
+
+                    // 👇 Wrap column with Expanded
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Time for a Break!',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Relax and recharge — you\'ve got up to 1 hour.',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            maxLines: 2, // allow wrapping into 2 lines
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
+
               // White Body
               Expanded(
                 child: Container(
