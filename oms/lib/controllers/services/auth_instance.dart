@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/pages/welcome_screen/homepage.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -41,10 +39,6 @@ class _AuthInstanceState extends State<AuthInstance> {
     }
 
     if (_isLoggedIn) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        context.go(AppPath.home);
-      });
       return const SizedBox.shrink();
     } else {
       if (!_seenOnboarding) {

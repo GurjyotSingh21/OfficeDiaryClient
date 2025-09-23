@@ -304,8 +304,8 @@ class _AccountScreenState extends State<AccountScreen> {
                                         "You have been signed out.",
                                         ContentType.success,
                                       );
-                                      if (!mounted) return;
-                                      context.goNamed(AppPath.auth);
+                                      if (!context.mounted) return;
+                                      context.goNamed(PathName.auth);
                                     } else {
                                       showAwesomeSnackBar(
                                         context,

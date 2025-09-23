@@ -49,6 +49,31 @@ class EmployeeListService {
     }
   }
 
+  Future<String> getEmployeeById(int userId) async {
+    try {
+      final token = await _storage.read(key: 'jwt_token');
+
+      final response = await http.get(
+        Uri.parse("$baseUrl/api/profile/$userId/username"),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final body = json.decode(response.body);
+        // Extract username string from map
+        return body['username'];
+      } else {
+        final body = json.decode(response.body);
+        throw Exception(body["message"] ?? "Failed to get Username");
+      }
+    } catch (e) {
+      throw Exception('Could not fetch employee username');
+    }
+  }
+
   //Block employee API
   Future<bool> blockEmployee(int userId) async {
     final token = await _storage.read(key: 'jwt_token');
