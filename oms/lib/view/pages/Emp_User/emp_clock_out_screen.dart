@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 
 class EmployeeClockOutScreen extends StatelessWidget {
   const EmployeeClockOutScreen({super.key});
+
   Future<void> _showConfirmClockOut(BuildContext context) async {
     final mediaQuery = MediaQuery.of(context);
-    final maxHeight =
-        mediaQuery.size.height -
+    final maxHeight = mediaQuery.size.height -
         mediaQuery.padding.top -
         mediaQuery.padding.bottom -
         80; // leave 80 px padding
@@ -23,111 +24,53 @@ class EmployeeClockOutScreen extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxHeight),
               child: Container(
-                margin: EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 36),
+                margin:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(32),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.10),
+                      color: Colors.black.withOpacity(0.10),
                       blurRadius: 18,
-                      offset: Offset(0, 6),
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      "Confirm Clockout",
+                    const Text(
+                      "Confirm Clock-Out",
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF23213A),
                       ),
                     ),
-                    SizedBox(height: 14),
-                    Text(
+                    const SizedBox(height: 14),
+                    const Text(
                       "Once you clock out, you won't be able to edit this time.\nPlease double-check your hours before proceeding.",
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Color(0xFF757299), fontSize: 16),
                     ),
-                    SizedBox(height: 24),
+                    const SizedBox(height: 24),
                     Row(
                       children: [
                         Expanded(
-                          child: Container(
-                            padding: EdgeInsets.symmetric(vertical: 18),
-                            decoration: BoxDecoration(
-                              color: Color(0xFFF5F3FF),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                color: Color(0xFF7F60FB),
-                                width: 2,
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  "Today",
-                                  style: TextStyle(
-                                    color: Color(0xFF7F60FB),
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                SizedBox(height: 7),
-                                Text(
-                                  "0hr",
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          child: _buildTimeDialogCard(
+                              "Today", "0hr", const Color(0xFF7F60FB)),
                         ),
-                        SizedBox(width: 16),
+                        const SizedBox(width: 16),
                         Expanded(
-                          child: Container(
-                            padding: EdgeInsets.symmetric(vertical: 18),
-                            decoration: BoxDecoration(
-                              color: Color(0xFFF5F3FF),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                color: Color(0xFF7F60FB),
-                                width: 2,
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  "Overtime",
-                                  style: TextStyle(
-                                    color: Color(0xFF7F60FB),
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                SizedBox(height: 7),
-                                Text(
-                                  "10hr",
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          child: _buildTimeDialogCard(
+                              "Overtime", "10hr", const Color(0xFF7F60FB)),
                         ),
                       ],
                     ),
-                    SizedBox(height: 30),
+                    const SizedBox(height: 30),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -141,29 +84,29 @@ class EmployeeClockOutScreen extends StatelessWidget {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    result["message"] ?? "Clocked Out",
-                                  ),
+                                      result["message"] ?? "Clocked Out"),
                                 ),
                               );
                             }
                           } catch (e) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text("Clock Out failed: $e")),
+                                SnackBar(
+                                    content: Text("Clock Out failed: $e")),
                               );
                             }
                           }
                           Navigator.pop(context); // Close the bottom sheet
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xFF7F60FB),
-                          padding: EdgeInsets.symmetric(vertical: 16),
+                          backgroundColor: const Color(0xFF7F60FB),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           elevation: 0,
                         ),
-                        child: Text(
+                        child: const Text(
                           "Yes, Clock out",
                           style: TextStyle(
                             color: Colors.white,
@@ -173,22 +116,22 @@ class EmployeeClockOutScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
                         onPressed: () => Navigator.pop(context),
                         style: OutlinedButton.styleFrom(
-                          side: BorderSide(
+                          side: const BorderSide(
                             color: Color(0xFF7F60FB),
                             width: 1.5,
                           ),
-                          padding: EdgeInsets.symmetric(vertical: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: Text(
+                        child: const Text(
                           "No, Let me check",
                           style: TextStyle(
                             color: Color(0xFF7F60FB),
@@ -208,45 +151,93 @@ class EmployeeClockOutScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildTimeDialogCard(String title, String value, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F3FF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: color, width: 2),
+      ),
+      child: Column(
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              color: color,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildHeader(context),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  _buildWorkingHourCard(context),
-                  const SizedBox(height: 20),
-                  _buildHistoryCard(
-                    context,
-                    "27 September 2024",
-                    "08:00:00 hrs",
-                    "09:00 AM - 05:00 PM",
+      body: Stack(
+        children: [
+          // Background content (Header and History List)
+          Column(
+            children: [
+              _buildHeader(context),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Column(
+                      children: [
+                        // This SizedBox creates space for the overlapping card above
+                        const SizedBox(height: 200),
+                        _buildHistoryCard(
+                          context,
+                          "27 September 2024",
+                          "08:00:00 hrs",
+                          "09:00 AM - 05:00 PM",
+                        ),
+                        const SizedBox(height: 12),
+                        _buildHistoryCard(
+                          context,
+                          "26 September 2024",
+                          "08:00:00 hrs",
+                          "09:00 AM - 05:00 PM",
+                        ),
+                        const SizedBox(height: 12),
+                        _buildHistoryCard(
+                          context,
+                          "25 September 2024",
+                          "08:00:00 hrs",
+                          "09:00 AM - 05:00 PM",
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  _buildHistoryCard(
-                    context,
-                    "26 September 2024",
-                    "08:00:00 hrs",
-                    "09:00 AM - 05:00 PM",
-                  ),
-                  const SizedBox(height: 12),
-                  _buildHistoryCard(
-                    context,
-                    "25 September 2024",
-                    "08:00:00 hrs",
-                    "09:00 AM - 05:00 PM",
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+
+          // --- Overlapping "Total Working Hour" Card ---
+          Positioned(
+            top: 160, // Adjust this value to control the vertical overlap
+            left: 16,
+            right: 16,
+            child: _buildWorkingHourCard(context),
+          ),
+        ],
       ),
     );
   }
@@ -255,54 +246,55 @@ class EmployeeClockOutScreen extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return Container(
       width: double.infinity,
+      height: 220, // Provide a fixed height for the header area
       padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 20,
-        bottom: 20,
-        left: 20,
-        right: 20,
+        top: 50,
+        left: 16,
+        right: 16,
       ),
       decoration: const BoxDecoration(
         color: Color(0xFF4838D1),
-        borderRadius: BorderRadius.only(
-          // bottomLeft: Radius.circular(30),
-          // bottomRight: Radius.circular(30),
-        ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Column(
                 children: [
+                  SizedBox(
+                    height: 28,
+                  ),
                   IconButton(
                     onPressed: () {
-                      Navigator.pop(context);
+                      context.pop();
                     },
                     icon: const Icon(
-                      Icons.arrow_circle_left_outlined,
+                      Icons.arrow_back,
                       color: Colors.white,
                       size: 30,
                     ),
                   ),
-                  const Text(
-                    "Let's Clock-Out!",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(width: 8),
               const Text(
-                "Don't miss your clock Out schedule",
-                style: TextStyle(color: Colors.white70, fontSize: 16),
+                "Let's Clock-Out!",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
+          ),
+          const SizedBox(height: 0),
+          const Padding(
+            padding: EdgeInsets.only(left: 56.0),
+            child: Text(
+              "Don't miss your clock out schedule",
+              style: TextStyle(color: Colors.white70, fontSize: 16),
+            ),
           ),
         ],
       ),
@@ -314,14 +306,15 @@ class EmployeeClockOutScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey),
+        border: Border.all(color: Colors.grey.shade300),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
-            spreadRadius: 5,
+            color: Colors.black.withOpacity(0.1),
+            spreadRadius: 2,
             blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -354,23 +347,6 @@ class EmployeeClockOutScreen extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () async {
-                // final attendanceService = AttendanceService();
-                // try {
-                //   final result = await attendanceService.clockOut();
-                //   if (context.mounted) {
-                //     ScaffoldMessenger.of(context).showSnackBar(
-                //       SnackBar(
-                //         content: Text(result["message"] ?? "Clocked Out"),
-                //       ),
-                //     );
-                //   }
-                // } catch (e) {
-                //   if (context.mounted) {
-                //     ScaffoldMessenger.of(context).showSnackBar(
-                //       SnackBar(content: Text("Clock Out failed: $e")),
-                //     );
-                //   }
-                // }
                 _showConfirmClockOut(context);
               },
               style: ElevatedButton.styleFrom(
@@ -396,43 +372,50 @@ class EmployeeClockOutScreen extends StatelessWidget {
   }
 
   // Helper for time info in the working hour card
-  Widget _buildTimeInfo(
+  Widget  _buildTimeInfo(
     BuildContext context,
     IconData icon,
     String label,
     String time,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: Colors.grey, size: 16),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.withOpacity(0.3)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: Colors.grey, size: 16),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            time,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onSurface,
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              time,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -447,16 +430,9 @@ class EmployeeClockOutScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey, width: 0.2),
-        color: Theme.of(context).colorScheme.surface,
+        border: Border.all(color: Colors.grey.shade300, width: 1),
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.05),
-            spreadRadius: 2,
-            blurRadius: 5,
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,7 +442,7 @@ class EmployeeClockOutScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 16),
@@ -500,7 +476,7 @@ class EmployeeClockOutScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],

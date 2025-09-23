@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oms/view/widgets/threeBar_loading.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 
@@ -9,41 +11,59 @@ class EmployeeClockInScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildHeader(context),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  _buildWorkingHourCard(context),
-                  const SizedBox(height: 20),
-                  _buildHistoryCard(
-                    context,
-                    "27 September 2024",
-                    "08:00:00 hrs",
-                    "09:00 AM - 05:00 PM",
+      body: Stack(
+        children: [
+          // Background content (Header and History List)
+          Column(
+            children: [
+              _buildHeader(context),
+              SizedBox(height: 16),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Column(
+                      children: [
+                        // This SizedBox creates space for the overlapping card above
+                        const SizedBox(height: 190),
+                        _buildHistoryCard(
+                          context,
+                          "27 September 2024",
+                          "08:00:00 hrs",
+                          "09:00 AM - 05:00 PM",
+                        ),
+                        const SizedBox(height: 12),
+                        _buildHistoryCard(
+                          context,
+                          "26 September 2024",
+                          "08:00:00 hrs",
+                          "09:00 AM - 05:00 PM",
+                        ),
+                        const SizedBox(height: 12),
+                        _buildHistoryCard(
+                          context,
+                          "25 September 2024",
+                          "08:00:00 hrs",
+                          "09:00 AM - 05:00 PM",
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  _buildHistoryCard(
-                    context,
-                    "26 September 2024",
-                    "08:00:00 hrs",
-                    "09:00 AM - 05:00 PM",
-                  ),
-                  const SizedBox(height: 12),
-                  _buildHistoryCard(
-                    context,
-                    "25 September 2024",
-                    "08:00:00 hrs",
-                    "09:00 AM - 05:00 PM",
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+
+          // --- Overlapping "Total Working Hour" Card ---
+          // This Positioned widget places the card on top of the header
+          Positioned(
+            top: 160, // Adjust this value to control the vertical overlap
+            left: 16,
+            right: 16,
+            child: _buildWorkingHourCard(context),
+          ),
+        ],
       ),
     );
   }
@@ -52,54 +72,51 @@ class EmployeeClockInScreen extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return Container(
       width: double.infinity,
+      height: 220, // Provide a fixed height for the header area
       padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 20,
-        bottom: 20,
-        left: 20,
-        right: 20,
+        top: 50,
+        left: 16,
+        right: 16,
       ),
       decoration: const BoxDecoration(
         color: Color(0xFF4838D1),
-        borderRadius: BorderRadius.only(
-          // bottomLeft: Radius.circular(30),
-          // bottomRight: Radius.circular(30),
-        ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Column(
                 children: [
+                  SizedBox(height: 20,),
                   IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => context.pop(),
                     icon: const Icon(
-                      Icons.arrow_circle_left_outlined,
+                      Icons.arrow_back,
                       color: Colors.white,
                       size: 30,
                     ),
                   ),
-                  const Text(
-                    "Let's Clock-In!",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(width: 8),
               const Text(
-                "Don't miss your clock in schedule",
-                style: TextStyle(color: Colors.white70, fontSize: 16),
+                "Let's Clock-In!",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
+          ),
+          const SizedBox(height: 0),
+          const Padding(
+            padding: EdgeInsets.only(left: 60.0),
+            child: Text(
+              "Don't miss your clock in schedule",
+              style: TextStyle(color: Colors.white70, fontSize: 16),
+            ),
           ),
         ],
       ),
@@ -111,14 +128,15 @@ class EmployeeClockInScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey),
+        border: Border.all(color: Colors.grey.shade300),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
-            spreadRadius: 5,
+            color: Colors.black.withOpacity(0.1),
+            spreadRadius: 2,
             blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -153,140 +171,26 @@ class EmployeeClockInScreen extends StatelessWidget {
               onPressed: () async {
                 final attendanceService = AttendanceService();
                 try {
-                  final result = await attendanceService.clockIn();
-
+                  await attendanceService.clockIn();
                   if (context.mounted) {
-                    showModalBottomSheet(
-                      context: context,
-                      isDismissible:
-                          false, // prevent closing by tapping outside
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(30),
-                        ),
-                      ),
-                      builder: (context) {
-                        Future.delayed(const Duration(seconds: 3), () {
-                          Navigator.of(context).pop(); // Close the bottom sheet
-                        });
-                        return Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 20,
-                          ),
-                          height: 200,
-                          child: Positioned.fill(
-                            child: Stack(
-                              // mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const SizedBox(height: 20),
-                                      const Text(
-                                        "Clock-In Successful!",
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        "You're all set! Your clock-in was successful. "
-                                        "Heading over to your dashboard to see your assigned tasks.",
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                      const Positioned(
-                                        bottom: 1,
-                                        left: 0,
-                                        right: 0,
-                                        child: Center(child: ThreeBarLoading()),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+                    _showResultSheet(
+                      context,
+                      isSuccess: true,
+                      title: "Clock-In Successful!",
+                      message: "You're all set! Your clock-in was successful. Heading over to your dashboard to see your assigned tasks.",
                     );
                   }
                 } catch (e) {
                   if (context.mounted) {
-                    // ScaffoldMessenger.of(context).showSnackBar(
-                    //   SnackBar(content: Text("Clock In failed: $e")),
-                    // );
-                    showModalBottomSheet(
-                      context: context,
-                      isDismissible:
-                          false, // prevent closing by tapping outside
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(30),
-                        ),
-                      ),
-                      builder: (context) {
-                        Future.delayed(const Duration(seconds: 3), () {
-                          Navigator.of(context).pop(); // Close the bottom sheet
-                        });
-
-                        return Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 20,
-                          ),
-                          height: 200,
-                          child: Positioned.fill(
-                            child: Stack(
-                              // mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Center(
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        "Already Clocked In",
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      Text(
-                                        "You have already clocked in for today. Please check your dashboard for details.",
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Positioned(
-                                  bottom: 1,
-                                  left: 0,
-                                  right: 0,
-                                  child: Center(child: ThreeBarLoading()),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+                    _showResultSheet(
+                      context,
+                      isSuccess: false,
+                      title: "Already Clocked In",
+                      message: "You have already clocked in for today. Please check your dashboard for details.",
                     );
                   }
                 }
               },
-
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF4838D1),
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -310,29 +214,38 @@ class EmployeeClockInScreen extends StatelessWidget {
   }
 
   // Helper for time info in the working hour card
-  Widget _buildTimeInfo(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String time,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(12),
+ Widget _buildTimeInfo(
+  BuildContext context,
+  IconData icon,
+  String label,
+  String time,
+) {
+  return Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+        border: Border.all(color: Colors.grey.withOpacity(0.3)),
       ),
       child: Column(
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, color: Colors.grey, size: 16),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
+
+              // 👇 Wrap label with Flexible
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1, // keeps it in a single line
+                  textAlign: TextAlign.center,
                 ),
               ),
             ],
@@ -340,6 +253,7 @@ class EmployeeClockInScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             time,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -348,8 +262,10 @@ class EmployeeClockInScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
+
 
   // Clock-in history card
   Widget _buildHistoryCard(
@@ -361,16 +277,9 @@ class EmployeeClockInScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey, width: 0.2),
-        color: Theme.of(context).colorScheme.surface,
+        border: Border.all(color: Colors.grey.shade300, width: 1),
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.05),
-            spreadRadius: 2,
-            blurRadius: 5,
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,7 +289,7 @@ class EmployeeClockInScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 16),
@@ -414,10 +323,67 @@ class EmployeeClockInScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],
+    );
+  }
+
+  // Reusable Bottom Sheet for showing results
+  void _showResultSheet(
+    BuildContext context, {
+    required bool isSuccess,
+    required String title,
+    required String message,
+  }) {
+    showModalBottomSheet(
+      context: context,
+      isDismissible: false,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      builder: (context) {
+        // Automatically close after 3 seconds
+        Future.delayed(const Duration(seconds: 3), () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          }
+        });
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          height: 250,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isSuccess ? Icons.check_circle_outline : Icons.error_outline,
+                color: isSuccess ? Colors.green : Colors.red,
+                size: 50,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const Spacer(),
+              const ThreeBarLoading(), // Loading indicator at the bottom
+              const SizedBox(height: 30),
+              const Spacer()
+            ],
+          ),
+        );
+      },
     );
   }
 }

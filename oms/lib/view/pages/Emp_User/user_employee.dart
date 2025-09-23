@@ -223,12 +223,14 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                     Colors.red,
                     Colors.red,
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => EmpLeaveScreen(),
-                        ),
-                      );
+                      // Navigator.push(
+                      //   context,
+                      //   MaterialPageRoute(
+                      //     builder: (context) => EmpLeaveScreen(),
+                      //   ),
+                      // );
+
+                      context.pushNamed(AppPath.empLeavePage);
                     },
                   ),
                   _buildActionButton(

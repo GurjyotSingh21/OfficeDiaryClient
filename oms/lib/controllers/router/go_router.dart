@@ -9,9 +9,11 @@ import 'package:oms/controllers/services/auth_instance.dart';
 import 'package:oms/controllers/services/profile_service.dart';
 import 'package:oms/model/task_model.dart';
 import 'package:oms/view/navigation_screen.dart';
+import 'package:oms/view/pages/Emp_User/apply_leave_screen.dart';
 import 'package:oms/view/pages/Emp_User/breakInOut.dart';
 import 'package:oms/view/pages/Emp_User/emp_clock_in_screen.dart';
 import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
+import 'package:oms/view/pages/Emp_User/emp_leaveScreen.dart';
 import 'package:oms/view/pages/Emp_User/user_employee.dart' hide Task;
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
@@ -395,6 +397,7 @@ class AppGoRouter {
                   ),
                 ],
               ),
+
               GoRoute(
                 path: AppPath.empHome,
                 name: PathName.empHome,
@@ -414,6 +417,18 @@ class AppGoRouter {
                     path: AppPath.breakInOut,
                     name: PathName.breakInOut,
                     builder: (context, state) => const BreakInOutScreen(),
+                  ),
+                  GoRoute(
+                    path: AppPath.empLeavePage,
+                    name: PathName.empLeavePage,
+                    builder: (context, state) => const EmpLeaveScreen(),
+                    routes: [
+                      GoRoute(
+                        path: AppPath.empApplyLeaveForm,
+                        name: PathName.empApplyLeaveForm,
+                        builder: (context, state) => const ApplyLeaveScreen(),
+                      ),
+                    ],
                   ),
                 ],
               ),

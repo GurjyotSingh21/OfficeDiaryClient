@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class BreakInOutScreen extends StatefulWidget {
   const BreakInOutScreen({super.key});
@@ -101,8 +102,10 @@ class BreakInOut extends StatelessWidget {
     const backgroundGrey = Color(0xFFF0F2F5);
     const cardGrey = Color(0xFFF8F9FA);
 
-    final double progress =
-        (remainingSeconds / totalBreakSessionSeconds).clamp(0.0, 1.0);
+    final double progress = (remainingSeconds / totalBreakSessionSeconds).clamp(
+      0.0,
+      1.0,
+    );
 
     return Scaffold(
       backgroundColor: backgroundGrey,
@@ -114,31 +117,50 @@ class BreakInOut extends StatelessWidget {
               // Purple Header
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(25, 60, 25, 80),
+                padding: const EdgeInsets.fromLTRB(20, 60, 15, 80),
                 color: primaryPurple,
-                child: const Column(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Time for a Break!',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    // SizedBox(height: 20,),
+                    IconButton(
+                      onPressed: () {
+                        context.pop();
+                      },
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Relax and recharge — you\'ve got up to 1 hour.',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w400,
+
+                    // 👇 Wrap column with Expanded
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Time for a Break!',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Relax and recharge — you\'ve got up to 1 hour.',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            maxLines: 2, // allow wrapping into 2 lines
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
+
               // White Body
               Expanded(
                 child: Container(
@@ -147,7 +169,9 @@ class BreakInOut extends StatelessWidget {
                   color: Theme.of(context).scaffoldBackgroundColor,
                   child: Column(
                     children: [
-                      const SizedBox(height: 130), // leave space for floating card
+                      const SizedBox(
+                        height: 130,
+                      ), // leave space for floating card
                       // --- Action Button ---
                       SizedBox(
                         width: double.infinity,
@@ -181,21 +205,23 @@ class BreakInOut extends StatelessWidget {
                             painter: _ProgressPainter(
                               progress: progress,
                               backgroundColor: cardGrey,
-                              progressColor:
-                                  Theme.of(context).colorScheme.primary,
+                              progressColor: Theme.of(
+                                context,
+                              ).colorScheme.primary,
                             ),
                             child: Center(
                               child: RichText(
                                 textAlign: TextAlign.center,
                                 text: TextSpan(
-                                  text: _formatProgressMinutes(remainingSeconds),
+                                  text: _formatProgressMinutes(
+                                    remainingSeconds,
+                                  ),
                                   style: TextStyle(
                                     fontSize: 48,
                                     fontWeight: FontWeight.w600,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color,
+                                    color: Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge?.color,
                                   ),
                                   children: <TextSpan>[
                                     TextSpan(
@@ -203,10 +229,9 @@ class BreakInOut extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 20,
                                         fontWeight: FontWeight.w500,
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.color,
+                                        color: Theme.of(
+                                          context,
+                                        ).textTheme.bodyMedium?.color,
                                       ),
                                     ),
                                   ],

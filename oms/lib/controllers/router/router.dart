@@ -28,6 +28,8 @@ class AppPath {
   static const breakInOut = "breakInOut";
   static const empClockOut = "empClockOut";
   static const empClockIn = "empClockIn";
+  static const empLeavePage = "empLeavePage";
+  static const empApplyLeaveForm = "empApplyLeaveForm";
 }
 
 class PathName {
@@ -60,4 +62,6 @@ class PathName {
   static const breakInOut = "breakInOut";
   static const empClockOut = "empClockOut";
   static const empClockIn = "empClockIn";
+  static const empLeavePage = "empLeavePage";
+  static const empApplyLeaveForm = "empApplyLeaveForm";
 }
