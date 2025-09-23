@@ -246,7 +246,7 @@ class AppGoRouter {
 
   static final _rootNavigatorKey = GlobalKey<NavigatorState>();
   static final _shellNavigatorHomeKey = GlobalKey<NavigatorState>(
-    debugLabel: _authNotifier.userRole == 'admin' ? 'home' : 'empHome',
+    debugLabel: 'home',
   );
   static final _shellNavigatorTaskKey = GlobalKey<NavigatorState>(
     debugLabel: 'task',

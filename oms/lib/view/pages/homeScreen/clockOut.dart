@@ -64,7 +64,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
                 itemCount: _employees!.length,
                 itemBuilder: (context, index) {
                   final employee = _employees![index];
-                  final isEarly = employee["status"] == "early clockout";
+                  final status = employee["status"];
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
@@ -126,9 +126,17 @@ class _ClockOutPageState extends State<ClockOutPage> {
 
                           // Show Early / On Time
                           Text(
-                            isEarly ? "Early" : "On Time",
+                            status == "early clockout"
+                                ? "Early Clockout"
+                                : status == "late clockout"
+                                ? "Overtime"
+                                : "On Time",
                             style: TextStyle(
-                              color: isEarly ? Colors.deepOrange : Colors.green,
+                              color: status == "early clockout"
+                                  ? Colors.deepOrange
+                                  : status == "late clockout"
+                                  ? Colors.yellow
+                                  : Colors.green,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
