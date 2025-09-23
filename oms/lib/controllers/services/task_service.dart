@@ -57,8 +57,8 @@ class TaskService {
       final response = await http.get(uri, headers: headers);
       final responseBody = jsonDecode(response.body);
 
-      print("Status Code: ${response.statusCode}");
-      print("Response Body: $responseBody");
+      print("My Task Status Code: ${response.statusCode}");
+      print("My Task Response Body: $responseBody");
 
       if (response.statusCode == 200 && responseBody["success"] == true) {
         return responseBody["data"] as Map<String, dynamic>;
@@ -80,7 +80,7 @@ class TaskService {
       Uri.parse("$baseUrl/api/tasks/all"),
       headers: headers,
     );
-
+    print("All Task ${response.body}");
     return jsonDecode(response.body);
   }
 

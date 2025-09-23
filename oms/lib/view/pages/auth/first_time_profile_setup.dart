@@ -1,8 +1,8 @@
-import 'dart:io';
+//import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:file_picker/file_picker.dart';
+// import 'package:image_picker/image_picker.dart';
+// import 'package:file_picker/file_picker.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/profile_service.dart';
@@ -141,11 +141,36 @@ class _FirstTimeProfileSetupScreenState
   Future<void> _requestOtp() async {
     try {
       if (_phoneController.text.length == 10) {
-        await ProfileService.sendOtp(_phoneController.text);
-        setState(() => _otpRequested = true);
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("OTP sent to your phone number.")),
+        final otp = await ProfileService.sendOtp(_phoneController.text);
+        setState(() {
+          _otpRequested = true;
+        });
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text("OTP Generated"),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text("Use this OTP to validate your number:"),
+                const SizedBox(height: 8),
+                SelectableText(
+                  otp["otp"].toString(),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue,
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Close"),
+              ),
+            ],
+          ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(

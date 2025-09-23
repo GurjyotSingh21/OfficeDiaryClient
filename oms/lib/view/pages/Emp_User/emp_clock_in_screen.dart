@@ -4,8 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:oms/view/widgets/threeBar_loading.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 
-class EmployeeClockInScreen extends StatelessWidget {
+class EmployeeClockInScreen extends StatefulWidget {
   const EmployeeClockInScreen({super.key});
+
+  @override
+  State<EmployeeClockInScreen> createState() => _EmployeeClockInScreenState();
+}
+
+class _EmployeeClockInScreenState extends State<EmployeeClockInScreen> {
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -198,14 +205,39 @@ class EmployeeClockInScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
-                "Clock In",
-                style: TextStyle(
-                  fontSize: 18,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              child: _isLoading
+                  ? const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 12),
+                        Text(
+                          "Processing...",
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    )
+                  : const Text(
+                      "Clock In",
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
             ),
           ),
         ],

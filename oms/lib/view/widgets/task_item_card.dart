@@ -2,18 +2,24 @@ import 'package:flutter/material.dart';
 
 class TaskItemCard extends StatelessWidget {
   final String title;
+  final String assignedBy;
+  final String assignedTo;
   final String description;
   final String priority;
   final DateTime? dueDate;
+  final DateTime? completedAt;
   final VoidCallback? onTap;
   final VoidCallback? onMenuTap;
 
   const TaskItemCard({
     super.key,
     required this.title,
+    required this.assignedBy,
+    required this.assignedTo,
     required this.description,
     required this.priority,
     this.dueDate,
+    this.completedAt,
     this.onTap,
     this.onMenuTap,
   });
@@ -105,19 +111,54 @@ class TaskItemCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
 
-            const SizedBox(height: 12),
-
-            // Due Date
-            if (dueDate != null)
-              Align(
-                alignment: Alignment.bottomRight,
-                child: Text(
-                  "${dueDate!.year}-${dueDate!.month.toString().padLeft(2, '0')}-${dueDate!.day.toString().padLeft(2, '0')}",
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+            const SizedBox(height: 8),
+            Text(
+              assignedBy.isNotEmpty ? "Assigned By:$assignedBy" : "",
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.normal,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    assignedTo.isNotEmpty ? "Assigned To:$assignedTo" : "",
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.normal,
+                    ),
                   ),
                 ),
-              ),
+                if (completedAt != null) ...{
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Text(
+                      "${completedAt!.year}-${completedAt!.month.toString().padLeft(2, '0')}-${completedAt!.day.toString().padLeft(2, '0')}",
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
+                      ),
+                    ),
+                  ),
+                }
+                // Due Date
+                else ...{
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Text(
+                      "${dueDate!.year}-${dueDate!.month.toString().padLeft(2, '0')}-${dueDate!.day.toString().padLeft(2, '0')}",
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
+                      ),
+                    ),
+                  ),
+                },
+              ],
+            ),
           ],
         ),
       ),

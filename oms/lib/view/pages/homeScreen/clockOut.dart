@@ -64,7 +64,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
                 itemCount: _employees!.length,
                 itemBuilder: (context, index) {
                   final employee = _employees![index];
-                  final isLate = employee["status"] == "early";
+                  final status = employee["status"];
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
@@ -115,11 +115,9 @@ class _ClockOutPageState extends State<ClockOutPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            employee["check_out"] != null
-                                ? DateFormat('hh:mm a').format(
-                                    DateTime.parse(
-                                      employee["record"]["check_out"],
-                                    ),
+                            employee["clockouttime"] != null
+                                ? DateFormat('hh:mm:ss a').format(
+                                    DateTime.parse(employee["clockouttime"]),
                                   )
                                 : "--",
                             style: const TextStyle(fontWeight: FontWeight.w500),
@@ -128,9 +126,17 @@ class _ClockOutPageState extends State<ClockOutPage> {
 
                           // Show Early / On Time
                           Text(
-                            isLate ? "On Time" : "Early",
+                            status == "early clockout"
+                                ? "Early Clockout"
+                                : status == "late clockout"
+                                ? "Overtime"
+                                : "On Time",
                             style: TextStyle(
-                              color: isLate ? Colors.green : Colors.deepOrange,
+                              color: status == "early clockout"
+                                  ? Colors.deepOrange
+                                  : status == "late clockout"
+                                  ? Colors.yellow
+                                  : Colors.green,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

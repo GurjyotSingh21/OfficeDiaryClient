@@ -1,6 +1,6 @@
-n OMS Shopcardd Server – API Documentation
+***OMS Shopcardd Server – API Documentation***
 **Base URL:** https://omsshopcarddserver-production.up.railway.app/api
-n Authentication Overview
+*Authentication Overview*
 - All protected routes require a **JWT token** in the header:
 Authorization: Bearer
 - Tokens expire after **1 day**
@@ -242,7 +242,7 @@ json
 }
 ---
 **Profile Routes**
-🧩 1. GET /api/profile
+🧩 1. GET /api/profile ✅
 Purpose: Fetch full profile details Auth: ✅ Required
 
 ✅ Sample Response
@@ -259,7 +259,7 @@ json
   "milestonePic": "https://bucket.supabase.com/user-123/award.jpg",
   "profileCompleted": true
 }
-🧩 2. POST /api/profile/complete
+🧩 2. POST /api/profile/complete ✅
 Purpose: Submit first-time profile setup Auth: ✅ Required
 
 📝 Sample Request
@@ -276,7 +276,7 @@ json
 {
   "message": "Profile completed successfully"
 }
-✏ 3. PATCH /api/profile/edit
+✏ 3. PATCH /api/profile/edit ✅
 Purpose: Update phone number, current address, or milestone photo Auth: ✅ Required
 
 📝 Sample Request
@@ -317,7 +317,7 @@ json
   "milestonePic": "https://bucket.supabase.com/user-123/award.jpg",
   "user": { ... }
 }
-📲 6. POST /api/profile/send-otp
+📲 6. POST /api/profile/send-otp ✅
 Purpose: Send OTP to phone number Auth: ✅ Required
 
 📝 Sample Request
@@ -332,7 +332,7 @@ json
 }
 🔍 OTP will be logged in backend console for now.
 
-📲 7. POST /api/profile/verify-otp
+📲 7. POST /api/profile/verify-otp ✅
 Purpose: Verify OTP for phone number Auth: ✅ Required
 
 📝 Sample Request
@@ -363,7 +363,80 @@ json
 json
 { "message": "Assignment mode updated", "mode": "manual" }
 ---
-n Attendance Routes
+**🔒 1. Block Employee** ✅
+🔧 Endpoint
+Code
+POST /api/settings/employee/block/:userId
+🔐 Access
+Requires admin role
+
+Must include valid JWT token in Authorization header
+
+📥 Request Example
+http
+POST /api/settings/employee/block/42
+Authorization: Bearer <admin_token>
+✅ Success Response
+json
+{
+  "success": true,
+  "message": "Employee blocked and logged out"
+}
+❌ Error Responses
+json
+// If not admin
+{
+  "success": false,
+  "message": "Access denied"
+}
+
+// If user already blocked or invalid
+{
+  "success": false,
+  "message": "Failed to block employee"
+}
+**🗑 2. Delete Employee** ✅
+🔧 Endpoint
+Code
+DELETE /api/settings/employee/:userId
+🔐 Access
+Requires admin role
+
+Must include valid JWT token in Authorization header
+
+📥 Request Example
+http
+DELETE /api/settings/employee/42
+Authorization: Bearer <admin_token>
+✅ Success Response
+json
+{
+  "success": true,
+  "message": "Employee deleted successfully"
+}
+❌ Error Responses
+json
+// If not admin
+{
+  "success": false,
+  "message": "Access denied"
+}
+
+// If user not found or deletion fails
+{
+  "success": false,
+  "message": "Failed to delete employee"
+}
+🔐 Login Block Behavior
+If a blocked user tries to log in:
+
+json
+{
+  "success": false,
+  "message": "Your account is blocked. Please contact admin."
+}
+---
+**Attendance Routes**
 All routes require Authorization: Bearer
 1. **Check In**✅
 POST /attendance/check-in
@@ -510,8 +583,6 @@ json
   ]
 }
 ---
-
-
 n Notes for Flutter Team
 - Use http or dio package for API calls
 - Store JWT securely using flutter_secure_storage

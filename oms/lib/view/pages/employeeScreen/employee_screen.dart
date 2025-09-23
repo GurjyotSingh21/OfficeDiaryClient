@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/controllers/router/go_router.dart';
-import 'package:oms/controllers/services/employees_list_service.dart'; //fix to use this later:
+import 'package:oms/controllers/services/employee_list_service.dart'; //fix to use this later:
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class Employee {
   final int id;
@@ -104,10 +105,11 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         final List<dynamic>? data = decoded['employees'] ?? decoded['data'];
 
         if (data != null) {
-          final fetchedEmployees =
-              data.map((e) => Employee.fromJson(e)).toList();
-          final roles =
-              fetchedEmployees.map((e) => e.role).toSet().toList()..sort();
+          final fetchedEmployees = data
+              .map((e) => Employee.fromJson(e))
+              .toList();
+          final roles = fetchedEmployees.map((e) => e.role).toSet().toList()
+            ..sort();
 
           setState(() {
             employees = List<Employee>.from(fetchedEmployees);
@@ -124,6 +126,42 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     } catch (e) {
       setState(() => isLoading = false);
       print("Error fetching employees: $e");
+    }
+  }
+
+  Future<void> blockEmployee(int userId) async {
+    try {
+      final success = await _employeeService.blockEmployee(userId);
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Employee blocked successfully")),
+        );
+        // Optionally refresh employee list
+        fetchEmployees();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to block: $e")));
+    }
+  }
+
+  final _employeeService = EmployeeListService();
+  Future<void> deleteEmployee(int userId) async {
+    try {
+      final success = await _employeeService.deleteEmployee(userId);
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Employee deleted successfully")),
+        );
+        // Optionally refresh employee list
+        setState(() => isLoading = true);
+        fetchEmployees();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to delete: $e")));
     }
   }
 
@@ -172,12 +210,15 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                         const Text(
                           "Filter by:",
                           style: TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.bold),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         TextButton(
                           onPressed: () {
                             setModalState(() {
-                              tempSortOption = 'Newest to Oldest (Newest First)';
+                              tempSortOption =
+                                  'Newest to Oldest (Newest First)';
                               tempRoleFilter = 'All';
                             });
                           },
@@ -204,17 +245,18 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                               setModalState(() => tempSortOption = newValue);
                             }
                           },
-                          items: <String>[
-                            'Newest to Oldest (Newest First)',
-                            'Alphabetical (A → Z)',
-                            'Alphabetical (Z → A)',
-                            'Role wise',
-                          ].map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
-                          }).toList(),
+                          items:
+                              <String>[
+                                'Newest to Oldest (Newest First)',
+                                'Alphabetical (A → Z)',
+                                'Alphabetical (Z → A)',
+                                'Role wise',
+                              ].map<DropdownMenuItem<String>>((String value) {
+                                return DropdownMenuItem<String>(
+                                  value: value,
+                                  child: Text(value),
+                                );
+                              }).toList(),
                         ),
                       ),
                     ),
@@ -237,8 +279,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                               setModalState(() => tempRoleFilter = newValue);
                             }
                           },
-                          items: _availableRoles
-                              .map<DropdownMenuItem<String>>((String value) {
+                          items: _availableRoles.map<DropdownMenuItem<String>>((
+                            String value,
+                          ) {
                             return DropdownMenuItem<String>(
                               value: value,
                               child: Text(value),
@@ -255,7 +298,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                             // UPDATED: "Reset All" functionality
                             onPressed: () {
                               setState(() {
-                                _activeSortOption = 'Newest to Oldest (Newest First)';
+                                _activeSortOption =
+                                    'Newest to Oldest (Newest First)';
                                 _activeRoleFilter = 'All';
                                 query = "";
                                 _searchController.clear();
@@ -302,7 +346,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     List<Employee> processedEmployees = employees.where((emp) {
       final matchesSearch =
           query.isEmpty || emp.name.toLowerCase().contains(query.toLowerCase());
-      final matchesRole = (_activeRoleFilter == "All") ||
+      final matchesRole =
+          (_activeRoleFilter == "All") ||
           (emp.role.toLowerCase() == _activeRoleFilter.toLowerCase());
       return matchesSearch && matchesRole;
     }).toList();
@@ -311,22 +356,29 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
       case 'Newest to Oldest (Newest First)':
         final originalIndices = {
           for (var i = 0; i < originalEmployees.length; i++)
-            originalEmployees[i].id: i
+            originalEmployees[i].id: i,
         };
-        processedEmployees.sort((a, b) => (originalIndices[a.id] ?? 9999)
-            .compareTo(originalIndices[b.id] ?? 9999));
+        processedEmployees.sort(
+          (a, b) => (originalIndices[a.id] ?? 9999).compareTo(
+            originalIndices[b.id] ?? 9999,
+          ),
+        );
         break;
       case 'Alphabetical (A → Z)':
         processedEmployees.sort(
-            (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
         break;
       case 'Alphabetical (Z → A)':
         processedEmployees.sort(
-            (a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
+          (a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()),
+        );
         break;
       case 'Role wise':
         processedEmployees.sort((a, b) {
-          int roleCompare = a.role.toLowerCase().compareTo(b.role.toLowerCase());
+          int roleCompare = a.role.toLowerCase().compareTo(
+            b.role.toLowerCase(),
+          );
           if (roleCompare != 0) return roleCompare;
           return a.name.toLowerCase().compareTo(b.name.toLowerCase());
         });
@@ -422,7 +474,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                   backgroundImage: (emp.imageUrl != null)
                                       ? NetworkImage(emp.imageUrl!)
                                       : null,
-                                  child: (emp.imageUrl == null ||
+                                  child:
+                                      (emp.imageUrl == null ||
                                           emp.imageUrl!.isEmpty)
                                       ? Text(
                                           _getInitials(emp.name),
@@ -448,12 +501,45 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                     if (role == 'admin')
                                       IconButton(
                                         icon: const Icon(Icons.phone),
-                                        onPressed: () {},
+                                        color: Colors.blue,
+                                        onPressed: () {
+                                          // TODO: Implement call action
+                                        },
                                       ),
                                     if (role == 'admin')
                                       IconButton(
-                                        icon: const Icon(Icons.message),
-                                        onPressed: () {},
+                                        icon: const Icon(
+                                          FontAwesomeIcons.whatsapp,
+                                        ),
+                                        color: Colors.green,
+                                        onPressed: () {
+                                          // TODO: Implement message action
+                                        },
+                                      ),
+                                    if (role == 'admin')
+                                      PopupMenuButton<String>(
+                                        onSelected: (value) {
+                                          if (value == 'delete') {
+                                            deleteEmployee(emp.id);
+                                            // Call delete employee function
+                                            print("Delete employee tapped");
+                                          } else if (value == 'block') {
+                                            blockEmployee(emp.id);
+                                            // Call block employee function
+                                            print("Block employee tapped");
+                                          }
+                                        },
+                                        itemBuilder: (context) => [
+                                          const PopupMenuItem(
+                                            value: 'delete',
+                                            child: Text('Delete Employee'),
+                                          ),
+                                          const PopupMenuItem(
+                                            value: 'block',
+                                            child: Text('Block Employee'),
+                                          ),
+                                        ],
+                                        icon: const Icon(Icons.more_vert),
                                       ),
                                   ],
                                 ),
