@@ -52,6 +52,8 @@ class AuthNotifier extends ChangeNotifier {
   bool _isLoggedIn = false;
   String? _userRole;
   Map<String, dynamic>? _user;
+  bool initialized =
+      false; //if want to revert to old splash logic remove this and fix redirect logic.
 
   bool get isLoggedIn => _isLoggedIn;
   String? get userRole => _userRole;
@@ -96,6 +98,8 @@ class AuthNotifier extends ChangeNotifier {
     } else {
       _isLoggedIn = false;
     }
+    initialized =
+        true; //if want to revert to old splash logic remove this and fix redirect logic.
     notifyListeners();
   }
 
@@ -270,42 +274,53 @@ class AppGoRouter {
       final role = _authNotifier.userRole;
       final resetRequired = _authNotifier.resetRequired;
       final profileSetup = _authNotifier.isProfileSetupDone;
-      final loggingIn = state.uri.toString() == AppPath.auth;
-      final onSplash = state.uri.toString() == AppPath.splash;
-      final onFirstReset = state.uri.toString() == AppPath.firstReset;
-      final onProfileSetup = state.uri.toString() == AppPath.profileSetup;
+      final initialized = _authNotifier.initialized;
+      //final onSplash = state.uri.toString() == AppPath.splash; //Use this for old splash screen
+      final currentPath = state.uri.toString();
+      final isOnSplash = currentPath == AppPath.splash;
+      final isOnLogin = currentPath == AppPath.auth;
+      final isOnFirstReset = currentPath == AppPath.firstReset;
+      final isOnProfileSetup = currentPath == AppPath.profileSetup;
 
-      if (onSplash) return null;
+      //if (onSplash) return null; //Use this for old splash screen
+      // 1️⃣ Stay on splash until initialization is complete
+      if (!initialized) return AppPath.splash;
 
-      if (resetRequired) {
-        // 🚨 Force user to reset password first
-        return onFirstReset ? null : AppPath.firstReset;
-      }
-      if (!isLoggedIn) {
-        return loggingIn ? null : AppPath.auth;
-      }
-      // 🎯 Logged in but profile setup not done → go to profile setup
-      if (isLoggedIn && !profileSetup && role != 'admin') {
-        return onProfileSetup ? null : AppPath.profileSetup;
-      }
-
-      if (isLoggedIn && loggingIn) {
+      // 2️⃣ After initialization, leave splash
+      if (isOnSplash) {
+        if (!isLoggedIn) return AppPath.auth;
         return role == 'admin' ? AppPath.home : AppPath.empHome;
       }
 
-      // 🚨 Role-based route protection
-      final path = state.uri.toString();
-
-      // If employee tries to open admin home
-      if (role != 'admin' && path.startsWith(AppPath.home)) {
-        return AppPath.empHome;
+      // 3️⃣ Force password reset flow
+      if (resetRequired) {
+        return isOnFirstReset ? null : AppPath.firstReset;
       }
 
-      // If admin tries to open employee home (optional, but keeps it clean)
-      if (role == 'admin' && path.startsWith(AppPath.empHome)) {
+      // 4️⃣ Handle not logged in → only allow login screen
+      if (!isLoggedIn) {
+        return isOnLogin ? null : AppPath.auth;
+      }
+
+      // 5️⃣ Handle profile setup enforcement (non-admin only)
+      if (!profileSetup && role != 'admin') {
+        return isOnProfileSetup ? null : AppPath.profileSetup;
+      }
+
+      // 6️⃣ If logged in but tries to access login, redirect to correct home
+      if (isLoggedIn && isOnLogin) {
+        return role == 'admin' ? AppPath.home : AppPath.empHome;
+      }
+
+      // 7️⃣ Role-based route enforcement
+      if (role != 'admin' && currentPath.startsWith(AppPath.home)) {
+        return AppPath.empHome;
+      }
+      if (role == 'admin' && currentPath.startsWith(AppPath.empHome)) {
         return AppPath.home;
       }
 
+      // ✅ Otherwise allow navigation
       return null;
     },
 
