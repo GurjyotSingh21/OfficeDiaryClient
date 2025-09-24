@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/go_router.dart';
@@ -30,6 +29,7 @@ class _TaskScreenState extends State<TaskScreen> {
     "In Progress": [],
     "Completed": [],
   };
+  final FocusNode _searchFocusNode = FocusNode();
 
   List<Map<String, dynamic>> taskStatuses = [];
 
@@ -39,6 +39,9 @@ class _TaskScreenState extends State<TaskScreen> {
   void initState() {
     super.initState();
     _loadRole();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _searchFocusNode.unfocus();
+    });
   }
 
   Future<String> getEmployeeById(int id) async {
@@ -143,6 +146,14 @@ class _TaskScreenState extends State<TaskScreen> {
     } finally {
       setState(() => isLoading = false);
     }
+  }
+
+  @override
+  void dispose() {
+    _searchFocusNode.dispose();
+    // UPDATED: Dispose the controller
+    _searchController.dispose();
+    super.dispose();
   }
 
   Widget _buildStatusChip(
@@ -282,6 +293,7 @@ class _TaskScreenState extends State<TaskScreen> {
                   // 🔹 Search bar
                   TextField(
                     controller: _searchController,
+                    focusNode: _searchFocusNode,
                     decoration: InputDecoration(
                       hintText: "Search Tasks",
                       prefixIcon: const Icon(Icons.search),
@@ -290,7 +302,10 @@ class _TaskScreenState extends State<TaskScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                    onTap: () => setState(() {
+                      showGrid = false;
+                    }),
+                    onTapOutside: (_) => _searchFocusNode.unfocus(),
                   ),
                   const SizedBox(height: 16),
                   TextButton.icon(
@@ -464,16 +479,11 @@ class _TaskScreenState extends State<TaskScreen> {
                                     task["completed_at"] ?? task["date"] ?? "",
                                   ),
                                   onMenuTap: () async {
-                                    const Map<String, String>
-                                    uiToBackendStatus = {
-                                      "To Do": "To-Do",
-                                      "In Progress": "In-Progress",
-                                      "Completed": "Completed",
-                                    };
-
-                                    final currentBackendStatus =
-                                        uiToBackendStatus[status] ?? status;
-                                    final taskId = task["id"] ?? task["taskId"];
+                                    final role =
+                                        AppGoRouter.authNotifier.userRole;
+                                    final taskId =
+                                        task["id"]?.toString() ??
+                                        task["taskId"]?.toString();
 
                                     if (taskId == null) {
                                       ScaffoldMessenger.of(
@@ -486,139 +496,234 @@ class _TaskScreenState extends State<TaskScreen> {
                                       return;
                                     }
 
-                                    final statuses = [
-                                      "To-Do",
-                                      "In-Progress",
-                                      "Completed",
-                                    ];
-
-                                    final newStatus = await showDialog<String>(
-                                      context: context,
-                                      builder: (context) {
-                                        return SimpleDialog(
-                                          title: const Text("Move task to"),
-                                          children: statuses.map((s) {
-                                            final isCurrent =
-                                                s == currentBackendStatus;
-                                            return SimpleDialogOption(
-                                              onPressed: isCurrent
-                                                  ? null
-                                                  : () => Navigator.pop(
-                                                      context,
-                                                      s,
-                                                    ),
-                                              child: Row(
-                                                children: [
-                                                  Text(
-                                                    s,
-                                                    style: TextStyle(
-                                                      color: isCurrent
-                                                          ? Colors.grey
-                                                          : null,
-                                                      fontStyle: isCurrent
-                                                          ? FontStyle.italic
-                                                          : FontStyle.normal,
-                                                    ),
-                                                  ),
-                                                  if (isCurrent)
-                                                    const Padding(
-                                                      padding: EdgeInsets.only(
-                                                        left: 8,
-                                                      ),
-                                                      child: Icon(
-                                                        Icons.check,
-                                                        size: 16,
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                ],
-                                              ),
-                                            );
-                                          }).toList(),
-                                        );
-                                      },
-                                    );
-
-                                    if (newStatus != null &&
-                                        newStatus != currentBackendStatus) {
-                                      // Optional confirmation for "Completed"
-                                      if (newStatus == "Completed") {
-                                        final confirm = await showDialog<bool>(
-                                          context: context,
-                                          builder: (context) => AlertDialog(
-                                            title: const Text(
-                                              "Confirm Completion",
-                                            ),
-                                            content: const Text(
-                                              "Are you sure you want to mark this task as completed?",
-                                            ),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () => Navigator.pop(
-                                                  context,
-                                                  false,
-                                                ),
-                                                child: const Text("Cancel"),
-                                              ),
-                                              ElevatedButton(
-                                                onPressed: () => Navigator.pop(
-                                                  context,
-                                                  true,
-                                                ),
-                                                child: const Text("Confirm"),
-                                              ),
-                                            ],
+                                    if (role == "admin") {
+                                      // 🗑 Delete flow
+                                      final confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text("Delete Task"),
+                                          content: const Text(
+                                            "Are you sure you want to delete this task?",
                                           ),
-                                        );
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(context, false),
+                                              child: const Text("Cancel"),
+                                            ),
+                                            ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: Colors.red,
+                                              ),
+                                              onPressed: () =>
+                                                  Navigator.pop(context, true),
+                                              child: Text(
+                                                "Delete",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
 
-                                        if (confirm != true) return;
-                                      }
-
-                                      try {
-                                        final updatedTask =
-                                            await TaskService.updateTaskStatus(
-                                              taskId,
-                                              newStatus,
-                                            );
-
-                                        if (updatedTask["status"] ==
-                                            newStatus) {
-                                          final completedAt =
-                                              updatedTask["completed_at"];
-                                          final message =
-                                              newStatus == "Completed" &&
-                                                  completedAt != null
-                                              ? "Task marked as completed on ${DateTime.parse(completedAt).toLocal()}"
-                                              : "Task moved to $newStatus";
-
+                                      if (confirm == true) {
+                                        try {
+                                          final result =
+                                              await TaskService.deleteTask(
+                                                taskId,
+                                              );
                                           ScaffoldMessenger.of(
                                             context,
                                           ).showSnackBar(
-                                            SnackBar(content: Text(message)),
-                                          );
-
-                                          await _fetchTasks(); // Refresh task board
-                                        } else {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            const SnackBar(
+                                            SnackBar(
                                               content: Text(
-                                                "Unexpected response. Task status not updated.",
+                                                result["message"] ??
+                                                    "Task deleted",
+                                              ),
+                                            ),
+                                          );
+                                          await _fetchTasks(); // 🔄 Refresh task board
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                "Error deleting task: $e",
                                               ),
                                             ),
                                           );
                                         }
-                                      } catch (e) {
+                                      }
+                                    } else {
+                                      const Map<String, String>
+                                      uiToBackendStatus = {
+                                        "To Do": "To-Do",
+                                        "In Progress": "In-Progress",
+                                        "Completed": "Completed",
+                                      };
+
+                                      final currentBackendStatus =
+                                          uiToBackendStatus[status] ?? status;
+                                      final taskId =
+                                          task["id"] ?? task["taskId"];
+
+                                      if (taskId == null) {
                                         ScaffoldMessenger.of(
                                           context,
                                         ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              "Error updating task status: $e",
-                                            ),
+                                          const SnackBar(
+                                            content: Text("Task ID not found."),
                                           ),
                                         );
+                                        return;
+                                      }
+
+                                      final statuses = [
+                                        "To-Do",
+                                        "In-Progress",
+                                        "Completed",
+                                      ];
+
+                                      final newStatus =
+                                          await showDialog<String>(
+                                            context: context,
+                                            builder: (context) {
+                                              return SimpleDialog(
+                                                title: const Text(
+                                                  "Move task to",
+                                                ),
+                                                children: statuses.map((s) {
+                                                  final isCurrent =
+                                                      s == currentBackendStatus;
+                                                  return SimpleDialogOption(
+                                                    onPressed: isCurrent
+                                                        ? null
+                                                        : () => Navigator.pop(
+                                                            context,
+                                                            s,
+                                                          ),
+                                                    child: Row(
+                                                      children: [
+                                                        Text(
+                                                          s,
+                                                          style: TextStyle(
+                                                            color: isCurrent
+                                                                ? Colors.grey
+                                                                : null,
+                                                            fontStyle: isCurrent
+                                                                ? FontStyle
+                                                                      .italic
+                                                                : FontStyle
+                                                                      .normal,
+                                                          ),
+                                                        ),
+                                                        if (isCurrent)
+                                                          const Padding(
+                                                            padding:
+                                                                EdgeInsets.only(
+                                                                  left: 8,
+                                                                ),
+                                                            child: Icon(
+                                                              Icons.check,
+                                                              size: 16,
+                                                              color:
+                                                                  Colors.grey,
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                }).toList(),
+                                              );
+                                            },
+                                          );
+
+                                      if (newStatus != null &&
+                                          newStatus != currentBackendStatus) {
+                                        // Optional confirmation for "Completed"
+                                        if (newStatus == "Completed") {
+                                          final confirm = await showDialog<bool>(
+                                            context: context,
+                                            builder: (context) => AlertDialog(
+                                              title: const Text(
+                                                "Confirm Completion",
+                                              ),
+                                              content: const Text(
+                                                "Are you sure you want to mark this task as completed?",
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () =>
+                                                      Navigator.pop(
+                                                        context,
+                                                        false,
+                                                      ),
+                                                  child: const Text("Cancel"),
+                                                ),
+                                                ElevatedButton(
+                                                  onPressed: () =>
+                                                      Navigator.pop(
+                                                        context,
+                                                        true,
+                                                      ),
+                                                  child: const Text("Confirm"),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+
+                                          if (confirm != true) return;
+                                        }
+
+                                        try {
+                                          final updatedTask =
+                                              await TaskService.updateTaskStatus(
+                                                taskId,
+                                                newStatus,
+                                              );
+
+                                          if (updatedTask["status"] ==
+                                              newStatus) {
+                                            final completedAt =
+                                                updatedTask["completed_at"];
+                                            final message =
+                                                newStatus == "Completed" &&
+                                                    completedAt != null
+                                                ? "Task marked as completed on ${DateTime.parse(completedAt).toLocal()}"
+                                                : "Task moved to $newStatus";
+
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(content: Text(message)),
+                                            );
+
+                                            await _fetchTasks(); // Refresh task board
+                                          } else {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  "Unexpected response. Task status not updated.",
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                "Error updating task status: $e",
+                                              ),
+                                            ),
+                                          );
+                                        }
                                       }
                                     }
                                   },

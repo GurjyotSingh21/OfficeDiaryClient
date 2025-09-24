@@ -359,8 +359,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
             originalEmployees[i].id: i,
         };
         processedEmployees.sort(
-          (a, b) => (originalIndices[a.id] ?? 9999).compareTo(
-            originalIndices[b.id] ?? 9999,
+          (a, b) => (originalIndices[b.id] ?? 9999).compareTo(
+            originalIndices[a.id] ?? 9999,
           ),
         );
         break;

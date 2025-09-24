@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:oms/controllers/router/go_router.dart';
 
 class TaskItemCard extends StatelessWidget {
   final String title;
@@ -41,6 +42,7 @@ class TaskItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = _priorityColor(context);
+    final role = AppGoRouter.authNotifier.userRole;
 
     return GestureDetector(
       onTap: onTap,
@@ -94,7 +96,9 @@ class TaskItemCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 InkWell(
                   onTap: onMenuTap,
-                  child: const Icon(Icons.more_vert, size: 20),
+                  child: role == 'admin'
+                      ? Icon(Icons.delete_outline, size: 20, color: Colors.red)
+                      : Icon(Icons.more_vert, size: 20),
                 ),
               ],
             ),
