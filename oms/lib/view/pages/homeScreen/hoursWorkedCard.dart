@@ -1,5 +1,5 @@
-// NEW: Hours Worked Card Widget
 import 'package:flutter/material.dart';
+import 'package:oms/controllers/services/attendance_service.dart';
 import 'package:oms/model/hours_worked_data.dart';
 
 class HoursWorkedCard extends StatefulWidget {
@@ -10,20 +10,58 @@ class HoursWorkedCard extends StatefulWidget {
 }
 
 class _HoursWorkedCardState extends State<HoursWorkedCard> {
-  String _selectedOption = 'This Week';
+  String _selectedOption = 'Today';
+  bool _isLoading = false;
+  String? _errorMessage;
 
-  // Sample data for the list
-  final List<HoursWorkedData> _hoursData = [
-    HoursWorkedData(employeeName: "User 1", hoursWorked: 40),
-    HoursWorkedData(employeeName: "User 2", hoursWorked: 20),
-    HoursWorkedData(employeeName: "User 3", hoursWorked: 38),
-    HoursWorkedData(employeeName: "User 4", hoursWorked: 37),
-    HoursWorkedData(employeeName: "User 5", hoursWorked: 37),
-    HoursWorkedData(employeeName: "User 6", hoursWorked: 35),
-    HoursWorkedData(employeeName: "User 7", hoursWorked: 32),
-    HoursWorkedData(employeeName: "User 8", hoursWorked: 31),
-    HoursWorkedData(employeeName: "User 9", hoursWorked: 20),
-  ];
+  List<HoursWorkedData> _hoursData = [];
+
+  final Map<String, String> _periodMap = {
+    'Today': 'today',
+    'This Week': 'week',
+    'This Month': 'month',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchData(); // load default
+  }
+
+  Future<void> _fetchData() async {
+    final period = _periodMap[_selectedOption] ?? 'week';
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      // ✅ Call the service method instead of writing API logic here
+      final summary = await AttendanceService().getAdminWorkedHours(period);
+
+      setState(() {
+        _hoursData = summary
+            .map(
+              (item) => HoursWorkedData(
+                employeeName: item['name'],
+                hoursWorked:
+                    double.tryParse(item['hours'].toString())?.toInt() ?? 0,
+              ),
+            )
+            .toList();
+
+        _hoursData.sort((a, b) => b.hoursWorked.compareTo(a.hoursWorked));
+      });
+    } catch (e) {
+      setState(() {
+        _errorMessage = "Error: $e";
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,27 +100,17 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                       Icons.keyboard_arrow_down,
                       color: theme.iconTheme.color,
                     ),
-                    items:
-                        <String>[
-                          'Today',
-                          'Yesterday',
-                          'This Week',
-                          'This Month',
-                          'Custom Date',
-                        ].map((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(
-                              value,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          );
-                        }).toList(),
+                    items: _periodMap.keys.map((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value, style: theme.textTheme.bodyMedium),
+                      );
+                    }).toList(),
                     onChanged: (String? newValue) {
-                      setState(() {
-                        _selectedOption = newValue!;
-                        // TODO: fetch new data
-                      });
+                      if (newValue != null) {
+                        setState(() => _selectedOption = newValue);
+                        _fetchData();
+                      }
                     },
                   ),
                 ),
@@ -90,66 +118,82 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
             ],
           ),
           const SizedBox(height: 20),
-          // List of employees and their hours
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: _hoursData.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
-            itemBuilder: (context, index) {
-              final data = _hoursData[index];
-              return Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    backgroundImage: const NetworkImage(
-                      "https://tse2.mm.bing.net/th/id/OIP.tHkKufBAhVbvD4o38lCb-wHaNK?cb=thfvnext&w=720&h=1280&rs=1&pid=ImgDetMain&o=7&rm=3",
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: CustomProgressBar(
-                      value: data.hoursWorked,
-                      maxValue: data.totalHours,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    '${data.hoursWorked}h',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: theme.textTheme.bodyMedium?.color?.withValues(
-                        alpha: 0.7,
+
+          // Body
+          if (_isLoading)
+            const Center(child: CircularProgressIndicator())
+          else if (_errorMessage != null)
+            Center(
+              child: Text(
+                _errorMessage!,
+                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.red),
+              ),
+            )
+          else
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _hoursData.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 16),
+              itemBuilder: (context, index) {
+                final data = _hoursData[index];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 👤 Employee name
+                    Text(
+                      data.employeeName,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 20),
-          // Load More button
-          TextButton(
-            onPressed: () {
-              // TODO: load more
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Load More', style: theme.textTheme.bodyMedium),
-                const SizedBox(width: 4),
-                Icon(Icons.add, size: 16, color: theme.iconTheme.color),
-              ],
+                    const SizedBox(height: 8),
+
+                    // Progress bar + hours in a row
+                    Row(
+                      children: [
+                        // CircleAvatar(
+                        //   radius: 20,
+                        //   backgroundColor:
+                        //       theme.colorScheme.surfaceContainerHighest,
+                        //   backgroundImage: const NetworkImage(
+                        //     "https://tse2.mm.bing.net/th/id/OIP.tHkKufBAhVbvD4o38lCb-wHaNK?cb=thfvnext&w=720&h=1280&rs=1&pid=ImgDetMain&o=7&rm=3",
+                        //   ),
+                        // ),
+                        Expanded(
+                          child: CustomProgressBar(
+                            value: data.hoursWorked,
+                            maxValue: _selectedOption == 'Today'
+                                ? 8
+                                : _selectedOption == 'This Week'
+                                ? 48
+                                : 170,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          '${data.hoursWorked}h',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: theme.textTheme.bodyMedium?.color
+                                ?.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
             ),
-          ),
+
+          const SizedBox(height: 20),
         ],
       ),
     );
   }
 }
 
-// NEW: Custom Progress Bar Widget
+// Custom Progress Bar
 class CustomProgressBar extends StatelessWidget {
   final int value;
   final int maxValue;

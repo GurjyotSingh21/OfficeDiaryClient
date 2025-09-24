@@ -19,11 +19,19 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   String? _taskPriority;
 
   List<Employee> employees = [];
+  final FocusNode _titleFocusNode = FocusNode();
+  final FocusNode _descFocusNode = FocusNode();
 
   @override
   void initState() {
     super.initState();
     _loadEmployees();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _titleFocusNode.unfocus();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _descFocusNode.unfocus();
+    });
   }
 
   Future<void> _loadEmployees() async {
@@ -54,6 +62,16 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       _selectedDate != null &&
       _selectedEmployee != null &&
       _taskPriority != null;
+
+  @override
+  void dispose() {
+    _titleFocusNode.dispose();
+    _descFocusNode.dispose();
+    // UPDATED: Dispose the controller
+    _titleController.dispose();
+    _descController.dispose();
+    super.dispose();
+  }
 
   void _submitTask() {
     if (_isFormValid) {
@@ -111,19 +129,21 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               // 🔹 Task Title
               TextField(
                 controller: _titleController,
+                focusNode: _titleFocusNode,
                 decoration: InputDecoration(
                   labelText: "Task Title",
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                onTapOutside: (event) => FocusScope.of(context).unfocus(),
+                onTapOutside: (_) => _titleFocusNode.unfocus(),
               ),
               const SizedBox(height: 16),
 
               // 🔹 Task Description
               TextField(
                 controller: _descController,
+                focusNode: _descFocusNode,
                 maxLines: null, // expands with content
                 minLines: 4,
                 decoration: InputDecoration(
@@ -133,7 +153,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                onTapOutside: (event) => FocusScope.of(context).unfocus(),
+                onTapOutside: (_) => _descFocusNode.unfocus(),
               ),
               const SizedBox(height: 16),
 
@@ -184,6 +204,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 ),
                 onChanged: (value) {
                   setState(() => _selectedEmployee = value);
+                  FocusScope.of(context).unfocus();
                 },
               ),
 
