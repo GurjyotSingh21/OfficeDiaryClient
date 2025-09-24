@@ -1,6 +1,5 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:oms/controllers/router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class BreakService {
@@ -9,11 +8,10 @@ class BreakService {
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
-  //Break Start Api
+  // Break Start API
   Future<Map<String, dynamic>> breakEmployee() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
       final response = await http.post(
         Uri.parse("$baseUrl/api/breaks/start"),
         headers: {
@@ -25,20 +23,21 @@ class BreakService {
       if (response.statusCode == 200) {
         print("Status of break start: ${response.statusCode}");
         print("Body of the break start: ${response.body}");
-        return json.decode(response.body);
+        return json.decode(response.body) as Map<String, dynamic>;
       } else {
-        throw Exception("Failed: ${response.body}");
+        print("Failed break start: ${response.statusCode} ${response.body}");
+        throw Exception("Failed break start: ${response.statusCode} ${response.body}");
       }
     } catch (e) {
+      print("Error during break start: $e");
       throw Exception("Error during break start: $e");
     }
   }
 
-  //Break End Api
+  // Break End API
   Future<Map<String, dynamic>> breakEndEmployee() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
       final response = await http.post(
         Uri.parse("$baseUrl/api/breaks/end"),
         headers: {
@@ -50,21 +49,21 @@ class BreakService {
       if (response.statusCode == 200) {
         print("Status of break end: ${response.statusCode}");
         print("Body of the break end: ${response.body}");
-        return json.decode(response.body);
+        return json.decode(response.body) as Map<String, dynamic>;
       } else {
-        throw Exception("Failed: ${response.body}");
+        print("Failed break end: ${response.statusCode} ${response.body}");
+        throw Exception("Failed break end: ${response.statusCode} ${response.body}");
       }
     } catch (e) {
+      print("Error during break end: $e");
       throw Exception("Error during break end: $e");
     }
   }
 
-  //Get All Breaks Api
+  // Admin: Get All Breaks
   Future<List<Map<String, dynamic>>> getAllBreaks() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
-
       final response = await http.get(
         Uri.parse("$baseUrl/api/breaks/admin/usage"),
         headers: {
@@ -75,27 +74,21 @@ class BreakService {
 
       if (response.statusCode == 200) {
         final body = json.decode(response.body);
-        print("The getAllBreaks response body: $body");
-
         if (body["success"] == true) {
           return List<Map<String, dynamic>>.from(body["data"]);
         }
       }
-      print("Status: ${response.statusCode}");
-      print("Body: ${response.body}");
       return [];
     } catch (e) {
-      print("Error fetching employees: $e");
       return [];
     }
   }
 
-  //Break Time Remaining Api
-  Future<List<Map<String, dynamic>>> getUserRemainingBreakTiming() async {
+  // Break Time Remaining API
+  // Returns a Map {'used': <minutes>, 'remaining': <minutes>} for current user
+  Future<Map<String, dynamic>> getUserRemainingBreakTimingMap() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
-
       final response = await http.get(
         Uri.parse("$baseUrl/api/breaks/remaining"),
         headers: {
@@ -106,18 +99,20 @@ class BreakService {
 
       if (response.statusCode == 200) {
         final body = json.decode(response.body);
-        print("The getUserRemainingBreakTiming response body: $body");
-
         if (body["success"] == true) {
-          return List<Map<String, dynamic>>.from(body["usage"]);
+          // Some APIs return used/remaining at root; handle both structures gracefully
+          final used = body["used"] ?? body["usage"]?["used"];
+          final remaining = body["remaining"] ?? body["usage"]?["remaining"];
+          return {
+            'used': used ?? 0,
+            'remaining': remaining ?? 0,
+            'raw': body,
+          };
         }
       }
-      print("Status: ${response.statusCode}");
-      print("Body: ${response.body}");
-      return [];
+      return {'used': 0, 'remaining': 0, 'raw': response.body};
     } catch (e) {
-      print("Error fetching remaining break timing: $e");
-      return [];
+      return {'used': 0, 'remaining': 0, 'error': e.toString()};
     }
   }
 }
