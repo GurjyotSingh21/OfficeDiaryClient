@@ -119,10 +119,10 @@
 //     );
 //   }
 // }
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/services/task_service.dart';
+import 'package:oms/view/pages/taskScreen/task_screen.dart';
 
 class AddTaskDetailsScreen extends StatelessWidget {
   final String title;
@@ -240,7 +240,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
                               content: Text("Task assigned successfully!"),
                             ),
                           );
-                          context.go('/task');
+                          context.push('/task');
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(

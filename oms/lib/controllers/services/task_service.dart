@@ -84,6 +84,35 @@ class TaskService {
     return jsonDecode(response.body);
   }
 
+  // Delete Task (By Admin)
+  static Future<Map<String, dynamic>> deleteTask(String taskId) async {
+    try {
+      final headers = await _getHeaders();
+
+      final response = await http.delete(
+        Uri.parse("$baseUrl/api/tasks/$taskId"),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        // ✅ Success case
+        return jsonDecode(response.body);
+      } else if (response.statusCode == 404) {
+        // ❌ Task not found
+        return {"success": false, "message": "Task not found"};
+      } else {
+        // 🚨 Other errors
+        return {
+          "success": false,
+          "message": "Failed to delete task (code: ${response.statusCode})",
+          "details": jsonDecode(response.body),
+        };
+      }
+    } catch (e) {
+      return {"success": false, "message": "Error deleting task: $e"};
+    }
+  }
+
   //Update Task Status Api
   static Future<Map<String, dynamic>> updateTaskStatus(
     int taskId,
