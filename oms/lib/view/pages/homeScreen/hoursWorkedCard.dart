@@ -36,7 +36,6 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
     });
 
     try {
-      // ✅ Call the service method instead of writing API logic here
       final summary = await AttendanceService().getAdminWorkedHours(period);
 
       setState(() {

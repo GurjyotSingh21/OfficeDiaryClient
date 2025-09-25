@@ -75,9 +75,7 @@ class _EmployeeClockInScreenState extends State<EmployeeClockInScreen> {
       width: double.infinity,
       height: 220,
       padding: const EdgeInsets.only(top: 50, left: 16, right: 16),
-      decoration: const BoxDecoration(
-        color: Color(0xFF4838D1),
-      ),
+      decoration: const BoxDecoration(color: Color(0xFF4838D1)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -176,7 +174,7 @@ class _EmployeeClockInScreenState extends State<EmployeeClockInScreen> {
                             isSuccess: true,
                             title: "Clock-In Successful!",
                             message:
-                                "You're all set! Your clock-in was successful. Heading over to your dashboard to see your assigned tasks.",
+                                "Your clock-in was successful. Heading over to your dashboard to see your assigned tasks.",
                           );
                         }
                       } catch (e) {
@@ -211,8 +209,9 @@ class _EmployeeClockInScreenState extends State<EmployeeClockInScreen> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         ),
                         SizedBox(width: 12),
@@ -373,7 +372,7 @@ class _EmployeeClockInScreenState extends State<EmployeeClockInScreen> {
 
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          height: 316,
+          height: 275,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -385,8 +384,10 @@ class _EmployeeClockInScreenState extends State<EmployeeClockInScreen> {
               const SizedBox(height: 16),
               Text(
                 title,
-                style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -397,10 +398,9 @@ class _EmployeeClockInScreenState extends State<EmployeeClockInScreen> {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 40),
               const ThreeBarLoading(),
-              const SizedBox(height: 30),
-              const Spacer()
+              const Spacer(),
             ],
           ),
         );
