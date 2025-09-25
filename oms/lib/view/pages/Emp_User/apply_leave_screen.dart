@@ -650,7 +650,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       onChanged: onChanged,
       validator: (val) => (val == null || val.isEmpty) ? 'Required' : null,
       items: items

@@ -190,7 +190,7 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w500,
                                 color:
-                                    theme.textTheme.bodyMedium?.color?.withOpacity(0.7),
+                                    theme.textTheme.bodyMedium?.color?.withValues(alpha:0.7),
                               ),
                             ),
                           ],
@@ -236,7 +236,7 @@ class CustomProgressBar extends StatelessWidget {
     return Container(
       height: 8,
       decoration: BoxDecoration(
-        color: theme.dividerColor.withOpacity(0.3),
+        color: theme.dividerColor.withValues(alpha:0.3),
         borderRadius: BorderRadius.circular(4),
       ),
       child: ClipRRect(

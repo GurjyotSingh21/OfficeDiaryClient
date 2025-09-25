@@ -31,7 +31,7 @@ class SignUpScreen extends StatelessWidget {
                       'Welcome',
                       style: textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: colorScheme.onBackground,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 8),

@@ -82,7 +82,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     style: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.resolveWith<Color>(
+                      backgroundColor: WidgetStateProperty.resolveWith<Color>(
                         (state) => theme.colorScheme.primary,
                       ),
                     ),
@@ -99,7 +99,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     style: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.resolveWith<Color>(
+                      backgroundColor: WidgetStateProperty.resolveWith<Color>(
                         (state) => theme.colorScheme.primary,
                       ),
                     ),
