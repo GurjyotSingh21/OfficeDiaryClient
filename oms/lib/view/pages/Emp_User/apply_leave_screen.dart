@@ -192,22 +192,62 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   }
 
   Future<void> _selectDate(BuildContext context, bool isStartDate) async {
+    final DateTime now = DateTime.now();
+
+    
+    final DateTime initialDate = isStartDate
+        ? now
+        : (_startDate ?? now);
+
+    final DateTime firstDate = isStartDate
+        ? now
+        : (_startDate ?? now);
+
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: now.add(const Duration(days: 365)),
     );
 
     if (picked != null) {
       setState(() {
         final formattedDate = DateFormat('yyyy-MM-dd').format(picked);
+
         if (isStartDate) {
           _startDate = picked;
           _startDateController.text = formattedDate;
+
+          
+          if (_endDate != null && _endDate!.isBefore(picked)) {
+            _endDate = null;
+            _endDateController.clear();
+          }
         } else {
-          _endDate = picked;
-          _endDateController.text = formattedDate;
+          
+          if (_startDate == null) {
+            _startDate = now;
+            _startDateController.text = DateFormat('yyyy-MM-dd').format(now);
+          }
+
+          
+          if (picked.isAtSameMomentAs(
+            DateTime(_startDate!.year, _startDate!.month, _startDate!.day),
+          )) {
+            _endDate = DateTime(
+              picked.year,
+              picked.month,
+              picked.day,
+              23,
+              59,
+              59,
+              999,
+            );
+          } else {
+            _endDate = picked;
+          }
+
+          _endDateController.text = DateFormat('yyyy-MM-dd').format(_endDate!);
         }
       });
     }
