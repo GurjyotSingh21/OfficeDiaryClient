@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:oms/controllers/router/go_router.dart';
+import 'package:oms/controllers/services/leave_service.dart';
 
 class ApplyLeaveScreen extends StatefulWidget {
   const ApplyLeaveScreen({super.key});
@@ -23,6 +24,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   final descController = TextEditingController();
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
+  final _departmentController = TextEditingController();
 
   String selectedDept = '';
   DateTime? _startDate;
@@ -41,6 +43,8 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     print("The User is ${auth.user}");
     print("The User email is ${auth.user?['email']}");
     nameController.text = auth.user?['name'] ?? '';
+    _departmentController.text = auth.user?['role'] ?? '';
+    LeaveService().getLeaveByEmpId();
   }
 
   @override
@@ -50,6 +54,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     descController.dispose();
     _startDateController.dispose();
     _endDateController.dispose();
+    _departmentController.dispose();
     super.dispose();
   }
 
@@ -416,11 +421,16 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                 ),
                 const SizedBox(height: 18),
                 _buildLabel("Which Department"),
-                _buildDropdown(
-                  value: selectedDept.isEmpty ? null : selectedDept,
-                  hint: 'Select department',
-                  items: departments,
-                  onChanged: (val) => setState(() => selectedDept = val!),
+                // _buildDropdown(
+                //   value: selectedDept.isEmpty ? null : selectedDept,
+                //   hint: 'Select department',
+                //   items: departments,
+                //   onChanged: (val) => setState(() => selectedDept = val!),
+                // ),
+                 _buildInputField(
+                  controller: _departmentController,
+                  hint: "Department",
+                  readOnly: true,
                 ),
                 const SizedBox(height: 18),
                 _buildLabel("Attach Files/Images (Optional)"),
@@ -603,9 +613,11 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   Widget _buildInputField({
     required TextEditingController controller,
     required String hint,
+    bool readOnly = false,
   }) {
     return TextFormField(
       controller: controller,
+      readOnly: readOnly,
       validator: (val) =>
           (val == null || val.trim().isEmpty) ? 'Required' : null,
       decoration: InputDecoration(
@@ -614,6 +626,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           horizontal: 14,
           vertical: 12,
         ),
+        
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         isDense: true,
       ),
@@ -650,7 +663,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      initialValue: value,
+      value: value,
       onChanged: onChanged,
       validator: (val) => (val == null || val.isEmpty) ? 'Required' : null,
       items: items
