@@ -68,8 +68,7 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
   void _showMore() {
     setState(() {
       // **FIX**: Increase visible count, but not beyond the total list length
-      _visibleItemCount =
-          math.min(_visibleItemCount + 5, _hoursData.length);
+      _visibleItemCount = math.min(_visibleItemCount + 5, _hoursData.length);
     });
   }
 
@@ -140,12 +139,12 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
               ),
             )
           else if (_hoursData.isEmpty)
-             Center(
-               child: Text(
+            Center(
+              child: Text(
                 'No data available.',
                 style: theme.textTheme.bodyMedium,
-                           ),
-             )
+              ),
+            )
           else
             // **FIX**: Wrap ListView and Button in a Column
             Column(
@@ -180,8 +179,8 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                                 maxValue: _selectedOption == 'Today'
                                     ? 8
                                     : _selectedOption == 'This Week'
-                                        ? 48
-                                        : 170,
+                                    ? 48
+                                    : 170,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -189,8 +188,8 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                               '${data.hoursWorked}h',
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w500,
-                                color:
-                                    theme.textTheme.bodyMedium?.color?.withValues(alpha:0.7),
+                                color: theme.textTheme.bodyMedium?.color
+                                    ?.withValues(alpha: 0.7),
                               ),
                             ),
                           ],
@@ -236,7 +235,7 @@ class CustomProgressBar extends StatelessWidget {
     return Container(
       height: 8,
       decoration: BoxDecoration(
-        color: theme.dividerColor.withValues(alpha:0.3),
+        color: theme.dividerColor.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(4),
       ),
       child: ClipRRect(

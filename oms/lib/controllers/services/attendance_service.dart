@@ -162,9 +162,7 @@ class AttendanceService {
     final token = await _storage.read(key: 'jwt_token');
 
     final response = await http.get(
-      Uri.parse(
-        'https://omsshopcarddserver-production.up.railway.app/api/attendance/admin/summary?period=$period',
-      ),
+      Uri.parse('$baseUrl/api/attendance/admin/summary?period=$period'),
       headers: {
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
@@ -173,12 +171,10 @@ class AttendanceService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      print(data);
+      print("Hours Worked Response: $data");
       return data['summary'] ?? [];
     } else {
-      throw Exception(
-        "Failed to fetch admin worked hours: ${response.statusCode}",
-      );
+      throw Exception("Failed to fetch hours worked: ${response.statusCode}");
     }
   }
 }
