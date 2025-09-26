@@ -300,14 +300,14 @@ class BreakInOut extends StatelessWidget {
   String _formatTime(int seconds) {
     final minutes = (seconds / 60).floor();
     final secs = (seconds % 60).toString().padLeft(2, '0');
-    return "$minutes:${secs} min";
+    return "$minutes:$secs min";
   }
 
   String _formatRemainingTime(int seconds) {
     if (seconds <= 0) return '0:00 min left';
     final minutes = (seconds / 60).floor();
     final secs = (seconds % 60).toString().padLeft(2, '0');
-    return '$minutes:${secs} min left';
+    return '$minutes:$secs min left';
   }
 
   @override

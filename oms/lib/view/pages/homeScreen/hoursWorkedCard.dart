@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 import 'package:oms/model/hours_worked_data.dart';
@@ -15,6 +16,7 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
   String? _errorMessage;
 
   List<HoursWorkedData> _hoursData = [];
+  int _visibleItemCount = 5; // Controls how many items are visible
 
   final Map<String, String> _periodMap = {
     'Today': 'today',
@@ -33,6 +35,7 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _visibleItemCount = 5; // **FIX**: Reset to 5 on every new data fetch
     });
 
     try {
@@ -60,6 +63,14 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
         _isLoading = false;
       });
     }
+  }
+
+  void _showMore() {
+    setState(() {
+      // **FIX**: Increase visible count, but not beyond the total list length
+      _visibleItemCount =
+          math.min(_visibleItemCount + 5, _hoursData.length);
+    });
   }
 
   @override
@@ -128,71 +139,87 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                 style: theme.textTheme.bodyMedium?.copyWith(color: Colors.red),
               ),
             )
+          else if (_hoursData.isEmpty)
+             Center(
+               child: Text(
+                'No data available.',
+                style: theme.textTheme.bodyMedium,
+                           ),
+             )
           else
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _hoursData.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 16),
-              itemBuilder: (context, index) {
-                final data = _hoursData[index];
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 👤 Employee name
-                    Text(
-                      data.employeeName,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Progress bar + hours in a row
-                    Row(
+            // **FIX**: Wrap ListView and Button in a Column
+            Column(
+              children: [
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  // **FIX**: Limit the item count to the visible number
+                  itemCount: math.min(_hoursData.length, _visibleItemCount),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 16),
+                  itemBuilder: (context, index) {
+                    final data = _hoursData[index];
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // CircleAvatar(
-                        //   radius: 20,
-                        //   backgroundColor:
-                        //       theme.colorScheme.surfaceContainerHighest,
-                        //   backgroundImage: const NetworkImage(
-                        //     "https://tse2.mm.bing.net/th/id/OIP.tHkKufBAhVbvD4o38lCb-wHaNK?cb=thfvnext&w=720&h=1280&rs=1&pid=ImgDetMain&o=7&rm=3",
-                        //   ),
-                        // ),
-                        Expanded(
-                          child: CustomProgressBar(
-                            value: data.hoursWorked,
-                            maxValue: _selectedOption == 'Today'
-                                ? 8
-                                : _selectedOption == 'This Week'
-                                ? 48
-                                : 170,
+                        // 👤 Employee name
+                        Text(
+                          data.employeeName,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Text(
-                          '${data.hoursWorked}h',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color: theme.textTheme.bodyMedium?.color
-                                ?.withValues(alpha: 0.7),
-                          ),
+                        const SizedBox(height: 8),
+
+                        // Progress bar + hours in a row
+                        Row(
+                          children: [
+                            Expanded(
+                              child: CustomProgressBar(
+                                value: data.hoursWorked,
+                                maxValue: _selectedOption == 'Today'
+                                    ? 8
+                                    : _selectedOption == 'This Week'
+                                        ? 48
+                                        : 170,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              '${data.hoursWorked}h',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color:
+                                    theme.textTheme.bodyMedium?.color?.withValues(alpha:0.7),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
-                );
-              },
-            ),
+                    );
+                  },
+                ),
 
-          const SizedBox(height: 20),
+                // **FIX**: Conditionally show the "Show More" button
+                if (_visibleItemCount < _hoursData.length)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16.0),
+                    child: Center(
+                      child: OutlinedButton(
+                        onPressed: _showMore,
+                        child: const Text('Show More'),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
     );
   }
 }
 
-// Custom Progress Bar
+// Custom Progress Bar (No changes needed here)
 class CustomProgressBar extends StatelessWidget {
   final int value;
   final int maxValue;
@@ -203,23 +230,21 @@ class CustomProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    double progress = value / maxValue;
+    double progress = (value > 0 && maxValue > 0) ? (value / maxValue) : 0;
     progress = progress.clamp(0, 1);
 
     return Container(
       height: 8,
       decoration: BoxDecoration(
-        color: theme.dividerColor.withValues(alpha: 0.3),
+        color: theme.dividerColor.withValues(alpha:0.3),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: FractionallySizedBox(
-        alignment: Alignment.centerLeft,
-        widthFactor: progress,
-        child: Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(4),
-          ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: LinearProgressIndicator(
+          value: progress,
+          backgroundColor: Colors.transparent,
+          valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
         ),
       ),
     );

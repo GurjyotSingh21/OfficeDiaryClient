@@ -500,6 +500,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                   children: [
                                     if (role == 'admin')
                                       IconButton(
+                                        tooltip: "Call",
                                         icon: const Icon(Icons.phone),
                                         color: Colors.blue,
                                         onPressed: () {
@@ -508,6 +509,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                       ),
                                     if (role == 'admin')
                                       IconButton(
+                                        tooltip: "Whatsapp Message",
                                         icon: const Icon(
                                           FontAwesomeIcons.whatsapp,
                                         ),
@@ -518,28 +520,102 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                       ),
                                     if (role == 'admin')
                                       PopupMenuButton<String>(
-                                        onSelected: (value) {
-                                          if (value == 'delete') {
-                                            deleteEmployee(emp.id);
-                                            // Call delete employee function
-                                            print("Delete employee tapped");
-                                          } else if (value == 'block') {
-                                            blockEmployee(emp.id);
-                                            // Call block employee function
-                                            print("Block employee tapped");
+                                        tooltip: 'Admin Actions',
+                                        icon: const Icon(Icons.more_vert),
+                                        onSelected: (value) async {
+                                          // Show confirmation dialog for critical actions
+                                          bool?
+                                          confirmed = await showDialog<bool>(
+                                            context: context,
+                                            builder: (context) => AlertDialog(
+                                              title: Text(
+                                                '${value == 'delete' ? 'Delete' : 'Block'} Employee',
+                                              ),
+                                              content: Text(
+                                                'Are you sure you want to ${value == 'delete' ? 'delete' : 'block'} employee ${emp.name}?',
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.of(
+                                                    context,
+                                                  ).pop(false), // Cancel
+                                                  child: const Text('Cancel'),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () => Navigator.of(
+                                                    context,
+                                                  ).pop(true), // Confirm
+                                                  child: Text(
+                                                    value == 'delete'
+                                                        ? 'Delete'
+                                                        : 'Block',
+                                                    style: TextStyle(
+                                                      color: value == 'delete'
+                                                          ? Colors.red
+                                                          : Colors.orange,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+
+                                          if (confirmed == true) {
+                                            if (value == 'delete') {
+                                              deleteEmployee(emp.id);
+                                              ScaffoldMessenger.of(context);
+                                            } else if (value == 'block') {
+                                              blockEmployee(emp.id);
+                                              ScaffoldMessenger.of(context);
+                                            }
                                           }
                                         },
                                         itemBuilder: (context) => [
                                           const PopupMenuItem(
                                             value: 'delete',
-                                            child: Text('Delete Employee'),
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.delete,
+                                                  color: Colors.red,
+                                                  size: 20,
+                                                ),
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Delete Employee',
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                           const PopupMenuItem(
                                             value: 'block',
-                                            child: Text('Block Employee'),
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.block,
+                                                  color: Colors.orange,
+                                                  size: 20,
+                                                ),
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Block Employee',
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ],
-                                        icon: const Icon(Icons.more_vert),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                        ),
+                                        elevation: 4,
                                       ),
                                   ],
                                 ),

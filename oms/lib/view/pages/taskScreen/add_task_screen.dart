@@ -28,8 +28,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     _loadEmployees();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _titleFocusNode.unfocus();
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
       _descFocusNode.unfocus();
     });
   }
@@ -67,10 +65,20 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   void dispose() {
     _titleFocusNode.dispose();
     _descFocusNode.dispose();
-    // UPDATED: Dispose the controller
     _titleController.dispose();
     _descController.dispose();
     super.dispose();
+  }
+
+  /// 🔹 Reset form after successful submission
+  void _resetForm() {
+    setState(() {
+      _titleController.clear();
+      _descController.clear();
+      _selectedDate = null;
+      _selectedEmployee = null;
+      _taskPriority = null;
+    });
   }
 
   void _submitTask() {
@@ -87,7 +95,10 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
             taskPriority: _taskPriority!,
           ),
         ),
-      );
+      ).then((_) {
+        /// 🔹 Reset when coming back
+        _resetForm();
+      });
     }
   }
 
@@ -144,7 +155,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               TextField(
                 controller: _descController,
                 focusNode: _descFocusNode,
-                maxLines: null, // expands with content
+                maxLines: null,
                 minLines: 4,
                 decoration: InputDecoration(
                   labelText: "Task Description",
@@ -179,11 +190,11 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               ),
               const SizedBox(height: 16),
 
+              // 🔹 Employee dropdown
               DropdownSearch<Employee>(
-                // pass list directly
                 items: (fliter, loadProps) => employees,
                 selectedItem: _selectedEmployee,
-                itemAsString: (Employee e) => e.name, // display employee name
+                itemAsString: (Employee e) => e.name,
                 compareFn: (Employee a, Employee b) => a.id == b.id,
                 popupProps: const PopupProps.menu(
                   showSearchBox: true,
@@ -207,9 +218,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   FocusScope.of(context).unfocus();
                 },
               ),
-
               const SizedBox(height: 16),
 
+              // 🔹 Task Priority
               DropdownSearch<String>(
                 items: (filter, loadProps) => ["High", "Medium", "Low"],
                 selectedItem: _taskPriority,
@@ -234,13 +245,11 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     child: ElevatedButton(
                       style: ButtonStyle(
                         backgroundColor: WidgetStateProperty.resolveWith<Color>(
-                          (state) => theme.brightness == Brightness.light
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.primary,
+                          (state) => theme.colorScheme.primary,
                         ),
                       ),
                       onPressed: () => context.pop(),
-                      child: Text(
+                      child: const Text(
                         "Cancel",
                         style: TextStyle(color: Colors.white),
                       ),
@@ -253,9 +262,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         backgroundColor: WidgetStateProperty.resolveWith<Color>(
                           (state) => _isFormValid
                               ? theme.colorScheme.primary
-                              : theme.colorScheme.primary.withValues(
-                                  alpha: 0.5,
-                                ),
+                              : theme.colorScheme.primary.withValues(alpha: 0.5),
                         ),
                       ),
                       onPressed: _submitTask,

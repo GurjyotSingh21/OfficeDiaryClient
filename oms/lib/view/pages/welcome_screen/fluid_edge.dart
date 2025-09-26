@@ -23,7 +23,9 @@ class FluidEdge extends ChangeNotifier {
   }
 
   void reset() {
-    points.forEach((pt) => pt.x = pt.velX = pt.velY = 0.0);
+    for (var pt in points) {
+      pt.x = pt.velX = pt.velY = 0.0;
+    }
   }
 
   void applyTouchOffset([Offset? offset, Size size = Size.zero]) {

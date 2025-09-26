@@ -258,7 +258,7 @@ class _LoginFormState extends State<_LoginForm> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Don\’t have an account?',
+                    'Don’t have an account?',
                     style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(width: 4),

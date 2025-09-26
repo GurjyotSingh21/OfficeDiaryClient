@@ -211,7 +211,7 @@ class LeaveCard extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: colorScheme.onSurface.withOpacity(0.7))),
+                      color: colorScheme.onSurface.withValues(alpha:0.7))),
 
             const SizedBox(height: 8),
 
@@ -244,7 +244,7 @@ class LeaveCard extends StatelessWidget {
                           attachment!.split("/").last,
                           style: TextStyle(
                               fontSize: 13,
-                              color: colorScheme.onSurface.withOpacity(0.7)),
+                              color: colorScheme.onSurface.withValues(alpha:0.7)),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -267,7 +267,7 @@ class LeaveCard extends StatelessWidget {
               Text(note!,
                   style: TextStyle(
                       fontSize: 13,
-                      color: colorScheme.onSurface.withOpacity(0.7))),
+                      color: colorScheme.onSurface.withValues(alpha:0.7))),
             ],
           ],
         ),
