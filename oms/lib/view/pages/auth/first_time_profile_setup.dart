@@ -1,8 +1,8 @@
-//import 'dart:io';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-// import 'package:image_picker/image_picker.dart';
-// import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/profile_service.dart';
@@ -30,10 +30,17 @@ class _FirstTimeProfileSetupScreenState
   late TextEditingController _emailController;
   late TextEditingController _roleController;
   late String oldPhoneNumber;
+  final FocusNode _nameFocusNode = FocusNode();
+  final FocusNode _emailFocusNode = FocusNode();
+  final FocusNode _roleFocusNode = FocusNode();
+  final FocusNode _phoneFocusNode = FocusNode();
+  final FocusNode _otpFocusNode = FocusNode();
+  final FocusNode _permAddressFocusNode = FocusNode();
+  final FocusNode _currAddressFocusNode = FocusNode();
 
-  // File? _profilePhoto1;
-  // File? _profilePhoto2;
-  // String? _profilePhoto2Name;
+  File? _profilePhoto1;
+  File? _profilePhoto2;
+  String? _profilePhoto2Name;
   bool _sameAddress = false;
 
   // OTP state
@@ -50,6 +57,16 @@ class _FirstTimeProfileSetupScreenState
     _nameController = TextEditingController();
     _emailController = TextEditingController();
     _roleController = TextEditingController();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _nameFocusNode.unfocus();
+      _emailFocusNode.unfocus();
+      _roleFocusNode.unfocus();
+      _phoneFocusNode.unfocus();
+      _otpFocusNode.unfocus();
+      _permAddressFocusNode.unfocus();
+      _currAddressFocusNode.unfocus();
+    });
 
     // Initialize controllers with existing user data
     final user = AppGoRouter.authNotifier.user;
@@ -83,59 +100,67 @@ class _FirstTimeProfileSetupScreenState
     _nameController.dispose();
     _emailController.dispose();
     _roleController.dispose();
+
+    _nameFocusNode.dispose();
+    _emailFocusNode.dispose();
+    _roleFocusNode.dispose();
+    _phoneFocusNode.dispose();
+    _otpFocusNode.dispose();
+    _permAddressFocusNode.dispose();
+    _currAddressFocusNode.dispose();
     super.dispose();
   }
 
   // 📸 Pick image for profile photo 1
-  // Future<void> _pickImage1(ImageSource source) async {
-  //   final picker = ImagePicker();
-  //   final picked = await picker.pickImage(source: source);
-  //   if (picked != null) {
-  //     setState(() => _profilePhoto1 = File(picked.path));
-  //   }
-  // }
+  Future<void> _pickImage1(ImageSource source) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: source);
+    if (picked != null) {
+      setState(() => _profilePhoto1 = File(picked.path));
+    }
+  }
 
-  // void _showImagePickerOptionsForProfile1() {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     builder: (_) => SafeArea(
-  //       child: Wrap(
-  //         children: [
-  //           ListTile(
-  //             leading: const Icon(Icons.camera_alt_outlined),
-  //             title: const Text("Take Photo"),
-  //             onTap: () {
-  //               Navigator.pop(context);
-  //               _pickImage1(ImageSource.camera);
-  //             },
-  //           ),
-  //           ListTile(
-  //             leading: const Icon(Icons.photo_library_outlined),
-  //             title: const Text("Choose from Gallery"),
-  //             onTap: () {
-  //               Navigator.pop(context);
-  //               _pickImage1(ImageSource.gallery);
-  //             },
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
+  void _showImagePickerOptionsForProfile1() {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: const Text("Take Photo"),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage1(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text("Choose from Gallery"),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage1(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-  // // 📂 Pick file for profile photo 2
-  // Future<void> _pickFileForProfile2() async {
-  //   FilePickerResult? result = await FilePicker.platform.pickFiles(
-  //     type: FileType.image,
-  //   );
+  // 📂 Pick file for profile photo 2
+  Future<void> _pickFileForProfile2() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+    );
 
-  //   if (result != null && result.files.single.path != null) {
-  //     setState(() {
-  //       _profilePhoto2 = File(result.files.single.path!);
-  //       _profilePhoto2Name = result.files.single.name;
-  //     });
-  //   }
-  // }
+    if (result != null && result.files.single.path != null) {
+      setState(() {
+        _profilePhoto2 = File(result.files.single.path!);
+        _profilePhoto2Name = result.files.single.name;
+      });
+    }
+  }
 
   // 📲 Send OTP
   Future<void> _requestOtp() async {
@@ -216,28 +241,28 @@ class _FirstTimeProfileSetupScreenState
 
     try {
       // Upload images if selected
-      // String? profilePicUrl;
-      // String? photoIdUrl;
+      String? profilePicUrl;
+      String? photoIdUrl;
 
-      // if (_profilePhoto1 != null) {
-      //   final res = await ProfileService.uploadProfilePic(_profilePhoto1!);
-      //   print("profilePic url: ${res["profilepic"]}");
-      //   profilePicUrl = res["profilepic"];
-      // } else {
-      //   print("profile photo null");
-      // }
+      if (_profilePhoto1 != null) {
+        final res = await ProfileService.uploadProfilePic(_profilePhoto1!);
+        print("profilePic url: ${res["profilepic"]}");
+        profilePicUrl = res["profilepic"];
+      } else {
+        print("profile photo null");
+      }
 
-      // if (_profilePhoto2 != null) {
-      //   final res = await ProfileService.uploadMilestonePic(_profilePhoto2!);
-      //   photoIdUrl = res["photoidurl"];
-      // }
+      if (_profilePhoto2 != null) {
+        final res = await ProfileService.uploadPhotoId(_profilePhoto2!);
+        photoIdUrl = res["photoidurl"];
+      }
 
       final response = await ProfileService.completeProfile({
         "phoneNumber": _phoneController.text,
         "currentAddress": _currAddressController.text,
         "permanentAddress": _permAddressController.text,
-        // "photoidurl": photoIdUrl ?? "",
-        // "profilepic": profilePicUrl ?? "",
+        "photoidurl": photoIdUrl ?? "",
+        "profilepic": profilePicUrl ?? "",
       });
 
       if (response['success'] == true) {
@@ -251,6 +276,8 @@ class _FirstTimeProfileSetupScreenState
           "phoneNumber": _phoneController.text,
           "permanentAddress": _permAddressController.text,
           "currentAddress": _currAddressController.text,
+          "profilepic": profilePicUrl,
+          "photoidurl": photoIdUrl,
           "profileCompleted": true,
           "phoneVerified": true,
         });
@@ -296,64 +323,73 @@ class _FirstTimeProfileSetupScreenState
           child: Column(
             children: [
               Text("Please enter valid details to setup your profile"),
+              const SizedBox(height: 12),
               // --- Profile Photo #1 ---
-              // Stack(
-              //   alignment: Alignment.bottomRight,
-              //   children: [
-              //     GestureDetector(
-              //       onTap: _showImagePickerOptionsForProfile1,
-              //       child: CircleAvatar(
-              //         radius: 60,
-              //         backgroundImage: _profilePhoto1 != null
-              //             ? FileImage(_profilePhoto1!)
-              //             : const AssetImage("assets/ProfilePhoto.JPG")
-              //                   as ImageProvider,
-              //       ),
-              //     ),
-              //     Positioned(
-              //       bottom: 0,
-              //       right: 4,
-              //       child: Container(
-              //         decoration: BoxDecoration(
-              //           shape: BoxShape.circle,
-              //           color: theme.colorScheme.primary,
-              //         ),
-              //         child: const Padding(
-              //           padding: EdgeInsets.all(6.0),
-              //           child: Icon(Icons.edit, color: Colors.white, size: 20),
-              //         ),
-              //       ),
-              //     ),
-              //   ],
-              // ),
+              Stack(
+                alignment: Alignment.bottomRight,
+                children: [
+                  GestureDetector(
+                    onTap: _showImagePickerOptionsForProfile1,
+                    child: CircleAvatar(
+                      radius: 60,
+                      backgroundImage: _profilePhoto1 != null
+                          ? FileImage(_profilePhoto1!)
+                          : const AssetImage("assets/ProfilePhoto.JPG")
+                                as ImageProvider,
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 4,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: theme.colorScheme.primary,
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.all(6.0),
+                        child: Icon(Icons.edit, color: Colors.white, size: 20),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text("Profile Picture"),
               const SizedBox(height: 30),
 
               // Read-only fields
               TextFormField(
                 controller: _nameController,
+                focusNode: _nameFocusNode,
                 decoration: const InputDecoration(
                   labelText: "Name",
                   prefixIcon: Icon(Icons.person_outline),
                 ),
                 readOnly: true,
+                onTapOutside: (_) => _nameFocusNode.unfocus(),
               ),
               const SizedBox(height: 15),
               TextFormField(
                 controller: _roleController,
+                focusNode: _roleFocusNode,
                 decoration: const InputDecoration(
                   labelText: "Role",
                   prefixIcon: Icon(Icons.work_outline),
                 ),
                 readOnly: true,
+                onTapOutside: (_) => _roleFocusNode.unfocus(),
               ),
               const SizedBox(height: 15),
               TextFormField(
                 controller: _emailController,
+                focusNode: _emailFocusNode,
                 decoration: const InputDecoration(
                   labelText: "Email",
                   prefixIcon: Icon(Icons.email_outlined),
                 ),
                 readOnly: true,
+                onTapOutside: (_) => _emailFocusNode.unfocus(),
               ),
               const SizedBox(height: 15),
 
@@ -363,6 +399,7 @@ class _FirstTimeProfileSetupScreenState
                   Expanded(
                     child: TextFormField(
                       controller: _phoneController,
+                      focusNode: _phoneFocusNode,
                       decoration: InputDecoration(
                         labelText: "Phone Number",
                         prefixIcon: const Icon(Icons.phone_outlined),
@@ -376,6 +413,7 @@ class _FirstTimeProfileSetupScreenState
                       keyboardType: TextInputType.phone,
                       validator: (v) =>
                           v == null || v.isEmpty ? "Enter phone number" : null,
+                      onTapOutside: (_) => _phoneFocusNode.unfocus(),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -393,11 +431,13 @@ class _FirstTimeProfileSetupScreenState
                     Expanded(
                       child: TextFormField(
                         controller: _otpController,
+                        focusNode: _otpFocusNode,
                         decoration: const InputDecoration(
                           labelText: "Enter OTP",
                           prefixIcon: Icon(Icons.lock_outlined),
                         ),
                         keyboardType: TextInputType.number,
+                        onTapOutside: (event) => _otpFocusNode.unfocus(),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -413,22 +453,26 @@ class _FirstTimeProfileSetupScreenState
               // Addresses
               TextFormField(
                 controller: _permAddressController,
+                focusNode: _permAddressFocusNode,
                 decoration: const InputDecoration(
                   labelText: "Permanent Address",
                   prefixIcon: Icon(Icons.home_outlined),
                 ),
                 validator: (v) =>
                     v == null || v.isEmpty ? "Enter permanent address" : null,
+                onTapOutside: (_) => _permAddressFocusNode.unfocus(),
               ),
               const SizedBox(height: 15),
               TextFormField(
                 controller: _currAddressController,
+                focusNode: _currAddressFocusNode,
                 decoration: const InputDecoration(
                   labelText: "Current Address",
                   prefixIcon: Icon(Icons.location_on_outlined),
                 ),
                 validator: (v) =>
                     v == null || v.isEmpty ? "Enter current address" : null,
+                onTapOutside: (_) => _currAddressFocusNode.unfocus(),
               ),
               Row(
                 children: [
@@ -446,28 +490,28 @@ class _FirstTimeProfileSetupScreenState
                       });
                     },
                   ),
-                  const Text("Same as Permanent Address?"),
+                  Text("Same as Permanent Address?"),
                 ],
               ),
               const SizedBox(height: 15),
 
-              // Profile Photo #2 (File Picker)
-              // GestureDetector(
-              //   onTap: _pickFileForProfile2,
-              //   child: AbsorbPointer(
-              //     child: TextFormField(
-              //       decoration: const InputDecoration(
-              //         labelText: "ID Proof",
-              //         prefixIcon: Icon(Icons.insert_drive_file_outlined),
-              //         suffixIcon: const Icon(Icons.upload_file),
-              //       ),
-              //       controller: TextEditingController(
-              //         text: _profilePhoto2Name ?? "",
-              //       ),
-              //       readOnly: true,
-              //     ),
-              //   ),
-              // ),
+              //Profile Photo #2 (File Picker)
+              GestureDetector(
+                onTap: _pickFileForProfile2,
+                child: AbsorbPointer(
+                  child: TextFormField(
+                    decoration: const InputDecoration(
+                      labelText: "ID Proof",
+                      prefixIcon: Icon(Icons.insert_drive_file_outlined),
+                      suffixIcon: const Icon(Icons.upload_file),
+                    ),
+                    controller: TextEditingController(
+                      text: _profilePhoto2Name ?? "",
+                    ),
+                    readOnly: true,
+                  ),
+                ),
+              ),
               const SizedBox(height: 30),
 
               // Update button

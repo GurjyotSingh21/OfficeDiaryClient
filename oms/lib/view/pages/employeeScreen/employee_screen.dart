@@ -29,7 +29,7 @@ class Employee {
       name: json['name'] ?? 'Unknown',
       role: json['role'] ?? 'N/A',
       email: json['email'] ?? '',
-      imageUrl: json['imageUrl'],
+      imageUrl: json['profilepic'],
     );
   }
 }

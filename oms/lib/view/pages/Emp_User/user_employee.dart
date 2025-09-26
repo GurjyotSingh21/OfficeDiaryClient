@@ -55,6 +55,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   final auth = AppGoRouter.authNotifier;
   late final dynamic user;
   late final String displayName;
+  late final String profilePic;
   late final String role;
 
   @override
@@ -66,6 +67,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
     print("The User is : $user");
 
     displayName = user?['name'] ?? "User";
+    profilePic = user?['profilepic'] ?? "";
     role = auth.userRole?.toUpperCase() ?? "Unknown";
     // Start fetching the data as soon as the widget is created
     _tasksFuture = _fetchTasksFromApi();
@@ -151,11 +153,11 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
               // User Profile Section (Your existing code)
               Row(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 35,
-                    backgroundImage: NetworkImage(
-                      'https://t4.ftcdn.net/jpg/12/75/29/95/360_F_1275299502_2kaTs7hQK3CyisWvoGjJnqTI1dIf9XAS.jpg',
-                    ),
+                    backgroundImage: profilePic.isNotEmpty
+                        ? NetworkImage(profilePic)
+                        : AssetImage('assets/default.jpg') as ImageProvider,
                   ),
                   const SizedBox(width: 15),
                   Column(
