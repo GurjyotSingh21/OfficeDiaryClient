@@ -178,14 +178,18 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                       ),
                       onPressed: () {
                         final shareText =
-                            """Login Credentials:
-
-Employee ID: $email
-Temporary Password: $generatedPassword
-
-Please use these credentials to log in and change your password.""";
-
-                        Share.share(shareText);
+                            """Login Credentials:\n\nEmployee ID: $email\nTemporary Password: $generatedPassword\n\nPlease use these credentials to log in and change your password.""";
+                        final box = context.findRenderObject() as RenderBox?;
+                        final origin = box != null
+                            ? box.localToGlobal(Offset.zero) & box.size
+                            : const Rect.fromLTWH(0, 0, 1, 1);
+                        SharePlus.instance.share(
+                          ShareParams(
+                            text: shareText,
+                            subject: "Login Credentials",
+                            sharePositionOrigin: origin,
+                          ),
+                        );
                       },
                       icon: const Icon(Icons.share, color: Colors.white),
                       label: const Text(
