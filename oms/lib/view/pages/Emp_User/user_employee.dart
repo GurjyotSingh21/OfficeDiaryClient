@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
-import 'package:oms/controllers/services/auth_service.dart';
-import 'package:oms/view/pages/Emp_User/breakInOut.dart';
-import 'package:oms/view/pages/Emp_User/emp_clock_in_screen.dart';
-import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
-import 'package:oms/view/pages/Emp_User/emp_leaveScreen.dart';
+// import 'package:oms/controllers/services/auth_service.dart';
+// import 'package:oms/view/pages/Emp_User/breakInOut.dart';
+// import 'package:oms/view/pages/Emp_User/emp_clock_in_screen.dart';
+// import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
+// import 'package:oms/view/pages/Emp_User/emp_leaveScreen.dart';
 
 // ==========================================================
 // 1. DATA MODEL (Defines the structure of your task data)
@@ -50,7 +50,7 @@ class UserEmployeeScreen extends StatefulWidget {
 
 class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   // This Future will hold the state of our API call
-  final AuthService _authService = AuthService();
+  // final AuthService _authService = AuthService();
   late Future<List<Task>> _tasksFuture;
   final auth = AppGoRouter.authNotifier;
   late final dynamic user;
@@ -59,17 +59,17 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   late final String role;
 
   @override
+  @override
   void initState() {
     super.initState();
-    // Initialize user-related fields here
+
     user = auth.user;
     print("The Auth is : $auth");
     print("The User is : $user");
 
     displayName = user?['name'] ?? "User";
-    profilePic = user?['profilepic'] ?? "";
+    profilePic = user?['profilePic'] ?? "";
     role = auth.userRole?.toUpperCase() ?? "Unknown";
-    // Start fetching the data as soon as the widget is created
     _tasksFuture = _fetchTasksFromApi();
   }
 

@@ -80,8 +80,8 @@ class ProfileService {
           "phoneVerified": responseBody["phoneVerified"] ?? false,
           "currentAddress": responseBody["currentAddress"] ?? "",
           "permanentAddress": responseBody["permanentAddress"] ?? "",
-          "photoIdUrl": responseBody["photoIdUrl"] ?? "",
-          "profilePic": responseBody["profilePic"] ?? "",
+          "photoidurl": responseBody["photoidurl"] ?? "",
+          "profilepic": responseBody["profilepic"] ?? "",
           "milestonePic": responseBody["milestonePic"] ?? "",
           "profileCompleted": responseBody["profileCompleted"] ?? false,
         };

@@ -62,7 +62,9 @@ class AuthNotifier extends ChangeNotifier {
   Map<String, dynamic>? get user => _user;
 
   AuthNotifier() {
-    _init();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _init();
+    });
   }
 
   Future<void> _init() async {
@@ -112,12 +114,16 @@ class AuthNotifier extends ChangeNotifier {
 
   void setResetRequired(bool value) {
     _resetRequired = value;
-    notifyListeners();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      notifyListeners();
+    });
   }
 
   void setIsProfileSetupDone(bool value) {
     _isProfileSetupDone = value;
-    notifyListeners();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      notifyListeners();
+    });
   }
 
   /// Save login state immediately
@@ -145,7 +151,9 @@ class AuthNotifier extends ChangeNotifier {
     // still fetch profile in background (fills _user details)
     fetchUserProfile();
 
-    notifyListeners();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      notifyListeners();
+    });
   }
 
   Future<void> fetchUserProfile() async {
@@ -153,7 +161,7 @@ class AuthNotifier extends ChangeNotifier {
 
     try {
       final profile = await ProfileService.getProfile();
-      print("Get profile response: $profile");
+      print("Fetch profile response: $profile");
 
       // Fix: Ensure flags are updated correctly even if empty strings are returned
       final phoneNumber =
@@ -188,13 +196,15 @@ class AuthNotifier extends ChangeNotifier {
         "currentAddress": currentAddress,
         "profileCompleted": profileCompleted,
         "phoneVerified": phoneVerified,
-        // "profilePic": profile["profilePic"],
-        // "photoIdUrl": profile["photoIdUrl"],
+        "profilePic": profile["profilepic"],
+        "photoIdUrl": profile["photoidurl"],
       };
 
       _isProfileSetupDone = profile['profileCompleted'] == true;
 
-      notifyListeners();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        notifyListeners();
+      });
 
       print("✅ User profile loaded: $_user");
     } catch (e) {
@@ -217,7 +227,9 @@ class AuthNotifier extends ChangeNotifier {
     );
     _storage.write(key: _userProfileKey, value: jsonEncode(profileToSave));
 
-    notifyListeners();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      notifyListeners();
+    });
   }
 
   Future<bool> isAdmin() async {
@@ -238,7 +250,9 @@ class AuthNotifier extends ChangeNotifier {
     await _storage.delete(key: _roleKey);
     await _storage.delete(key: _userProfileKey);
 
-    notifyListeners();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      notifyListeners();
+    });
   }
 }
 
