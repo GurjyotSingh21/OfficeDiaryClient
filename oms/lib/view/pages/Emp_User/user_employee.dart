@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
-import 'package:oms/controllers/services/auth_service.dart';
-import 'package:oms/view/pages/Emp_User/breakInOut.dart';
-import 'package:oms/view/pages/Emp_User/emp_clock_in_screen.dart';
-import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
-import 'package:oms/view/pages/Emp_User/emp_leaveScreen.dart';
+// import 'package:oms/controllers/services/auth_service.dart';
+// import 'package:oms/view/pages/Emp_User/breakInOut.dart';
+// import 'package:oms/view/pages/Emp_User/emp_clock_in_screen.dart';
+// import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
+// import 'package:oms/view/pages/Emp_User/emp_leaveScreen.dart';
 
 // ==========================================================
 // 1. DATA MODEL (Defines the structure of your task data)
@@ -50,25 +50,18 @@ class UserEmployeeScreen extends StatefulWidget {
 
 class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   // This Future will hold the state of our API call
-  final AuthService _authService = AuthService();
+  // final AuthService _authService = AuthService();
   late Future<List<Task>> _tasksFuture;
-  final auth = AppGoRouter.authNotifier;
-  late final dynamic user;
-  late final String displayName;
-  late final String role;
+  bool isLoading = true;
 
+  @override
   @override
   void initState() {
     super.initState();
-    // Initialize user-related fields here
-    user = auth.user;
-    print("The Auth is : $auth");
-    print("The User is : $user");
-
-    displayName = user?['name'] ?? "User";
-    role = auth.userRole?.toUpperCase() ?? "Unknown";
-    // Start fetching the data as soon as the widget is created
     _tasksFuture = _fetchTasksFromApi();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      setState(() => isLoading = false);
+    });
   }
 
   // =================================================================
@@ -117,185 +110,223 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leadingWidth: 35,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 12),
-          child: SizedBox(
-            child: Image.asset(
-              "assets/logos/primedesk_logo.png",
-              fit: BoxFit.contain,
+    return AnimatedBuilder(
+      animation: AppGoRouter.authNotifier,
+      builder: (context, _) {
+        final user = AppGoRouter.authNotifier.user;
+        final displayName = user?['name'] ?? "User";
+        final profilePic = user?['profilePic'] ?? "";
+        final role =
+            AppGoRouter.authNotifier.userRole?.toUpperCase() ?? "Unknown";
+
+        return Scaffold(
+          appBar: AppBar(
+            leadingWidth: 35,
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: SizedBox(
+                child: Image.asset(
+                  "assets/logos/primedesk_logo.png",
+                  fit: BoxFit.contain,
+                ),
+              ),
             ),
-          ),
-        ),
-        title: const Text(
-          'PrimeDesk',
-          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
-        ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none_outlined, size: 27),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      // backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      // Wrap with SingleChildScrollView to prevent overflow
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-          child: Column(
-            children: [
-              // User Profile Section (Your existing code)
-              Row(
-                children: [
-                  const CircleAvatar(
-                    radius: 35,
-                    backgroundImage: NetworkImage(
-                      'https://t4.ftcdn.net/jpg/12/75/29/95/360_F_1275299502_2kaTs7hQK3CyisWvoGjJnqTI1dIf9XAS.jpg',
-                    ),
-                  ),
-                  const SizedBox(width: 15),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        displayName,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        role,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: Colors.blueAccent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+            title: const Text(
+              'PrimeDesk',
+              style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
+            ),
+            centerTitle: true,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.notifications_none_outlined, size: 27),
+                onPressed: () {},
               ),
-              const SizedBox(height: 30),
-              GridView.count(
-                crossAxisCount: 2,
-                crossAxisSpacing: 20,
-                mainAxisSpacing: 20,
-                childAspectRatio: 1.5,
-                shrinkWrap: true, // Important for scroll view
-                physics: const NeverScrollableScrollPhysics(), // Important
-                children: [
-                  _buildActionButton(
-                    context,
-                    'Clock in',
-                    Colors.green,
-                    Colors.green,
-                    onTap: () {
-                      // Navigator.push(
-                      //   context,
-                      //   MaterialPageRoute(
-                      //     builder: (context) => const EmployeeClockInScreen(),
-                      //   ),
-                      // );
-                      context.pushNamed(AppPath.empClockIn);
-                    },
-                  ),
-                  _buildActionButton(
-                    context,
-                    'Break',
-                    Colors.orange,
-                    Colors.orange,
-                    onTap: () {
-                      // Navigator.push(context, MaterialPageRoute(
-                      //   builder: (context) => const BreakInOutScreen(),
-                      // ));
-                      context.pushNamed(PathName.breakInOut);
-                    },
-                  ),
-                  _buildActionButton(
-                    context,
-                    'Leave',
-                    Colors.red,
-                    Colors.red,
-                    onTap: () {
-                      // Navigator.push(
-                      //   context,
-                      //   MaterialPageRoute(
-                      //     builder: (context) => EmpLeaveScreen(),
-                      //   ),
-                      // );
-
-                      context.pushNamed(AppPath.empLeavePage);
-                    },
-                  ),
-                  _buildActionButton(
-                    context,
-                    'Clock-out',
-                    Colors.purple,
-                    Colors.purple,
-                    onTap: () {
-                      // Navigator.push(
-                      //   context,
-                      //   MaterialPageRoute(
-                      //     builder: (context) => const EmployeeClockOutScreen(),
-                      //   ),
-                      // );
-                      context.pushNamed(AppPath.empClockOut);
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 30),
-
-              TodayMeetingWidget(
-                meetings: [
-                  Meeting(title: 'Client Meeting', time: '10:00 AM - 11:00 AM'),
-                  Meeting(title: 'Team Standup', time: '1:00 PM - 1:30 PM'),
-                  Meeting(title: 'Project Review', time: '3:00 PM - 4:00 PM'),
-                ],
-              ),
-              SizedBox(height: 30),
-              // =================================================================
-              // 4. TASK WIDGET INTEGRATION using FutureBuilder
-              // =================================================================
-              FutureBuilder<List<Task>>(
-                future: _tasksFuture, // It listens to our API call future
-                builder: (context, snapshot) {
-                  // State 1: Loading
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  // State 2: Error
-                  else if (snapshot.hasError) {
-                    return Center(child: Text('Error: ${snapshot.error}'));
-                  }
-                  // State 3: Success, but no data
-                  else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return const Center(
-                      child: Text('No tasks assigned for today.'),
-                    );
-                  }
-                  // State 4: Success, with data
-                  else {
-                    final tasks = snapshot.data!;
-                    return TodayTaskWidget(tasks: tasks);
-                  }
-                },
-              ),
-
-              const SizedBox(height: 30),
-              // Today Meeting Widget (Your existing code)
-              // Action Buttons Grid (Your existing code, modified for scrolling)
-              const SizedBox(height: 20), // Added some padding at the bottom
             ],
           ),
-        ),
-      ),
+          // backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          // Wrap with SingleChildScrollView to prevent overflow
+          body: isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0,
+                      vertical: 10.0,
+                    ),
+                    child: Column(
+                      children: [
+                        // User Profile Section (Your existing code)
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 35,
+                              backgroundImage: profilePic.isNotEmpty
+                                  ? NetworkImage(profilePic)
+                                  : const AssetImage('assets/default.jpg')
+                                        as ImageProvider,
+                            ),
+                            const SizedBox(width: 15),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  displayName,
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  role,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.blueAccent,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 30),
+                        GridView.count(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 20,
+                          mainAxisSpacing: 20,
+                          childAspectRatio: 1.5,
+                          shrinkWrap: true, // Important for scroll view
+                          physics:
+                              const NeverScrollableScrollPhysics(), // Important
+                          children: [
+                            _buildActionButton(
+                              context,
+                              'Clock in',
+                              Colors.green,
+                              Colors.green,
+                              onTap: () {
+                                // Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder: (context) => const EmployeeClockInScreen(),
+                                //   ),
+                                // );
+                                context.pushNamed(AppPath.empClockIn);
+                              },
+                            ),
+                            _buildActionButton(
+                              context,
+                              'Break',
+                              Colors.orange,
+                              Colors.orange,
+                              onTap: () {
+                                // Navigator.push(context, MaterialPageRoute(
+                                //   builder: (context) => const BreakInOutScreen(),
+                                // ));
+                                context.pushNamed(PathName.breakInOut);
+                              },
+                            ),
+                            _buildActionButton(
+                              context,
+                              'Leave',
+                              Colors.red,
+                              Colors.red,
+                              onTap: () {
+                                // Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder: (context) => EmpLeaveScreen(),
+                                //   ),
+                                // );
+
+                                context.pushNamed(AppPath.empLeavePage);
+                              },
+                            ),
+                            _buildActionButton(
+                              context,
+                              'Clock-out',
+                              Colors.purple,
+                              Colors.purple,
+                              onTap: () {
+                                // Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder: (context) => const EmployeeClockOutScreen(),
+                                //   ),
+                                // );
+                                context.pushNamed(AppPath.empClockOut);
+                              },
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 30),
+
+                        TodayMeetingWidget(
+                          meetings: [
+                            Meeting(
+                              title: 'Client Meeting',
+                              time: '10:00 AM - 11:00 AM',
+                            ),
+                            Meeting(
+                              title: 'Team Standup',
+                              time: '1:00 PM - 1:30 PM',
+                            ),
+                            Meeting(
+                              title: 'Project Review',
+                              time: '3:00 PM - 4:00 PM',
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 30),
+                        // =================================================================
+                        // 4. TASK WIDGET INTEGRATION using FutureBuilder
+                        // =================================================================
+                        FutureBuilder<List<Task>>(
+                          future:
+                              _tasksFuture, // It listens to our API call future
+                          builder: (context, snapshot) {
+                            // State 1: Loading
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
+                            // State 2: Error
+                            else if (snapshot.hasError) {
+                              return Center(
+                                child: Text('Error: ${snapshot.error}'),
+                              );
+                            }
+                            // State 3: Success, but no data
+                            else if (!snapshot.hasData ||
+                                snapshot.data!.isEmpty) {
+                              return const Center(
+                                child: Text('No tasks assigned for today.'),
+                              );
+                            }
+                            // State 4: Success, with data
+                            else {
+                              final tasks = snapshot.data!;
+                              return TodayTaskWidget(tasks: tasks);
+                            }
+                          },
+                        ),
+
+                        const SizedBox(height: 30),
+                        // Today Meeting Widget (Your existing code)
+                        // Action Buttons Grid (Your existing code, modified for scrolling)
+                        const SizedBox(
+                          height: 20,
+                        ), // Added some padding at the bottom
+                      ],
+                    ),
+                  ),
+                ),
+        );
+      },
     );
   }
 

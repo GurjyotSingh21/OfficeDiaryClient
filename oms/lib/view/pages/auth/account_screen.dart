@@ -125,9 +125,9 @@ class _AccountScreenState extends State<AccountScreen> {
     final theme = Theme.of(context);
     final auth = AppGoRouter.authNotifier;
     final user = auth.user;
+    final profile = user?['profilePic'] ?? "";
     final displayName = user?['name'] ?? "User";
     final role = auth.userRole ?? "Unknown";
-    final dob = user?['dob'] ?? "01/01/2000";
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -160,9 +160,9 @@ class _AccountScreenState extends State<AccountScreen> {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: _profileImage != null
-                              ? Image.file(
-                                  _profileImage!,
+                          child: profile.isNotEmpty
+                              ? Image.network(
+                                  profile!,
                                   width: 120,
                                   height: 138,
                                   fit: BoxFit.cover,

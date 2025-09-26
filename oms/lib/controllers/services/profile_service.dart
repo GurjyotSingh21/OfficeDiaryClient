@@ -2,7 +2,9 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http_parser/http_parser.dart';
 import 'package:oms/controllers/router/go_router.dart';
+import 'package:mime/mime.dart';
 
 class ProfileService {
   static const String baseUrl =
@@ -33,7 +35,7 @@ class ProfileService {
       headers: headers,
       body: jsonEncode(profileData),
     );
-
+    print("HEADER:$headers");
     print("STATUS: ${response.statusCode}");
     print("BODY: ${response.body}");
 
@@ -78,8 +80,8 @@ class ProfileService {
           "phoneVerified": responseBody["phoneVerified"] ?? false,
           "currentAddress": responseBody["currentAddress"] ?? "",
           "permanentAddress": responseBody["permanentAddress"] ?? "",
-          "photoIdUrl": responseBody["photoIdUrl"] ?? "",
-          "profilePic": responseBody["profilePic"] ?? "",
+          "photoidurl": responseBody["photoidurl"] ?? "",
+          "profilepic": responseBody["profilepic"] ?? "",
           "milestonePic": responseBody["milestonePic"] ?? "",
           "profileCompleted": responseBody["profileCompleted"] ?? false,
         };
@@ -128,21 +130,92 @@ class ProfileService {
   }
 
   // 🖼 4. Upload Profile Pic
+  // static Future<Map<String, dynamic>> uploadProfilePic(File file) async {
+  //   final headers = await _getHeaders(isMultipart: true);
+  //   final uri = Uri.parse("$baseUrl/api/profile/upload-pic");
+
+  //   var request = http.MultipartRequest("POST", uri);
+  //   request.headers.addAll(headers);
+  //   request.files.add(
+  //     await http.MultipartFile.fromPath(
+  //       'file',
+  //       file.path,
+  //     ),
+  //   );
+  //   final response = await request.send();
+  //   final responseBody = await response.stream.bytesToString();
+  //   print("Profile UPLOAD RESPONSE: ${response.statusCode}");
+  //   print("Profile UPLOAD MESSAGE: $responseBody");
+  //   if (response.statusCode == 200) {
+  //     return jsonDecode(responseBody);
+  //   } else {
+  //     throw Exception("Failed to upload profile pic: $responseBody");
+  //   }
+  // }
+
+  //🖼 4. Upload Profile Pic
   static Future<Map<String, dynamic>> uploadProfilePic(File file) async {
     final headers = await _getHeaders(isMultipart: true);
     final uri = Uri.parse("$baseUrl/api/profile/upload-pic");
 
-    var request = http.MultipartRequest("POST", uri);
-    request.headers.addAll(headers);
-    request.files.add(await http.MultipartFile.fromPath('file', file.path));
+    final mimeType = lookupMimeType(file.path);
+    if (mimeType != 'image/jpeg' && mimeType != 'image/png') {
+      throw Exception('Only JPG and PNG files under 2MB are allowed');
+    }
+
+    final request = http.MultipartRequest("POST", uri)
+      ..headers.addAll(headers)
+      ..files.add(
+        await http.MultipartFile.fromPath(
+          'file',
+          file.path,
+          contentType: MediaType.parse(mimeType!),
+        ),
+      );
+
     final response = await request.send();
     final responseBody = await response.stream.bytesToString();
+
     print("Profile UPLOAD RESPONSE: ${response.statusCode}");
     print("Profile UPLOAD MESSAGE: $responseBody");
+
     if (response.statusCode == 200) {
       return jsonDecode(responseBody);
     } else {
       throw Exception("Failed to upload profile pic: $responseBody");
+    }
+  }
+
+  //🖼 4. Upload Photo ID
+  static Future<Map<String, dynamic>> uploadPhotoId(File file) async {
+    final headers = await _getHeaders(isMultipart: true);
+    final uri = Uri.parse("$baseUrl/api/profile/upload-photo-id");
+
+    final mimeType = lookupMimeType(file.path);
+    if (mimeType != 'image/jpeg' && mimeType != 'image/png') {
+      throw Exception('Only JPG and PNG files under 2MB are allowed');
+    }
+
+    final request = http.MultipartRequest("POST", uri)
+      ..headers.addAll(headers)
+      ..files.add(
+        await http.MultipartFile.fromPath(
+          'file',
+          file.path,
+          contentType: MediaType.parse(mimeType!),
+        ),
+      );
+
+    final response = await request.send();
+    final responseBody = await response.stream.bytesToString();
+
+    print("Photo Id UPLOAD RESPONSE: ${response.statusCode}");
+    print("Photo Id UPLOAD MESSAGE: $responseBody");
+
+    if (response.statusCode == 200) {
+      return jsonDecode(responseBody);
+    } else {
+      throw Exception("Failed to upload photo id: $responseBody");
     }
   }
 

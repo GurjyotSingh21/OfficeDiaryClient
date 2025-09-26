@@ -129,7 +129,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
                             status == "early clockout"
                                 ? "Early Clockout"
                                 : status == "late clockout"
-                                ? "Overtime"
+                                ? "Late Clockout"
                                 : "On Time",
                             style: TextStyle(
                               color: status == "early clockout"
