@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:oms/controllers/router/router.dart';
-import 'package:oms/view/pages/Emp_User/apply_leave_screen.dart';
+import 'package:oms/controllers/services/leave_service.dart';
 
 class EmpLeaveScreen extends StatefulWidget {
   const EmpLeaveScreen({super.key});
@@ -16,63 +17,107 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
   int leaveUsed = 2;
   int selectedTab = 0; // 0: Pending, 1: Approved, 2: Rejected
 
-  List<Map<String, String>> pendingHistory = [
-    {
-      "date": "13 September 2025",
-      "from": "15 Sept",
-      "to": "17 Dec",
-      "days": "2 Days",
-    },
-  ];
+  List<Map<String, dynamic>> pendingHistory = [];
+  List<Map<String, dynamic>> approvedHistory = [];
+  List<Map<String, dynamic>> rejectedHistory = [];
 
-  List<Map<String, String>> approvedHistory = [
-    {
-      "date": "13 September 2025",
-      "from": "18 Sept",
-      "to": "20 Sept",
-      "days": "3 Days",
-      "status": "Approved at 19 Sept 2024",
-      "by": "john",
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _fetchLeaves();
+  }
 
-  List<Map<String, String>> rejectedHistory = [
-    {
-      "date": "13 September 2025",
-      "from": "18 Sept",
-      "to": "22 July",
-      "days": "307 Days",
-      "status": "Rejected at 19 Sept 2024",
-      "by": "Jane",
-    },
-  ];
+
+  Future<void> _fetchLeaves() async {
+    final leave = await LeaveService().getLeaveByEmpId();
+    if (leave != null) {
+      setState(() {
+        final status = leave["status"].toString().toLowerCase();
+        final formatted = {
+          "date": _formatDate(leave["created_at"]) ?? "",
+          "from": _formatDateMonth(leave["start_date"]) ?? "",
+          "to": _formatDateMonth(leave["end_date"]) ?? "",
+          "days": _calculateDays(
+            leave["start_date"] ?? "",
+            leave["end_date"] ?? "",
+          ),
+          "status": "${leave["status"]} at ${leave["updated_at"] ?? ""}",
+          "by": leave["role"] ?? "",
+        };
+
+        if (status == "pending") {
+          pendingHistory.add(formatted);
+        } else if (status == "approved") {
+          approvedHistory.add(formatted);
+        } else if (status == "rejected") {
+          rejectedHistory.add(formatted);
+        }
+      });
+    }
+  }
+
+
+  String _calculateDays(String from, String to) {
+    try {
+      final start = DateTime.parse(from);
+      final end = DateTime.parse(to);
+      final diff = end.difference(start).inDays + 1;
+      return "$diff Days";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  String _formatDate(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return "";
+    try {
+      final parsed = DateTime.parse(dateStr);
+      return DateFormat("dd-MMM-yyyy").format(parsed);
+    } catch (_) {
+      return dateStr;
+    }
+  }
+  String _formatDateMonth(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return "";
+    try {
+      final parsed = DateTime.parse(dateStr);
+      return DateFormat("dd MMM").format(parsed);
+    } catch (_) {
+      return dateStr;
+    }
+  }
+  
+
+  String _formatDateTime(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return "";
+    try {
+      final parsed = DateTime.parse(dateStr);
+      return DateFormat("dd-MMM-yyyy HH:mm").format(parsed);
+    } catch (_) {
+      return dateStr;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      
       body: Stack(
-
         children: [
-          
           Column(
             children: [
-              // SizedBox(height: 30,),
               // Header Section
               Container(
                 height: 190,
-                // margin: const EdgeInsets.only(top: 9),
-                color: Theme.of(context).colorScheme.primary, // Vivid purple
+                color: Theme.of(context).colorScheme.primary,
                 padding:
                     const EdgeInsets.only(top: 50, bottom: 24, left: 16, right: 16),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Back button
                     Column(
                       children: [
-                        SizedBox(height: 18),
+                        const SizedBox(height: 18),
                         IconButton(
                           icon: const Icon(
                             Icons.arrow_back,
@@ -86,7 +131,6 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                       ],
                     ),
                     const SizedBox(width: 8),
-                    
                     const Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(top: 8.0),
@@ -104,24 +148,16 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                             SizedBox(height: 6),
                             Text(
                               "Submit and view your leave history",
-                              style: TextStyle(
-                                  fontSize: 14, color: Colors.white70),
+                              style: TextStyle(fontSize: 14, color: Colors.white70),
                             ),
                           ],
                         ),
                       ),
                     ),
-                    
                     Padding(
                       padding: const EdgeInsets.only(top: 8.0),
                       child: GestureDetector(
                         onTap: () {
-                          // Navigator.push(
-                          //   context,
-                          //   MaterialPageRoute(
-                          //     builder: (context) => const ApplyLeaveScreen(),
-                          //   ),
-                          // );
                           context.goNamed(AppPath.empApplyLeaveForm);
                         },
                         child:
@@ -131,17 +167,11 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                   ],
                 ),
               ),
-              
-              // This container holds the content below the header
-              Expanded(
 
+              Expanded(
                 child: Column(
                   children: [
-                    // IMPORTANT: This SizedBox creates space for the overlapping card
-                    // Adjust its height to control the spacing between the card and the tabs
                     const SizedBox(height: 160),
-
-                    // Tabs Section
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: Row(
@@ -171,7 +201,6 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                       ),
                     ),
                     const SizedBox(height: 18),
-                    // Leave History Section
                     Expanded(child: _buildLeaveHistory()),
                   ],
                 ),
@@ -179,15 +208,14 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
             ],
           ),
 
-          // --- Overlapping Total Leave Card ---
-          // This Positioned widget places the card on top of the Stack
+          // Overlapping Total Leave Card
           Positioned(
-            top: 162, // Adjust this value to move the card up or down
+            top: 162,
             left: 16,
             right: 16,
             child: Card(
               elevation: 4,
-              shadowColor: Colors.black.withValues(alpha:0.3),
+              shadowColor: Colors.black.withValues(alpha: 0.3),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -210,7 +238,7 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "Period 1 Jan 2024 - 30 Dec 2024",
+                      "Period 1 Jan 2025 - 30 Dec 2025",
                       style: TextStyle(
                         fontSize: 12,
                         color: Theme.of(context).textTheme.bodyMedium!.color,
@@ -264,7 +292,7 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
           height: 38,
           margin: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: selected ? color.withValues(alpha:0.1) : Colors.transparent,
+            color: selected ? color.withValues(alpha: 0.1) : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: selected ? color : Colors.grey.shade400),
           ),
@@ -333,7 +361,7 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
   }
 
   Widget _buildLeaveHistory() {
-    List<Map<String, String>> data;
+    List<Map<String, dynamic>> data;
     if (selectedTab == 0) {
       data = pendingHistory;
     } else if (selectedTab == 1) {
@@ -385,8 +413,9 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                           Text(
                             "Leave Date",
                             style: TextStyle(
-                              fontSize: 12,
-                              color: Theme.of(context).textTheme.bodyMedium!.color,
+                              fontSize: 15,
+                              color:
+                                  Theme.of(context).textTheme.bodyMedium!.color,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -394,7 +423,8 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                             "${item['from']} - ${item['to']}",
                             style: TextStyle(
                               fontSize: 14,
-                              color: Theme.of(context).textTheme.bodyLarge!.color,
+                              color:
+                                  Theme.of(context).textTheme.bodyLarge!.color,
                             ),
                           ),
                         ],
@@ -407,8 +437,9 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                           Text(
                             "Total Days",
                             style: TextStyle(
-                              fontSize: 12,
-                              color: Theme.of(context).textTheme.bodyMedium!.color,
+                              fontSize: 15,
+                              color:
+                                  Theme.of(context).textTheme.bodyMedium!.color,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -416,7 +447,8 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                             item["days"] ?? "",
                             style: TextStyle(
                               fontSize: 14,
-                              color: Theme.of(context).textTheme.bodyLarge!.color,
+                              color:
+                                  Theme.of(context).textTheme.bodyLarge!.color,
                             ),
                           ),
                         ],
@@ -428,17 +460,20 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                 if (selectedTab == 1 && item.containsKey("status"))
                   Row(
                     children: [
-                      const Icon(Icons.check_circle, size: 16, color: Colors.green),
+                      const Icon(Icons.check_circle,
+                          size: 16, color: Colors.green),
                       const SizedBox(width: 6),
                       Text(
                         item["status"] ?? "",
-                        style: const TextStyle(color: Colors.green, fontSize: 13),
+                        style:
+                            const TextStyle(color: Colors.green, fontSize: 13),
                       ),
                       const Spacer(),
                       Text(
                         "By ${item["by"]}",
                         style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyMedium!.color,
+                          color:
+                              Theme.of(context).textTheme.bodyMedium!.color,
                           fontSize: 13,
                         ),
                       ),
@@ -457,7 +492,8 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                       Text(
                         "By ${item["by"]}",
                         style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyMedium!.color,
+                          color:
+                              Theme.of(context).textTheme.bodyMedium!.color,
                           fontSize: 13,
                         ),
                       ),
