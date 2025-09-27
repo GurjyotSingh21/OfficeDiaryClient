@@ -130,166 +130,177 @@ class _FluidCardState extends State<FluidCard> {
                           Expanded(
                             child: Padding(
                               padding: EdgeInsetsGeometry.zero,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment
-                                    .stretch, // Stretch content horizontally
+                              child: Stack(
+                                alignment: Alignment.topCenter,
                                 children: <Widget>[
-                                  Expanded(
-                                    flex: 3,
-                                    child: Image.asset(
-                                      'images/Illustration-${widget.color}.png',
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                  // Bottom card content
-                                  Flexible(
-                                    flex: 2,
-                                    child: Card(
-                                      margin: EdgeInsetsGeometry.zero,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.only(
-                                          topLeft: Radius.circular(69),
-                                          topRight: Radius.circular(69),
-                                          bottomLeft: Radius.zero,
-                                          bottomRight: Radius.zero,
+                                  // Card at the bottom
+                                  Positioned(
+                                    bottom: 0,
+                                    left: 0,
+                                    right: 0,
+                                    child: SizedBox(
+                                      height:
+                                          360, // Set your desired fixed height here
+                                      child: Card(
+                                        margin: EdgeInsets.zero,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(40),
+                                            topRight: Radius.circular(40),
+                                          ),
                                         ),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 30,
-                                          horizontal: 16,
-                                        ),
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: <Widget>[
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                Text(
-                                                  widget.title,
-                                                  textAlign: TextAlign.center,
-                                                  style: TextStyle(
-                                                    height: 1.2,
-                                                    fontSize: 30.0,
-                                                    fontFamily: 'MarcellusSC',
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Theme.of(
-                                                      context,
-                                                    ).colorScheme.onSurface,
-                                                  ),
-                                                ),
-                                                SizedBox(height: 16),
-                                                Text(
-                                                  widget.subtitle,
-                                                  textAlign: TextAlign.center,
-                                                  style: TextStyle(
-                                                    fontSize: 14.0,
-                                                    fontWeight: FontWeight.w300,
-                                                    fontFamily: 'Lexend',
-                                                    color: Theme.of(
-                                                      context,
-                                                    ).colorScheme.onSurface,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                if (widget.step != 3) ...[
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 50,
+                                            bottom: 20,
+                                            right: 8,
+                                            left: 8,
+                                          ),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: <Widget>[
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  SizedBox(height: 30),
                                                   Text(
-                                                    'Step ${widget.step} of 3',
+                                                    widget.title,
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
-                                                      fontSize: 14.0,
+                                                      height: 1.2,
+                                                      fontSize: 30.0,
+                                                      fontFamily: 'MarcellusSC',
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                       color: Theme.of(
                                                         context,
                                                       ).colorScheme.onSurface,
                                                     ),
                                                   ),
-                                                  SizedBox(height: 8),
-                                                  SizedBox(
-                                                    height: 14,
-                                                    child: Image.asset(
-                                                      'images/Slider-${widget.color}.png',
-                                                    ),
-                                                  ),
-                                                ],
-                                                SizedBox(height: 24),
-                                                if (!widget.login)
+                                                  SizedBox(height: 20),
                                                   Text(
-                                                    'Swipe →',
+                                                    widget.subtitle,
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
-                                                      fontSize: 16.0,
+                                                      fontSize: 14.0,
                                                       fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                if (widget.login) ...[
-                                                  SizedBox(
-                                                    width: double.infinity,
-                                                    child: ElevatedButton(
-                                                      onPressed: () async {
-                                                        final storage =
-                                                            const FlutterSecureStorage();
-                                                        await storage.write(
-                                                          key:
-                                                              'seen_onboarding',
-                                                          value: 'true',
-                                                        );
-                                                        // if (!context.mounted) {
-                                                        //   return;
-                                                        // }
-                                                        Navigator.push(
-                                                          context,
-                                                          MaterialPageRoute(
-                                                            builder: (context) =>
-                                                                LoginScreen(),
-                                                          ),
-                                                        );
-                                                      },
-                                                      style: ElevatedButton.styleFrom(
-                                                        elevation: 3,
-                                                        backgroundColor:
-                                                            AppTheme
-                                                                .primaryColor,
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              vertical: 12.0,
-                                                            ),
-                                                        shape: RoundedRectangleBorder(
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                16,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                      child: const Text(
-                                                        'Let\'s go',
-                                                        textAlign:
-                                                            TextAlign.center,
-                                                        style: TextStyle(
-                                                          fontSize: 18,
-                                                          fontWeight:
-                                                              FontWeight.normal,
-                                                          color: Colors.white,
-                                                        ),
-                                                      ),
+                                                          FontWeight.w300,
+                                                      fontFamily: 'Lexend',
+                                                      color: Theme.of(
+                                                        context,
+                                                      ).colorScheme.onSurface,
                                                     ),
                                                   ),
                                                 ],
-                                              ],
-                                            ),
-                                          ],
+                                              ),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  if (widget.step != 3) ...[
+                                                    Text(
+                                                      'Step ${widget.step} of 3',
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      style: TextStyle(
+                                                        fontSize: 14.0,
+                                                        color: Theme.of(
+                                                          context,
+                                                        ).colorScheme.onSurface,
+                                                      ),
+                                                    ),
+                                                    SizedBox(height: 8),
+                                                    SizedBox(
+                                                      height: 14,
+                                                      child: Image.asset(
+                                                        'images/Slider-${widget.color}.png',
+                                                      ),
+                                                    ),
+                                                  ],
+                                                  SizedBox(height: 24),
+                                                  if (!widget.login)
+                                                    Text(
+                                                      'Swipe →',
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      style: TextStyle(
+                                                        fontSize: 16.0,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  if (widget.login) ...[
+                                                    SizedBox(
+                                                      width: double.infinity,
+                                                      child: ElevatedButton(
+                                                        onPressed: () async {
+                                                          final storage =
+                                                              const FlutterSecureStorage();
+                                                          await storage.write(
+                                                            key:
+                                                                'seen_onboarding',
+                                                            value: 'true',
+                                                          );
+                                                          // if (!context.mounted) {
+                                                          //   return;
+                                                          // }
+                                                          Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                              builder: (context) =>
+                                                                  LoginScreen(),
+                                                            ),
+                                                          );
+                                                        },
+                                                        style: ElevatedButton.styleFrom(
+                                                          elevation: 3,
+                                                          backgroundColor:
+                                                              AppTheme
+                                                                  .primaryColor,
+                                                          padding:
+                                                              const EdgeInsets.symmetric(
+                                                                vertical: 12.0,
+                                                              ),
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  16,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                        child: const Text(
+                                                          'Let\'s go',
+                                                          textAlign:
+                                                              TextAlign.center,
+                                                          style: TextStyle(
+                                                            fontSize: 18,
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .normal,
+                                                            color: Colors.white,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 130,
+                                    child: Image.asset(
+                                      'images/Illustration-${widget.color}.png',
+                                      fit: BoxFit.contain,
+                                      height: 330, // Adjust height as needed
                                     ),
                                   ),
                                 ],
