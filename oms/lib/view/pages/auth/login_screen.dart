@@ -106,7 +106,7 @@ class _LoginFormState extends State<_LoginForm> {
         _emailController.text.trim(),
         _passwordController.text,
       );
-
+      print("The Result of login is : $res");
       if (res == null) {
         showAwesomeSnackBar(
           context,

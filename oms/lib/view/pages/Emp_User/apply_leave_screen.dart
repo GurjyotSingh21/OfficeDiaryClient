@@ -355,11 +355,11 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildLabel("Name"),
-                _buildInputField(
-                  controller: nameController,
-                  hint: "Enter your full name",
-                ),
+                // _buildLabel("Name"),
+                // _buildInputField(
+                //   controller: nameController,
+                //   hint: "Enter your full name",
+                // ),
                 const SizedBox(height: 18),
                 _buildLabel("Leave Title"),
                 _buildInputField(
@@ -420,18 +420,13 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                _buildLabel("Which Department"),
-                // _buildDropdown(
-                //   value: selectedDept.isEmpty ? null : selectedDept,
-                //   hint: 'Select department',
-                //   items: departments,
-                //   onChanged: (val) => setState(() => selectedDept = val!),
+                // _buildLabel("Which Department"),
+            
+                //  _buildInputField(
+                //   controller: _departmentController,
+                //   hint: "Department",
+                //   readOnly: true,
                 // ),
-                 _buildInputField(
-                  controller: _departmentController,
-                  hint: "Department",
-                  readOnly: true,
-                ),
                 const SizedBox(height: 18),
                 _buildLabel("Attach Files/Images (Optional)"),
                 const SizedBox(height: 8),
