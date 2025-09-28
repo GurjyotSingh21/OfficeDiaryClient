@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 import 'package:oms/controllers/services/break_service.dart';
+import 'package:oms/controllers/services/leave_service.dart';
 import 'package:oms/model/statusCard.dart';
 import 'package:oms/view/pages/homeScreen/employee_graph.dart';
 import 'package:oms/view/pages/homeScreen/hoursWorkedCard.dart';
@@ -21,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Map<String, dynamic>>? _employeesClockedIn;
   List<Map<String, dynamic>>? _employeesClockedOut;
   List<Map<String, dynamic>>? _employeesBreak;
+  List<Map<String, dynamic>>? _leaveEmployees;
 
   bool _loading = true;
 
@@ -31,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _fetchEmployeesClockIn();
     _fetchEmployeesClockOut();
     _fetchEmployeesBreak();
+    _fetchEmployeesLeave();
   }
 
   Future<void> _fetchEmployeesClockIn() async {
@@ -38,6 +41,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() {
       _employeesClockedIn = employeesclockIn;
+      _loading = false;
+    });
+  }
+  Future<void> _fetchEmployeesLeave() async {
+    // final employeesclockIn = await AttendanceService().getClockedInEmployees();
+    final employeeleave = await LeaveService().getAllEmpLeaves();
+
+    setState(() {
+      // _employeesClockedIn = employeesclockIn;
+      _leaveEmployees = employeeleave;
       _loading = false;
     });
   }
@@ -92,9 +105,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       StatusCardData(
         title: 'Leave',
-        count: 0,
+        count: _leaveEmployees?.length ?? 0,
         color: statusColors.leave,
-        userNames: [],
+        userNames: _leaveEmployees?.map((e)=> e["name"].toString()).toList() ?? [],
       ),
       StatusCardData(
         title: 'Break',

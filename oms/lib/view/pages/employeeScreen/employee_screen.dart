@@ -101,6 +101,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
       );
 
       if (response.statusCode == 200) {
+        print("The All Employees are: ${response.body}");
         final decoded = jsonDecode(response.body);
         final List<dynamic>? data = decoded['employees'] ?? decoded['data'];
 

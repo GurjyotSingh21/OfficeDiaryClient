@@ -18,7 +18,7 @@ class AuthService {
       );
 
       if (response.statusCode == 200) {
-        print("The User is : ${response.body}"); // ✅ Log response
+        print("The User is : ${response.body}"); 
         final data = jsonDecode(response.body);
 
         final token = data['token'];
