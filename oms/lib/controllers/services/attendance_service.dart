@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AttendanceService {
-  static const String baseUrl =
-      'https://omsshopcarddserver-production.up.railway.app';
+  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
@@ -158,6 +157,109 @@ class AttendanceService {
     }
   }
 
+  //Get Today's Employee Attendance Status
+  Future<Map<String, dynamic>> getTodayStatus() async {
+    final token = await _storage.read(key: 'jwt_token');
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/api/attendance/status'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      print("Get Today Attendance: $data");
+      return data;
+    } else {
+      print(
+        "Failed to fetch today's attendance: ${response.statusCode}, ${response.body}",
+      );
+      throw Exception(
+        "Failed to fetch today's attendance: ${response.statusCode}, ${response.body}",
+      );
+    }
+  }
+
+  //Get Employee Attendance summary
+  Future<List<Map<String, dynamic>>> getAttendanceSummary() async {
+    final token = await _storage.read(key: 'jwt_token');
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/api/attendance/daily-summary'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final records = data['records'] as List<dynamic>;
+      print("Attendance Summary: $records");
+
+      // Ensure each record is a Map<String, dynamic>
+      return records.map((record) => record as Map<String, dynamic>).toList();
+    } else if (response.statusCode == 401) {
+      throw Exception("Unauthorized: Missing or invalid token");
+    } else if (response.statusCode == 404) {
+      throw Exception("Not Found: No attendance data available");
+    } else {
+      print(
+        "Failed to fetch attendance summary: ${response.statusCode}, ${response.body}",
+      );
+      throw Exception(
+        "Failed to fetch attendance summary: ${response.statusCode}",
+      );
+    }
+  }
+
+  //get Employees Worked Hours (Employee Side)
+  Future<Map<String, dynamic>> getEmployeeWorkedHours() async {
+    final token = await _storage.read(key: 'jwt_token');
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/api/attendance/timer'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      if (data['running']) {
+        // Active session: return hours and minutes
+        print("Worked Hours: $data");
+        return {
+          'running': true,
+          'hours': data['hours'],
+          'minutes': data['minutes'],
+          'weekly': data['weekly'],
+        };
+      } else if (!data['running']) {
+        // No active session
+        print("No active session: $data");
+        return {
+          'running': false,
+          'lastSession': data['lastSession'],
+          'weekly': data['weekly'],
+        };
+      } else {
+        throw Exception("Unexpected response format");
+      }
+    } else if (response.statusCode == 401) {
+      throw Exception("Unauthorized: Missing or invalid token");
+    } else {
+      print("Failed to fetch worked hours: ${response.body}");
+      throw Exception("There was some trouble fetching worked hours summary");
+    }
+  }
+
+  //get Employees Worked Hours (Admin Side)
   Future<List<dynamic>> getAdminWorkedHours(String period) async {
     final token = await _storage.read(key: 'jwt_token');
 

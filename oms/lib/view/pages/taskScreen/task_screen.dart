@@ -212,14 +212,14 @@ class _TaskScreenState extends State<TaskScreen> {
             Icons.bar_chart,
             "In-Progress", // ✅ Match backend status
             Colors.orange,
-            PathName.createEmployee,
+            PathName.task,
           ),
           const SizedBox(height: 8),
           _buildStatusChip(
             Icons.check_circle,
             "Completed",
             Colors.green,
-            PathName.addTask,
+            PathName.task,
           ),
         ],
       ),

@@ -252,6 +252,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
             children: [
               TextFormField(
                 controller: _nameController,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 decoration: InputDecoration(
                   labelText: "Enter name",
                   prefixIcon: const Icon(Icons.person_outline),
@@ -268,6 +269,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
 
               TextFormField(
                 controller: _emailController,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   labelText: "Enter email",
@@ -352,7 +354,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                               );
                               final response = await http.post(
                                 Uri.parse(
-                                  'https://omsshopcarddserver-production.up.railway.app/api/auth/admin/create-user',
+                                  'https://oms-shopcardd-server.onrender.com/api/auth/admin/create-user',
                                 ),
                                 headers: {
                                   'Content-Type': 'application/json',

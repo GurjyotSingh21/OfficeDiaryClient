@@ -4,8 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/controllers/router/go_router.dart';
 
 class LeaveService {
-  static const String baseUrl =
-      'https://omsshopcarddserver-production.up.railway.app';
+  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   final auth = AppGoRouter.authNotifier;
@@ -16,82 +15,80 @@ class LeaveService {
     print("The BreakService Startst");
     userId = auth.user?['id'].toString() ?? '';
     emailId = auth.user?['email'].toString() ?? '';
-    
   }
 
   Future<Map<String, dynamic>?> getLeaveByEmpId() async {
-  try {
-    final token = await _storage.read(key: 'jwt_token');
-    final url = Uri.parse("$baseUrl/api/leaves/$userId");
+    try {
+      final token = await _storage.read(key: 'jwt_token');
+      final url = Uri.parse("$baseUrl/api/leaves/$userId");
 
-    // If you need to send userid & email as query params
-    final uri = url.replace(queryParameters: {
-      
-      'email': auth.user?['email'] ?? ''
-    });
+      // If you need to send userid & email as query params
+      final uri = url.replace(
+        queryParameters: {'email': auth.user?['email'] ?? ''},
+      );
 
-    final response = await http.get(
-      uri,
-      headers: {
+      final response = await http.get(
+        uri,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      print("Status Code: ${response.statusCode}");
+      print("Response Body of EmpLeave: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final body = json.decode(response.body);
+
+        if (body["leave"] != null) {
+          return Map<String, dynamic>.from(body["leave"]);
+        }
+      }
+      return null;
+    } catch (e) {
+      print("Error fetching leave: $e");
+      return null;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getAllEmpLeaves() async {
+    try {
+      final token = await _storage.read(key: 'jwt_token');
+
+      // Create a GET request with a body
+      final uri = Uri.parse("$baseUrl/api/leaves/");
+      final request = http.Request('GET', uri);
+
+      request.headers.addAll({
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
-      },
-    );
+      });
 
-    print("Status Code: ${response.statusCode}");
-    print("Response Body of EmpLeave: ${response.body}");
+      // Add the body
+      request.body = json.encode({"role": "admin"});
 
-    if (response.statusCode == 200) {
-      final body = json.decode(response.body);
+      // Send the request
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
 
-      if (body["leave"] != null) {
-        return Map<String, dynamic>.from(body["leave"]);
+      print("Status Code: ${response.statusCode}");
+      print("Response Body of AllEmpLeaves: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final body = json.decode(response.body);
+
+        if (body["leaves"] != null) {
+          return List<Map<String, dynamic>>.from(body["leaves"]);
+        }
+        if (body is List) {
+          return List<Map<String, dynamic>>.from(body);
+        }
       }
+      return [];
+    } catch (e) {
+      print("Error fetching leaves: $e");
+      return [];
     }
-    return null;
-  } catch (e) {
-    print("Error fetching leave: $e");
-    return null;
   }
-}
-Future<List<Map<String, dynamic>>> getAllEmpLeaves() async {
-  try {
-    final token = await _storage.read(key: 'jwt_token');
-
-    // Create a GET request with a body
-    final uri = Uri.parse("$baseUrl/api/leaves/");
-    final request = http.Request('GET', uri);
-
-    request.headers.addAll({
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
-    });
-
-    // Add the body
-    request.body = json.encode({"role": "admin"});
-
-    // Send the request
-    final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
-
-    print("Status Code: ${response.statusCode}");
-    print("Response Body of AllEmpLeaves: ${response.body}");
-
-    if (response.statusCode == 200) {
-      final body = json.decode(response.body);
-
-      if (body["leaves"] != null) {
-        return List<Map<String, dynamic>>.from(body["leaves"]);
-      }
-      if (body is List) {
-        return List<Map<String, dynamic>>.from(body);
-      }
-    }
-    return [];
-  } catch (e) {
-    print("Error fetching leaves: $e");
-    return [];
-  }
-}
-
 }

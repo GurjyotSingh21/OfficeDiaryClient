@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class BreakService {
-  static const String baseUrl =
-      'https://omsshopcarddserver-production.up.railway.app';
+  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
@@ -26,7 +25,9 @@ class BreakService {
         return json.decode(response.body) as Map<String, dynamic>;
       } else {
         print("Failed break start: ${response.statusCode} ${response.body}");
-        throw Exception("Failed break start: ${response.statusCode} ${response.body}");
+        throw Exception(
+          "Failed break start: ${response.statusCode} ${response.body}",
+        );
       }
     } catch (e) {
       print("Error during break start: $e");
@@ -52,7 +53,9 @@ class BreakService {
         return json.decode(response.body) as Map<String, dynamic>;
       } else {
         print("Failed break end: ${response.statusCode} ${response.body}");
-        throw Exception("Failed break end: ${response.statusCode} ${response.body}");
+        throw Exception(
+          "Failed break end: ${response.statusCode} ${response.body}",
+        );
       }
     } catch (e) {
       print("Error during break end: $e");
@@ -103,11 +106,7 @@ class BreakService {
           // Some APIs return used/remaining at root; handle both structures gracefully
           final used = body["used"] ?? body["usage"]?["used"];
           final remaining = body["remaining"] ?? body["usage"]?["remaining"];
-          return {
-            'used': used ?? 0,
-            'remaining': remaining ?? 0,
-            'raw': body,
-          };
+          return {'used': used ?? 0, 'remaining': remaining ?? 0, 'raw': body};
         }
       }
       return {'used': 0, 'remaining': 0, 'raw': response.body};

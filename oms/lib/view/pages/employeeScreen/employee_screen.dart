@@ -43,8 +43,7 @@ class EmployeeScreen extends StatefulWidget {
 
 class _EmployeeScreenState extends State<EmployeeScreen> {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
-  static const String baseUrl =
-      'https://omsshopcarddserver-production.up.railway.app';
+  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
 
   List<Employee> employees = [];
   List<Employee> originalEmployees = [];

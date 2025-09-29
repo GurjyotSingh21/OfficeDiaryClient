@@ -7,7 +7,8 @@ class EmployeeClockOutScreen extends StatelessWidget {
 
   Future<void> _showConfirmClockOut(BuildContext context) async {
     final mediaQuery = MediaQuery.of(context);
-    final maxHeight = mediaQuery.size.height -
+    final maxHeight =
+        mediaQuery.size.height -
         mediaQuery.padding.top -
         mediaQuery.padding.bottom -
         80; // leave 80 px padding
@@ -24,16 +25,20 @@ class EmployeeClockOutScreen extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxHeight),
               child: Container(
-                margin:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 20,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 36,
+                ),
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(32),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha:0.10),
+                      color: Colors.black.withValues(alpha: 0.10),
                       blurRadius: 18,
                       offset: const Offset(0, 6),
                     ),
@@ -61,12 +66,18 @@ class EmployeeClockOutScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _buildTimeDialogCard(
-                              "Today", "0hr", const Color(0xFF7F60FB)),
+                            "Today",
+                            "0hr",
+                            const Color(0xFF7F60FB),
+                          ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
                           child: _buildTimeDialogCard(
-                              "Overtime", "10hr", const Color(0xFF7F60FB)),
+                            "Overtime",
+                            "10hr",
+                            const Color(0xFF7F60FB),
+                          ),
                         ),
                       ],
                     ),
@@ -84,15 +95,15 @@ class EmployeeClockOutScreen extends StatelessWidget {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                      result["message"] ?? "Clocked Out"),
+                                    result["message"] ?? "Clocked Out",
+                                  ),
                                 ),
                               );
                             }
                           } catch (e) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                    content: Text("Clock Out failed: $e")),
+                                SnackBar(content: Text("Clock Out failed: $e")),
                               );
                             }
                           }
@@ -247,14 +258,8 @@ class EmployeeClockOutScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: 220, // Provide a fixed height for the header area
-      padding: EdgeInsets.only(
-        top: 50,
-        left: 16,
-        right: 16,
-      ),
-      decoration: const BoxDecoration(
-        color: Color(0xFF4838D1),
-      ),
+      padding: EdgeInsets.only(top: 50, left: 16, right: 16),
+      decoration: const BoxDecoration(color: Color(0xFF4838D1)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -262,9 +267,7 @@ class EmployeeClockOutScreen extends StatelessWidget {
             children: [
               Column(
                 children: [
-                  SizedBox(
-                    height: 28,
-                  ),
+                  SizedBox(height: 28),
                   IconButton(
                     onPressed: () {
                       context.pop();
@@ -311,7 +314,7 @@ class EmployeeClockOutScreen extends StatelessWidget {
         border: Border.all(color: Colors.grey.shade300),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha:0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             spreadRadius: 2,
             blurRadius: 10,
             offset: const Offset(0, 4),
@@ -372,7 +375,7 @@ class EmployeeClockOutScreen extends StatelessWidget {
   }
 
   // Helper for time info in the working hour card
-  Widget  _buildTimeInfo(
+  Widget _buildTimeInfo(
     BuildContext context,
     IconData icon,
     String label,
@@ -384,7 +387,7 @@ class EmployeeClockOutScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withValues(alpha:0.3)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [

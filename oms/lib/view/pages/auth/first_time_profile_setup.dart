@@ -399,6 +399,7 @@ class _FirstTimeProfileSetupScreenState
                   Expanded(
                     child: TextFormField(
                       controller: _phoneController,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       focusNode: _phoneFocusNode,
                       decoration: InputDecoration(
                         labelText: "Phone Number",
@@ -453,6 +454,7 @@ class _FirstTimeProfileSetupScreenState
               // Addresses
               TextFormField(
                 controller: _permAddressController,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 focusNode: _permAddressFocusNode,
                 decoration: const InputDecoration(
                   labelText: "Permanent Address",
@@ -465,6 +467,7 @@ class _FirstTimeProfileSetupScreenState
               const SizedBox(height: 15),
               TextFormField(
                 controller: _currAddressController,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 focusNode: _currAddressFocusNode,
                 decoration: const InputDecoration(
                   labelText: "Current Address",

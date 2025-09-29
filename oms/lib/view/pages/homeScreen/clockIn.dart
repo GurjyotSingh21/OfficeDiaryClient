@@ -122,7 +122,7 @@ class _ClockInPageState extends State<ClockInPage> {
                             itemCount: _filteredEmployees!.length,
                             itemBuilder: (context, index) {
                               final employee = _filteredEmployees![index];
-                              final isLate = employee["status"] == "late";
+                              final status = employee["status"];
 
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 12),
@@ -192,11 +192,17 @@ class _ClockInPageState extends State<ClockInPage> {
                                       ),
                                       const SizedBox(width: 12),
                                       Text(
-                                        isLate ? "Late" : "On Time",
+                                        status == 'late_clockin'
+                                            ? "Late"
+                                            : status == 'on_time'
+                                            ? "On Time"
+                                            : "Early",
                                         style: TextStyle(
-                                          color: isLate
+                                          color: status == 'late_clockin'
                                               ? Colors.red
-                                              : Colors.green,
+                                              : status == 'on_time'
+                                              ? Colors.green
+                                              : Colors.amber,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),

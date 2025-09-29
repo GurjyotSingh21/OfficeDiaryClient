@@ -18,8 +18,7 @@ class Employee {
 
 class EmployeeListService {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
-  static const String baseUrl =
-      'https://omsshopcarddserver-production.up.railway.app';
+  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
 
   Future<List<Employee>> fetchEmployees() async {
     final token = await _storage.read(key: 'jwt_token');
