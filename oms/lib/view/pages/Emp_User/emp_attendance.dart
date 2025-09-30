@@ -17,6 +17,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
   String? _errorMessage;
   bool _isClockedIn = false;
   bool _isClockedOut = false;
+  String timeToday = "";
 
   @override
   void initState() {
@@ -120,7 +121,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                         Expanded(
                           child: _buildTimeDialogCard(
                             "Today",
-                            "0hr",
+                            timeToday,
                             const Color(0xFF7F60FB),
                           ),
                         ),
@@ -128,7 +129,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                         Expanded(
                           child: _buildTimeDialogCard(
                             "Overtime",
-                            "10hr",
+                            "00H:00M",
                             const Color(0xFF7F60FB),
                           ),
                         ),
@@ -394,10 +395,14 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
           if (data['running'] == true) {
             final hours = data['hours'].toString().padLeft(2, '0');
             final minutes = data['minutes'].toString().padLeft(2, '0');
-            todayTime = "$hours H $minutes M";
+            todayTime = "${hours}H:${minutes}M";
+            weekTime = data['weekly'];
+            timeToday = todayTime;
+          } else if (data['running'] == false && _isClockedOut) {
+            todayTime = data['lastSession'];
             weekTime = data['weekly'];
           } else {
-            todayTime = data['lastSession'];
+            todayTime = "00Hr00M";
             weekTime = data['weekly'];
           }
         }

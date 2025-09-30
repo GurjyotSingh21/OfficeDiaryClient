@@ -140,8 +140,8 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your password';
                       }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters long';
+                      if (value != _confirmNewPassword.text) {
+                        return 'Passwords should match';
                       }
                       return null;
                     },

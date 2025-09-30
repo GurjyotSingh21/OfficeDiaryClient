@@ -192,17 +192,17 @@ class _ClockInPageState extends State<ClockInPage> {
                                       ),
                                       const SizedBox(width: 12),
                                       Text(
-                                        status == 'late_clockin'
+                                        status == 'early_clockin'
+                                            ? "Early"
+                                            : status == 'late'
                                             ? "Late"
-                                            : status == 'on_time'
-                                            ? "On Time"
-                                            : "Early",
+                                            : "On Time",
                                         style: TextStyle(
-                                          color: status == 'late_clockin'
+                                          color: status == 'early_clockin'
+                                              ? Colors.amber
+                                              : status == 'late'
                                               ? Colors.red
-                                              : status == 'on_time'
-                                              ? Colors.green
-                                              : Colors.amber,
+                                              : Colors.green,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),

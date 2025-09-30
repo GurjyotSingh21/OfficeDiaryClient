@@ -56,11 +56,11 @@ class _BreakInOutScreenState extends State<BreakInOutScreen> {
         _startTimer();
       } else {
         await _clearRunningState(keepLastKnown: true);
+        await BreakService().breakEndEmployee();
       }
     } else {
       // Fetch backend only if local state is default
-      if (_usedSeconds == 0 &&
-          _remainingSeconds == _totalBreakSessionSeconds) {
+      if (_usedSeconds == 0 && _remainingSeconds == _totalBreakSessionSeconds) {
         await _fetchRemainingBreakTiming();
       }
     }
@@ -80,10 +80,12 @@ class _BreakInOutScreenState extends State<BreakInOutScreen> {
     setState(() {
       _isTimerRunning = prefs.getBool(_prefKey(_kIsRunning)) ?? false;
       _breakStartEpoch = prefs.getInt(_prefKey(_kBreakStartEpoch));
-      _remainingAtStart = prefs.getInt(_prefKey(_kRemainingAtStart)) ??
+      _remainingAtStart =
+          prefs.getInt(_prefKey(_kRemainingAtStart)) ??
           prefs.getInt(_prefKey(_kLastKnownRemaining)) ??
           _totalBreakSessionSeconds;
-      _usedAtStart = prefs.getInt(_prefKey(_kUsedAtStart)) ??
+      _usedAtStart =
+          prefs.getInt(_prefKey(_kUsedAtStart)) ??
           prefs.getInt(_prefKey(_kLastKnownUsed)) ??
           0;
 
