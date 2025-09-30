@@ -106,6 +106,7 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
                   const SizedBox(height: 20),
                   TextFormField(
                     controller: _newPassword,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     decoration: InputDecoration(
                       labelText: "Enter New Password",
                       prefixIcon: const Icon(Icons.lock_reset),
@@ -127,6 +128,7 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
                   const SizedBox(height: 20),
                   TextFormField(
                     controller: _confirmNewPassword,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     decoration: InputDecoration(
                       labelText: "Confirm New Password",
                       prefixIcon: const Icon(Icons.lock),

@@ -20,6 +20,7 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
 
   final Map<String, String> _periodMap = {
     'Today': 'today',
+    'Yesterday': 'yesterday',
     'This Week': 'week',
     'This Month': 'month',
   };
@@ -176,7 +177,9 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                             Expanded(
                               child: CustomProgressBar(
                                 value: data.hoursWorked,
-                                maxValue: _selectedOption == 'Today'
+                                maxValue:
+                                    _selectedOption == 'Today' ||
+                                        _selectedOption == 'Yesterday'
                                     ? 8
                                     : _selectedOption == 'This Week'
                                     ? 48

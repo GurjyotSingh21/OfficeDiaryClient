@@ -4,8 +4,7 @@ import 'package:oms/controllers/router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TaskService {
-  static const String baseUrl =
-      'https://omsshopcarddserver-production.up.railway.app';
+  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
 
   //Common headers with Bearer token
   static Future<Map<String, String>> _getHeaders() async {

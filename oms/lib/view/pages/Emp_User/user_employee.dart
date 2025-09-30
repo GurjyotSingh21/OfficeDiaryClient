@@ -203,7 +203,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                           children: [
                             _buildActionButton(
                               context,
-                              'Clock in',
+                              'Attendance',
                               Colors.green,
                               Colors.green,
                               onTap: () {
@@ -246,7 +246,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                             ),
                             _buildActionButton(
                               context,
-                              'Clock-out',
+                              'Overtime',
                               Colors.purple,
                               Colors.purple,
                               onTap: () {
@@ -256,7 +256,12 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                                 //     builder: (context) => const EmployeeClockOutScreen(),
                                 //   ),
                                 // );
-                                context.pushNamed(AppPath.empClockOut);
+                                // context.pushNamed(AppPath.empClockOut);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Page not implemented yet"),
+                                  ),
+                                );
                               },
                             ),
                           ],

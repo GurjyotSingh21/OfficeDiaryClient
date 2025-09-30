@@ -39,6 +39,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
       },
       child: TextFormField(
         controller: widget.controller,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         keyboardType: widget.keyboardType,
         obscureText: _obscureText,
         decoration: InputDecoration(
