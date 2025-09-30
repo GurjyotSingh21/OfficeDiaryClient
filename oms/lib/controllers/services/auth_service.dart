@@ -17,7 +17,7 @@ class AuthService {
       );
 
       if (response.statusCode == 200) {
-        print("The User is : ${response.body}"); 
+        print("The User is : ${response.body}");
         final data = jsonDecode(response.body);
 
         final token = data['token'];
@@ -33,8 +33,14 @@ class AuthService {
           AppGoRouter.authNotifier.setIsProfileSetupDone(false);
         }
         return '__RESET_REQUIRED__';
+      } else if (response.statusCode == 402) {
+        final data = jsonDecode(response.body);
+        print(response.body);
+        return data['message'];
       } else if (response.statusCode == 401) {
-        return 'Invalid credentials';
+        final data = jsonDecode(response.body);
+        print(response.body);
+        return data['message'];
       } else {
         return 'Login failed: ${response.statusCode}';
       }

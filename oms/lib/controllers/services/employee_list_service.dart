@@ -9,10 +9,18 @@ class Employee {
   Employee({required this.id, required this.name});
 
   factory Employee.fromJson(Map<String, dynamic> json) {
-    return Employee(
-      id: json['id'],
-      name: json['name'], // adjust if API uses 'full_name' etc.
-    );
+    return Employee(id: json['id'], name: json['name']);
+  }
+}
+
+class EmployeeInfo {
+  final String name;
+  final String role;
+
+  EmployeeInfo({required this.name, required this.role});
+
+  factory EmployeeInfo.fromJson(Map<String, dynamic> json) {
+    return EmployeeInfo(name: json['name'], role: json['role']);
   }
 }
 
@@ -48,7 +56,8 @@ class EmployeeListService {
     }
   }
 
-  Future<String> getEmployeeById(int userId) async {
+  //Employee Details By id: username & role.
+  Future<EmployeeInfo> getEmployeeById(int userId) async {
     try {
       final token = await _storage.read(key: 'jwt_token');
 
@@ -62,8 +71,9 @@ class EmployeeListService {
 
       if (response.statusCode == 200) {
         final body = json.decode(response.body);
+        print("Employee of id $userId is:$body");
         // Extract username string from map
-        return body['username'];
+        return EmployeeInfo.fromJson(body);
       } else {
         final body = json.decode(response.body);
         throw Exception(body["message"] ?? "Failed to get Username");

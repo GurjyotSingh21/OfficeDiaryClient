@@ -46,8 +46,8 @@ class _TaskScreenState extends State<TaskScreen> {
 
   Future<String> getEmployeeById(int id) async {
     try {
-      final username = await EmployeeListService().getEmployeeById(id);
-      return username; // Already a string from the service
+      final data = await EmployeeListService().getEmployeeById(id);
+      return data.name; // Already a string from the service
     } catch (e) {
       print('Error fetching employee: $e');
       return "Unknown"; // Fallback if error occurs
