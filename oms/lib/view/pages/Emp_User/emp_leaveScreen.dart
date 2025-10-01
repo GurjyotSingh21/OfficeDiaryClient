@@ -27,35 +27,35 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
     _fetchLeaves();
   }
 
-
   Future<void> _fetchLeaves() async {
-    final leave = await LeaveService().getLeaveByEmpId();
-    if (leave != null) {
+    final leaves = await LeaveService().getLeaveByEmpId(); // now returns a List
+    if (leaves != null && leaves.isNotEmpty) {
       setState(() {
-        final status = leave["status"].toString().toLowerCase();
-        final formatted = {
-          "date": _formatDate(leave["created_at"]) ?? "",
-          "from": _formatDateMonth(leave["start_date"]) ?? "",
-          "to": _formatDateMonth(leave["end_date"]) ?? "",
-          "days": _calculateDays(
-            leave["start_date"] ?? "",
-            leave["end_date"] ?? "",
-          ),
-          "status": "${leave["status"]} at ${leave["updated_at"] ?? ""}",
-          "by": leave["role"] ?? "",
-        };
+        for (final leave in leaves) {
+          final status = leave["status"].toString().toLowerCase();
+          final formatted = {
+            "date": _formatDate(leave["created_at"]) ?? "",
+            "from": _formatDateMonth(leave["start_date"]) ?? "",
+            "to": _formatDateMonth(leave["end_date"]) ?? "",
+            "days": _calculateDays(
+              leave["start_date"] ?? "",
+              leave["end_date"] ?? "",
+            ),
+            "status": "${leave["status"]} at ${leave["updated_at"] ?? ""}",
+            "by": leave["role"] ?? "",
+          };
 
-        if (status == "pending") {
-          pendingHistory.add(formatted);
-        } else if (status == "approved") {
-          approvedHistory.add(formatted);
-        } else if (status == "rejected") {
-          rejectedHistory.add(formatted);
+          if (status == "pending") {
+            pendingHistory.add(formatted);
+          } else if (status == "approved") {
+            approvedHistory.add(formatted);
+          } else if (status == "rejected") {
+            rejectedHistory.add(formatted);
+          }
         }
       });
     }
   }
-
 
   String _calculateDays(String from, String to) {
     try {
@@ -77,6 +77,7 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
       return dateStr;
     }
   }
+
   String _formatDateMonth(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return "";
     try {
@@ -86,7 +87,6 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
       return dateStr;
     }
   }
-  
 
   String _formatDateTime(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return "";
@@ -110,8 +110,12 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
               Container(
                 height: 190,
                 color: Theme.of(context).colorScheme.primary,
-                padding:
-                    const EdgeInsets.only(top: 50, bottom: 24, left: 16, right: 16),
+                padding: const EdgeInsets.only(
+                  top: 50,
+                  bottom: 24,
+                  left: 16,
+                  right: 16,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -148,7 +152,10 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                             SizedBox(height: 6),
                             Text(
                               "Submit and view your leave history",
-                              style: TextStyle(fontSize: 14, color: Colors.white70),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.white70,
+                              ),
                             ),
                           ],
                         ),
@@ -160,8 +167,11 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                         onTap: () {
                           context.goNamed(AppPath.empApplyLeaveForm);
                         },
-                        child:
-                            const Icon(Icons.add, color: Colors.white, size: 38),
+                        child: const Icon(
+                          Icons.add,
+                          color: Colors.white,
+                          size: 38,
+                        ),
                       ),
                     ),
                   ],
@@ -414,8 +424,9 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                             "Leave Date",
                             style: TextStyle(
                               fontSize: 15,
-                              color:
-                                  Theme.of(context).textTheme.bodyMedium!.color,
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium!.color,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -423,8 +434,9 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                             "${item['from']} - ${item['to']}",
                             style: TextStyle(
                               fontSize: 14,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge!.color,
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyLarge!.color,
                             ),
                           ),
                         ],
@@ -438,8 +450,9 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                             "Total Days",
                             style: TextStyle(
                               fontSize: 15,
-                              color:
-                                  Theme.of(context).textTheme.bodyMedium!.color,
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium!.color,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -447,8 +460,9 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                             item["days"] ?? "",
                             style: TextStyle(
                               fontSize: 14,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge!.color,
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyLarge!.color,
                             ),
                           ),
                         ],
@@ -460,20 +474,24 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                 if (selectedTab == 1 && item.containsKey("status"))
                   Row(
                     children: [
-                      const Icon(Icons.check_circle,
-                          size: 16, color: Colors.green),
+                      const Icon(
+                        Icons.check_circle,
+                        size: 16,
+                        color: Colors.green,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         item["status"] ?? "",
-                        style:
-                            const TextStyle(color: Colors.green, fontSize: 13),
+                        style: const TextStyle(
+                          color: Colors.green,
+                          fontSize: 13,
+                        ),
                       ),
                       const Spacer(),
                       Text(
                         "By ${item["by"]}",
                         style: TextStyle(
-                          color:
-                              Theme.of(context).textTheme.bodyMedium!.color,
+                          color: Theme.of(context).textTheme.bodyMedium!.color,
                           fontSize: 13,
                         ),
                       ),
@@ -492,8 +510,7 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                       Text(
                         "By ${item["by"]}",
                         style: TextStyle(
-                          color:
-                              Theme.of(context).textTheme.bodyMedium!.color,
+                          color: Theme.of(context).textTheme.bodyMedium!.color,
                           fontSize: 13,
                         ),
                       ),
