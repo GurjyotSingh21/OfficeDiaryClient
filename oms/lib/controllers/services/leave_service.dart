@@ -12,17 +12,17 @@ class LeaveService {
   late final String emailId;
 
   LeaveService() {
-    print("The BreakService Startst");
+    print("The LeaveService Starts");
     userId = auth.user?['id'].toString() ?? '';
     emailId = auth.user?['email'].toString() ?? '';
   }
 
-  Future<Map<String, dynamic>?> getLeaveByEmpId() async {
+  Future<List<Map<String, dynamic>>?> getLeaveByEmpId() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
+      print("Email of user $userId is ${auth.user?['email']}");
       final url = Uri.parse("$baseUrl/api/leaves/$userId");
 
-      // If you need to send userid & email as query params
       final uri = url.replace(
         queryParameters: {'email': auth.user?['email'] ?? ''},
       );
@@ -36,13 +36,13 @@ class LeaveService {
       );
 
       print("Status Code: ${response.statusCode}");
-      print("Response Body of EmpLeave: ${response.body}");
 
       if (response.statusCode == 200) {
         final body = json.decode(response.body);
+        print("Body of leave ${body["leave"]}");
 
-        if (body["leave"] != null) {
-          return Map<String, dynamic>.from(body["leave"]);
+        if (body["leave"] != null && body["leave"] is List) {
+          return List<Map<String, dynamic>>.from(body["leave"]);
         }
       }
       return null;

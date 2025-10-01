@@ -77,8 +77,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
       _isLoading = true;
     });
 
-    const String baseUrl =
-        'https://omsshopcarddserver-production.up.railway.app';
+    const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
     final FlutterSecureStorage _storage = const FlutterSecureStorage();
     var uri = Uri.parse("$baseUrl/api/leaves/apply");
 
@@ -199,14 +198,9 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   Future<void> _selectDate(BuildContext context, bool isStartDate) async {
     final DateTime now = DateTime.now();
 
-    
-    final DateTime initialDate = isStartDate
-        ? now
-        : (_startDate ?? now);
+    final DateTime initialDate = isStartDate ? now : (_startDate ?? now);
 
-    final DateTime firstDate = isStartDate
-        ? now
-        : (_startDate ?? now);
+    final DateTime firstDate = isStartDate ? now : (_startDate ?? now);
 
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -223,19 +217,16 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           _startDate = picked;
           _startDateController.text = formattedDate;
 
-          
           if (_endDate != null && _endDate!.isBefore(picked)) {
             _endDate = null;
             _endDateController.clear();
           }
         } else {
-          
           if (_startDate == null) {
             _startDate = now;
             _startDateController.text = DateFormat('yyyy-MM-dd').format(now);
           }
 
-          
           if (picked.isAtSameMomentAs(
             DateTime(_startDate!.year, _startDate!.month, _startDate!.day),
           )) {
@@ -421,7 +412,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                 ),
                 const SizedBox(height: 18),
                 // _buildLabel("Which Department"),
-            
+
                 //  _buildInputField(
                 //   controller: _departmentController,
                 //   hint: "Department",
@@ -621,7 +612,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           horizontal: 14,
           vertical: 12,
         ),
-        
+
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         isDense: true,
       ),

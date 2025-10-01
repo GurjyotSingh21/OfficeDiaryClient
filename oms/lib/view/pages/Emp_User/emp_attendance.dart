@@ -142,22 +142,22 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                         onPressed: () async {
                           if (!mounted) return;
                           setState(() => _isLoading = true);
-
                           final attendanceService = AttendanceService();
                           Navigator.pop(context); //close confirm dialog first
 
                           try {
                             await attendanceService.clockOut();
-                            if (!mounted) return;
                             setState(() => _isClockedOut = true);
 
-                            _showResultSheet(
-                              context,
-                              isSuccess: true,
-                              title: "Clock-Out Successful!",
-                              message:
-                                  "Your clock-out was successful. See you tomorrow.",
-                            );
+                            if (mounted) {
+                              _showResultSheet(
+                                context,
+                                isSuccess: true,
+                                title: "Clock-Out Successful!",
+                                message:
+                                    "Your clock-out was successful. See you tomorrow.",
+                              );
+                            }
                           } catch (e) {
                             if (!mounted) return;
                             if (e.toString().contains("Already")) {
@@ -355,8 +355,12 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                 ],
               ),
               const SizedBox(width: 8),
-              const Text(
-                "Let's Start Your Day!",
+              Text(
+                !_isClockedIn
+                    ? "Let's Start Your Day!"
+                    : _isClockedIn && !_isClockedOut
+                    ? "Your are now active!"
+                    : "Attendance saved!",
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 28,
@@ -365,10 +369,14 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
               ),
             ],
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(left: 60.0),
             child: Text(
-              "Don't miss to mark your Attendance",
+              !_isClockedIn
+                  ? "Don't miss to mark your Attendance"
+                  : _isClockedIn && !_isClockedOut
+                  ? "Don't forget to Clock-out on time"
+                  : "Your session has been saved",
               style: TextStyle(color: Colors.white70, fontSize: 16),
             ),
           ),
@@ -381,8 +389,8 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
     return FutureBuilder<Map<String, dynamic>>(
       future: AttendanceService().getEmployeeWorkedHours(),
       builder: (context, snapshot) {
-        String todayTime = "00Hr00M"; // default fallback
-        String weekTime = "00Hr00M";
+        String todayTime = "00H:00M"; // default fallback
+        String weekTime = "00H:00M";
 
         if (snapshot.connectionState == ConnectionState.waiting) {
           todayTime = "Loading...";
@@ -402,7 +410,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
             todayTime = data['lastSession'];
             weekTime = data['weekly'];
           } else {
-            todayTime = "00Hr00M";
+            todayTime = "--H:--M";
             weekTime = data['weekly'];
           }
         }
@@ -463,8 +471,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                                 context,
                                 isSuccess: true,
                                 title: "Clock-In Successful!",
-                                message:
-                                    "Your clock-in was successful. Heading over to your dashboard to see your assigned tasks.",
+                                message: "You have been Clocked-In.",
                               );
                             }
                           } catch (e) {
@@ -475,7 +482,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                                   isSuccess: false,
                                   title: "Already Clocked In",
                                   message:
-                                      "You have already clocked in for today. Please check your dashboard for details.",
+                                      "You have already clocked in for today.",
                                 );
                               }
                             } else {
@@ -674,7 +681,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
       builder: (context) {
-        Future.delayed(const Duration(seconds: 3), () {
+        Future.delayed(const Duration(seconds: 5), () {
           if (Navigator.of(context).canPop()) {
             Navigator.of(context).pop();
           }
