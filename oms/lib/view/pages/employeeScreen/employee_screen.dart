@@ -14,6 +14,7 @@ class Employee {
   final String role;
   final String email;
   final String? imageUrl;
+  final String status;
 
   Employee({
     required this.id,
@@ -21,6 +22,7 @@ class Employee {
     required this.role,
     required this.email,
     this.imageUrl,
+    required this.status,
   });
 
   factory Employee.fromJson(Map<String, dynamic> json) {
@@ -30,8 +32,12 @@ class Employee {
       role: json['role'] ?? 'N/A',
       email: json['email'] ?? '',
       imageUrl: json['profilepic'],
+      status: json['status'] ?? 'Inactive',
     );
   }
+
+  /// Computed property → blocked only if API status == "Blocked"
+  bool get isBlocked => status.toLowerCase() == 'blocked';
 }
 
 class EmployeeScreen extends StatefulWidget {
@@ -43,7 +49,8 @@ class EmployeeScreen extends StatefulWidget {
 
 class _EmployeeScreenState extends State<EmployeeScreen> {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
-  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
+  static const String baseUrl =
+      'https://omsshopcarddserver-production-934b.up.railway.app';
 
   List<Employee> employees = [];
   List<Employee> originalEmployees = [];
@@ -51,6 +58,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
   String _activeSortOption = 'Newest to Oldest (Newest First)';
   String _activeRoleFilter = 'All';
+  String _blockedStatusFilter = "All";
   List<String> _availableRoles = ['All'];
 
   final FocusNode _searchFocusNode = FocusNode();
@@ -146,6 +154,23 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     }
   }
 
+  Future<void> unblockEmployee(int userId) async {
+    try {
+      final success = await _employeeService.unblockEmployee(userId);
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Employee unblocked successfully")),
+        );
+        // Optionally refresh employee list
+        fetchEmployees();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to unblock: $e")));
+    }
+  }
+
   final _employeeService = EmployeeListService();
   Future<void> deleteEmployee(int userId) async {
     try {
@@ -176,6 +201,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   void _showFilterSortSheet() {
     String tempSortOption = _activeSortOption;
     String tempRoleFilter = _activeRoleFilter;
+    String tempBlockedStatusFilter = _blockedStatusFilter;
 
     showModalBottomSheet(
       context: context,
@@ -191,6 +217,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
               filterCount++;
             }
             if (tempRoleFilter != 'All') filterCount++;
+            if (tempBlockedStatusFilter != "All") filterCount++;
 
             return SingleChildScrollView(
               child: Padding(
@@ -290,6 +317,41 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    const Text("Filter by Blocked Status"),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        border: Border.all(color: Colors.grey.shade400),
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: tempBlockedStatusFilter,
+                          onChanged: (String? newValue) {
+                            if (newValue != null) {
+                              setModalState(
+                                () => tempBlockedStatusFilter = newValue,
+                              );
+                            }
+                          },
+                          items:
+                              [
+                                'All',
+                                'Blocked Employees',
+                                'Unblocked Employees',
+                              ].map<DropdownMenuItem<String>>((String value) {
+                                return DropdownMenuItem<String>(
+                                  value: value,
+                                  child: Text(value),
+                                );
+                              }).toList(),
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 24),
                     Row(
                       children: [
@@ -301,6 +363,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                 _activeSortOption =
                                     'Newest to Oldest (Newest First)';
                                 _activeRoleFilter = 'All';
+                                _blockedStatusFilter = 'All';
                                 query = "";
                                 _searchController.clear();
                               });
@@ -320,6 +383,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                               setState(() {
                                 _activeSortOption = tempSortOption;
                                 _activeRoleFilter = tempRoleFilter;
+                                _blockedStatusFilter = tempBlockedStatusFilter;
                               });
                               Navigator.pop(context);
                             },
@@ -349,7 +413,12 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
       final matchesRole =
           (_activeRoleFilter == "All") ||
           (emp.role.toLowerCase() == _activeRoleFilter.toLowerCase());
-      return matchesSearch && matchesRole;
+      final matchesBlockedStatus =
+          (_blockedStatusFilter == "All") ||
+          (_blockedStatusFilter == "Blocked Employees" && emp.isBlocked) ||
+          (_blockedStatusFilter == "Unblocked Employees" && !emp.isBlocked);
+
+      return matchesSearch && matchesRole && matchesBlockedStatus;
     }).toList();
 
     switch (_activeSortOption) {
@@ -387,7 +456,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Employees"),
+        title: Text("Employees"),
         actions: [
           if (role == 'admin')
             IconButton(
@@ -523,35 +592,41 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                         tooltip: 'Admin Actions',
                                         icon: const Icon(Icons.more_vert),
                                         onSelected: (value) async {
-                                          // Show confirmation dialog for critical actions
+                                          // Determine action label
+                                          final actionLabel = value == 'delete'
+                                              ? 'Delete'
+                                              : emp.isBlocked
+                                              ? 'Unblock'
+                                              : 'Block';
+
                                           bool?
                                           confirmed = await showDialog<bool>(
                                             context: context,
                                             builder: (context) => AlertDialog(
                                               title: Text(
-                                                '${value == 'delete' ? 'Delete' : 'Block'} Employee',
+                                                '$actionLabel Employee',
                                               ),
                                               content: Text(
-                                                'Are you sure you want to ${value == 'delete' ? 'delete' : 'block'} employee ${emp.name}?',
+                                                'Are you sure you want to $actionLabel employee ${emp.name}?',
                                               ),
                                               actions: [
                                                 TextButton(
                                                   onPressed: () => Navigator.of(
                                                     context,
-                                                  ).pop(false), // Cancel
+                                                  ).pop(false),
                                                   child: const Text('Cancel'),
                                                 ),
                                                 TextButton(
                                                   onPressed: () => Navigator.of(
                                                     context,
-                                                  ).pop(true), // Confirm
+                                                  ).pop(true),
                                                   child: Text(
-                                                    value == 'delete'
-                                                        ? 'Delete'
-                                                        : 'Block',
+                                                    actionLabel,
                                                     style: TextStyle(
                                                       color: value == 'delete'
                                                           ? Colors.red
+                                                          : emp.isBlocked
+                                                          ? Colors.green
                                                           : Colors.orange,
                                                     ),
                                                   ),
@@ -563,10 +638,39 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                           if (confirmed == true) {
                                             if (value == 'delete') {
                                               deleteEmployee(emp.id);
-                                              ScaffoldMessenger.of(context);
+                                              // ScaffoldMessenger.of(
+                                              //   context,
+                                              // ).showSnackBar(
+                                              //   SnackBar(
+                                              //     content: Text(
+                                              //       'Deleted ${emp.name}',
+                                              //     ),
+                                              //   ),
+                                              // );
                                             } else if (value == 'block') {
-                                              blockEmployee(emp.id);
-                                              ScaffoldMessenger.of(context);
+                                              if (emp.isBlocked) {
+                                                unblockEmployee(emp.id);
+                                                // ScaffoldMessenger.of(
+                                                //   context,
+                                                // ).showSnackBar(
+                                                //   SnackBar(
+                                                //     content: Text(
+                                                //       'Unblocked ${emp.name}',
+                                                //     ),
+                                                //   ),
+                                                // );
+                                              } else {
+                                                blockEmployee(emp.id);
+                                                // ScaffoldMessenger.of(
+                                                //   context,
+                                                // ).showSnackBar(
+                                                //   SnackBar(
+                                                //     content: Text(
+                                                //       'Blocked ${emp.name}',
+                                                //     ),
+                                                //   ),
+                                                // );
+                                              }
                                             }
                                           }
                                         },
@@ -590,19 +694,25 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                               ],
                                             ),
                                           ),
-                                          const PopupMenuItem(
+                                          PopupMenuItem(
                                             value: 'block',
                                             child: Row(
                                               children: [
                                                 Icon(
-                                                  Icons.block,
-                                                  color: Colors.orange,
+                                                  emp.isBlocked
+                                                      ? Icons.lock_open
+                                                      : Icons.block,
+                                                  color: emp.isBlocked
+                                                      ? Colors.green
+                                                      : Colors.orange,
                                                   size: 20,
                                                 ),
-                                                SizedBox(width: 8),
+                                                const SizedBox(width: 8),
                                                 Text(
-                                                  'Block Employee',
-                                                  style: TextStyle(
+                                                  emp.isBlocked
+                                                      ? 'Unblock Employee'
+                                                      : 'Block Employee',
+                                                  style: const TextStyle(
                                                     fontSize: 14,
                                                   ),
                                                 ),

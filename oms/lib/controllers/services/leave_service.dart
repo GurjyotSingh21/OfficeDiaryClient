@@ -4,7 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/controllers/router/go_router.dart';
 
 class LeaveService {
-  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
+  static const String baseUrl =
+      'https://omsshopcarddserver-production-934b.up.railway.app';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   final auth = AppGoRouter.authNotifier;

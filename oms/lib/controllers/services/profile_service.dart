@@ -7,7 +7,8 @@ import 'package:oms/controllers/router/go_router.dart';
 import 'package:mime/mime.dart';
 
 class ProfileService {
-  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
+  static const String baseUrl =
+      'https://omsshopcarddserver-production-934b.up.railway.app';
 
   // 🔑 Common headers with Bearer token
   static Future<Map<String, String>> _getHeaders({

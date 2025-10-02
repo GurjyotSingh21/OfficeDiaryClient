@@ -77,7 +77,8 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
       _isLoading = true;
     });
 
-    const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
+    const String baseUrl =
+        'https://omsshopcarddserver-production-934b.up.railway.app';
     final FlutterSecureStorage _storage = const FlutterSecureStorage();
     var uri = Uri.parse("$baseUrl/api/leaves/apply");
 
