@@ -274,13 +274,46 @@ class _TaskScreenState extends State<TaskScreen> {
           },
         ),
         actions: [
-          if (role != 'developer' && role != 'ui-ux designer')
-            IconButton(
-              icon: const Icon(Icons.add),
-              onPressed: () {
-                context.goNamed(AppPath.addTask);
-              },
+          IconButton(
+            icon: Icon(
+              role == 'developer' || role == 'ui-ux designer'
+                  ? Icons.note_rounded
+                  : Icons.more_vert,
             ),
+            onPressed: () {
+              role == 'developer' || role == 'ui-ux designer'
+                  ? context.goNamed(AppPath.dailyLogs)
+                  : showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: const Text('Choose an action'),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ListTile(
+                                leading: const Icon(Icons.add),
+                                title: const Text('Create Task'),
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  context.goNamed(AppPath.addTask);
+                                },
+                              ),
+                              ListTile(
+                                leading: const Icon(Icons.list),
+                                title: const Text('View Daily Logs'),
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  context.goNamed(AppPath.dailyLogs);
+                                },
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+            },
+          ),
         ],
       ),
       body: isLoading
@@ -580,12 +613,12 @@ class _TaskScreenState extends State<TaskScreen> {
                                                   child: Text("Cancel"),
                                                 ),
                                                 ElevatedButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(
-                                                        context,
-                                                        logController.text
-                                                            .trim(),
-                                                      ),
+                                                  onPressed: () {
+                                                    Navigator.pop(
+                                                      context,
+                                                      logController.text.trim(),
+                                                    );
+                                                  },
                                                   child: Text("Submit"),
                                                 ),
                                               ],
@@ -796,7 +829,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                             ).showSnackBar(
                                               SnackBar(
                                                 content: Text(
-                                                  "Error updating task status: $e",
+                                                  "Invalid attempt to update task status.",
                                                 ),
                                               ),
                                             );
@@ -1026,7 +1059,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                           ).showSnackBar(
                                             SnackBar(
                                               content: Text(
-                                                "Error updating task status: $e",
+                                                "Invalid attempt to update task status.",
                                               ),
                                             ),
                                           );

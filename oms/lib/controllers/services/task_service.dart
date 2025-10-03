@@ -132,6 +132,37 @@ class TaskService {
     }
   }
 
+  //Get daily Logs Admin & Employees
+  static Future<List<Map<String, dynamic>>> fetchTaskLogs(String token) async {
+    final url = Uri.parse("$baseUrl/api/tasks/logs");
+
+    final response = await http.get(
+      url,
+      headers: {
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      print('Log response: ${response.body}');
+
+      if (data["success"] == true && data["logs"] != null) {
+        return List<Map<String, dynamic>>.from(data["logs"]);
+      } else {
+        throw Exception("No logs found.");
+      }
+    } else {
+      print(
+        'Failed to fetch logs. Status: ${response.statusCode}, Body: ${response.body}',
+      );
+      throw Exception(
+        "Failed to fetch logs. Status: ${response.statusCode}, Body: ${response.body}",
+      );
+    }
+  }
+
   //Update Task Status Api
   static Future<Map<String, dynamic>> updateTaskStatus(
     int taskId,
