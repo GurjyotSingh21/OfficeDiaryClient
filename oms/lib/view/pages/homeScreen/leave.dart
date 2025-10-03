@@ -210,7 +210,7 @@ class LeaveCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: width * 0.07,
-                  backgroundColor: theme.appBarTheme.backgroundColor,
+                  backgroundColor: theme.colorScheme.primaryContainer,
                   child: profileImage != null && profileImage!.isNotEmpty
                       ? ClipOval(
                           child: Image.network(
@@ -230,7 +230,7 @@ class LeaveCard extends StatelessWidget {
                       : Text(
                           firstName,
                           style: TextStyle(
-                            color: theme.primaryColor,
+                            color: theme.cardColor,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -283,6 +283,7 @@ class LeaveCard extends StatelessWidget {
                     status ?? "",
                     style: TextStyle(
                       fontSize: width * 0.03,
+                      fontWeight: FontWeight.w600,
                       color: status == "approved"
                           ? Colors.green
                           : status == "rejected"
@@ -377,18 +378,25 @@ class LeaveCard extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () => _approveLeave(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
+                       shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      backgroundColor: Theme.of(context).buttonTheme.colorScheme?.primary,
+                      foregroundColor: Theme.of(context).buttonTheme.colorScheme?.onPrimary,
                     ),
                     icon: const Icon(Icons.check),
                     label: const Text("Approve"),
                   ),
-                  SizedBox(width: 8), // spacing between buttons
+                  SizedBox(width: 18), // spacing between buttons
                   ElevatedButton.icon(
                     onPressed: () => _rejectLeave(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      backgroundColor: Theme.of(context).buttonTheme.colorScheme?.error,
+                      foregroundColor: Theme.of(context).buttonTheme.colorScheme?.onError,
+                      enableFeedback: true
                     ),
                     icon: const Icon(Icons.close),
                     label: const Text("Reject"),
@@ -397,7 +405,7 @@ class LeaveCard extends StatelessWidget {
                 const Spacer(), // ✅ pushes delete icon to fixed right position
                 IconButton(
                   onPressed: () => _deleteLeave(context),
-                  icon: const Icon(Icons.delete, color: Colors.red),
+                  icon:  Icon(Icons.delete, color: Theme.of(context).iconButtonTheme.style?.iconColor?.resolve({MaterialState.hovered})),
                 ),
               ],
             ),

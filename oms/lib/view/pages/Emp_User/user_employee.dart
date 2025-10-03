@@ -270,22 +270,22 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
 
                         const Text("Upcoming Feature"),
                         const SizedBox(height: 8),
-                        TodayMeetingWidget(
-                          meetings: [
-                            Meeting(
-                              title: 'Client Meeting',
-                              time: '10:00 AM - 11:00 AM',
-                            ),
-                            Meeting(
-                              title: 'Team Standup',
-                              time: '1:00 PM - 1:30 PM',
-                            ),
-                            Meeting(
-                              title: 'Project Review',
-                              time: '3:00 PM - 4:00 PM',
-                            ),
-                          ],
-                        ),
+                        // TodayMeetingWidget(
+                        //   meetings: [
+                        //     Meeting(
+                        //       title: 'Client Meeting',
+                        //       time: '10:00 AM - 11:00 AM',
+                        //     ),
+                        //     Meeting(
+                        //       title: 'Team Standup',
+                        //       time: '1:00 PM - 1:30 PM',
+                        //     ),
+                        //     Meeting(
+                        //       title: 'Project Review',
+                        //       time: '3:00 PM - 4:00 PM',
+                        //     ),
+                        //   ],
+                        // ),
                         SizedBox(height: 30),
                         // // =================================================================
                         // // 4. TASK WIDGET INTEGRATION using FutureBuilder

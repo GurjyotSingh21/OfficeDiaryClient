@@ -7,6 +7,7 @@ import 'package:oms/controllers/services/employee_list_service.dart'; //fix to u
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class Employee {
   final int id;
@@ -69,7 +70,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   // UPDATED: A getter to check if any filter is currently active.
   bool get _isFilterActive =>
       _activeSortOption != 'Newest to Oldest (Newest First)' ||
-      _activeRoleFilter != 'All';
+      _activeRoleFilter != 'All' ||
+      _blockedStatusFilter != "All";
 
   @override
   void initState() {
@@ -93,6 +95,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   Future<void> fetchEmployees() async {
     final token = await _storage.read(key: 'jwt_token');
     if (token == null) {
+
       print("JWT Token is null. Aborting fetch.");
       setState(() => isLoading = false);
       return;
@@ -574,6 +577,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                         color: Colors.blue,
                                         onPressed: () {
                                           // TODO: Implement call action
+                                          // Example: Launch phone dialer
+                                          // final phoneNumber = emp.phoneNumber;
+                                          // launchUrl(Uri.parse("tel:$phoneNumber"));
                                         },
                                       ),
                                     if (role == 'admin')
@@ -585,6 +591,12 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                         color: Colors.green,
                                         onPressed: () {
                                           // TODO: Implement message action
+
+                                          // Example: Launch WhatsApp with a pre-filled message
+                                          // final phoneNumber = emp.phoneNumber;
+                                          // final message = "Hello ${emp.name},\n\n";
+                                          // final url = "https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}";
+                                          // launchUrl(Uri.parse(url));
                                         },
                                       ),
                                     if (role == 'admin')

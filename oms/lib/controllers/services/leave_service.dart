@@ -56,7 +56,7 @@ class LeaveService {
   Future<List<Map<String, dynamic>>> getAllEmpLeaves() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-
+      print("The JWT Token in getAllEmpLeaves: $token");
       // Create a GET request with a body
       final uri = Uri.parse("$baseUrl/api/leaves/");
       final request = http.Request('GET', uri);

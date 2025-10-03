@@ -107,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 'Leave',
         count: _leaveEmployees?.length ?? 0,
         color: statusColors.leave,
-        userNames: _leaveEmployees?.map((e)=> e["name"].toString()).toList() ?? [],
+        userNames: _leaveEmployees?.map((e)=> e["user_name"].toString()).toList() ?? [],
       ),
       StatusCardData(
         title: 'Break',
