@@ -58,7 +58,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   @override
   void initState() {
     super.initState();
-    _tasksFuture = _fetchTasksFromApi();
+    //_tasksFuture = _fetchTasksFromApi();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       setState(() => isLoading = false);
     });
@@ -67,46 +67,46 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
   // =================================================================
   // 3. SIMULATED API CALL (REPLACE THIS WITH YOUR ACTUAL API LOGIC)
   // =================================================================
-  Future<List<Task>> _fetchTasksFromApi() async {
-    // Simulate a 2-second network delay
-    await Future.delayed(const Duration(seconds: 2));
+  // Future<List<Task>> _fetchTasksFromApi() async {
+  //   // Simulate a 2-second network delay
+  //   await Future.delayed(const Duration(seconds: 2));
 
-    // In a real app, you would use http, dio, or another package:
-    // final response = await http.get(Uri.parse('https://api.yourdomain.com/tasks'));
-    // if (response.statusCode == 200) {
-    //   final List<dynamic> data = json.decode(response.body);
-    //   return data.map((json) => Task.fromJson(json)).toList();
-    // } else {
-    //   throw Exception('Failed to load tasks from API');
-    // }
+  // In a real app, you would use http, dio, or another package:
+  // final response = await http.get(Uri.parse('https://api.yourdomain.com/tasks'));
+  // if (response.statusCode == 200) {
+  //   final List<dynamic> data = json.decode(response.body);
+  //   return data.map((json) => Task.fromJson(json)).toList();
+  // } else {
+  //   throw Exception('Failed to load tasks from API');
+  // }
 
-    // --- Start of Mock Data (for demonstration) ---
-    // This is what your API might return as a JSON list
-    final mockApiData = [
-      {
-        "title": "Wiring Dashboard Analytics",
-        "status": "In Progress",
-        "priority": "High",
-        "progress": 85,
-      },
-      {
-        "title": "Create User Flow for App",
-        "status": "To Do",
-        "priority": "Medium",
-        "progress": 20,
-      },
-      {
-        "title": "Deploy to Production",
-        "status": "Done",
-        "priority": "Low",
-        "progress": 100,
-      },
-    ];
-    // --- End of Mock Data ---
+  // --- Start of Mock Data (for demonstration) ---
+  // This is what your API might return as a JSON list
+  // final mockApiData = [
+  //   {
+  //     "title": "Wiring Dashboard Analytics",
+  //     "status": "In Progress",
+  //     "priority": "High",
+  //     "progress": 85,
+  //   },
+  //   {
+  //     "title": "Create User Flow for App",
+  //     "status": "To Do",
+  //     "priority": "Medium",
+  //     "progress": 20,
+  //   },
+  //   {
+  //     "title": "Deploy to Production",
+  //     "status": "Done",
+  //     "priority": "Low",
+  //     "progress": 100,
+  //   },
+  // ];
+  // --- End of Mock Data ---
 
-    // Convert the mock JSON data into a list of Task objects
-    return mockApiData.map((json) => Task.fromJson(json)).toList();
-  }
+  // Convert the mock JSON data into a list of Task objects
+  //   return mockApiData.map((json) => Task.fromJson(json)).toList();
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -268,6 +268,8 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                         ),
                         const SizedBox(height: 30),
 
+                        const Text("Upcoming Feature"),
+                        const SizedBox(height: 8),
                         TodayMeetingWidget(
                           meetings: [
                             Meeting(
@@ -285,41 +287,40 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                           ],
                         ),
                         SizedBox(height: 30),
-                        // =================================================================
-                        // 4. TASK WIDGET INTEGRATION using FutureBuilder
-                        // =================================================================
-                        FutureBuilder<List<Task>>(
-                          future:
-                              _tasksFuture, // It listens to our API call future
-                          builder: (context, snapshot) {
-                            // State 1: Loading
-                            if (snapshot.connectionState ==
-                                ConnectionState.waiting) {
-                              return const Center(
-                                child: CircularProgressIndicator(),
-                              );
-                            }
-                            // State 2: Error
-                            else if (snapshot.hasError) {
-                              return Center(
-                                child: Text('Error: ${snapshot.error}'),
-                              );
-                            }
-                            // State 3: Success, but no data
-                            else if (!snapshot.hasData ||
-                                snapshot.data!.isEmpty) {
-                              return const Center(
-                                child: Text('No tasks assigned for today.'),
-                              );
-                            }
-                            // State 4: Success, with data
-                            else {
-                              final tasks = snapshot.data!;
-                              return TodayTaskWidget(tasks: tasks);
-                            }
-                          },
-                        ),
-
+                        // // =================================================================
+                        // // 4. TASK WIDGET INTEGRATION using FutureBuilder
+                        // // =================================================================
+                        // FutureBuilder<List<Task>>(
+                        //   future:
+                        //       _tasksFuture, // It listens to our API call future
+                        //   builder: (context, snapshot) {
+                        //     // State 1: Loading
+                        //     if (snapshot.connectionState ==
+                        //         ConnectionState.waiting) {
+                        //       return const Center(
+                        //         child: CircularProgressIndicator(),
+                        //       );
+                        //     }
+                        //     // State 2: Error
+                        //     else if (snapshot.hasError) {
+                        //       return Center(
+                        //         child: Text('Error: ${snapshot.error}'),
+                        //       );
+                        //     }
+                        //     // State 3: Success, but no data
+                        //     else if (!snapshot.hasData ||
+                        //         snapshot.data!.isEmpty) {
+                        //       return const Center(
+                        //         child: Text('No tasks assigned for today.'),
+                        //       );
+                        //     }
+                        //     // State 4: Success, with data
+                        //     else {
+                        //       final tasks = snapshot.data!;
+                        //       return TodayTaskWidget(tasks: tasks);
+                        //     }
+                        //   },
+                        // ),
                         const SizedBox(height: 30),
                         // Today Meeting Widget (Your existing code)
                         // Action Buttons Grid (Your existing code, modified for scrolling)

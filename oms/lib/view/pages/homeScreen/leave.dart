@@ -31,9 +31,9 @@ class _LeavePageState extends State<LeavePage> {
     } catch (e) {
       print("Error fetching leaves: $e");
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error fetching leaves: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error fetching leaves: $e")));
     }
   }
 
@@ -58,40 +58,42 @@ class _LeavePageState extends State<LeavePage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _leaves.isEmpty
-              ? const Center(child: Text("No leave requests available"))
-              : ListView.builder(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: _leaves.length,
-                  itemBuilder: (context, index) {
-                    final leave = _leaves[index];
+          ? const Center(child: Text("No leave requests available"))
+          : ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: _leaves.length,
+              itemBuilder: (context, index) {
+                final leave = _leaves[index];
 
-                    // Format dates
-                    String formatDate(String? isoDate) {
-                      if (isoDate == null) return "-";
-                      try {
-                        final dt = DateTime.parse(isoDate).toLocal();
-                        return DateFormat('dd MMM yyyy').format(dt);
-                      } catch (_) {
-                        return isoDate;
-                      }
-                    }
+                // Format dates
+                String formatDate(String? isoDate) {
+                  if (isoDate == null) return "-";
+                  try {
+                    final dt = DateTime.parse(isoDate).toLocal();
+                    return DateFormat('dd MMM yyyy').format(dt);
+                  } catch (_) {
+                    return isoDate;
+                  }
+                }
 
-                    return LeaveCard(
-                      name: leave["user_name"] ?? "Unknown",
-                      role: leave["role"] ?? "",
-                      profileImage: leave["profileImage"],
-                      firstName: leave["user_name"]?.isNotEmpty == true
-                          ? leave["user_name"]![0].toUpperCase()
-                          : "U",
-                      attachment: leave["document_path"],
-                      note: leave["reason"],
-                      leaveType: leave["leave_type"],
-                      status: leave["status"],
-                      startDate: formatDate(leave["start_date"]),
-                      endDate: formatDate(leave["end_date"]),
-                    );
-                  },
-                ),
+                return LeaveCard(
+                  leaveId: leave["id"].toString(),
+                  name: leave["user_name"] ?? "Unknown",
+                  role: leave["role"] ?? "",
+                  profileImage: leave["profileImage"],
+                  firstName: leave["user_name"]?.isNotEmpty == true
+                      ? leave["user_name"]![0].toUpperCase()
+                      : "U",
+                  attachment: leave["document_path"],
+                  note: leave["reason"],
+                  leaveType: leave["leave_type"],
+                  status: leave["status"],
+                  startDate: formatDate(leave["start_date"]),
+                  endDate: formatDate(leave["end_date"]),
+                  onActionCompleted: fetchLeaves, // ✅ Refresh list after action
+                );
+              },
+            ),
     );
   }
 }
@@ -107,6 +109,8 @@ class LeaveCard extends StatelessWidget {
   final String? status;
   final String? startDate;
   final String? endDate;
+  final String leaveId;
+  final VoidCallback onActionCompleted;
 
   const LeaveCard({
     super.key,
@@ -120,6 +124,8 @@ class LeaveCard extends StatelessWidget {
     this.status,
     this.startDate,
     this.endDate,
+    required this.leaveId,
+    required this.onActionCompleted,
   });
 
   void _openDocument(BuildContext context, String url) async {
@@ -127,9 +133,60 @@ class LeaveCard extends StatelessWidget {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Could not open document")),
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Could not open document")));
+    }
+  }
+
+  Future<void> _approveLeave(BuildContext context) async {
+    try {
+      final response = await LeaveService().updateLeaveStatus(
+        leaveId,
+        "approved",
       );
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response["message"] ?? "Leave approved")),
+      );
+      onActionCompleted();
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error approving leave: $e")));
+    }
+  }
+
+  Future<void> _rejectLeave(BuildContext context) async {
+    try {
+      final response = await LeaveService().updateLeaveStatus(
+        leaveId,
+        "rejected",
+      );
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response["message"] ?? "Leave rejected")),
+      );
+      onActionCompleted();
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error rejecting leave: $e")));
+    }
+  }
+
+  Future<void> _deleteLeave(BuildContext context) async {
+    try {
+      final response = await LeaveService().deleteLeave(leaveId);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response["message"] ?? "Leave deleted")),
+      );
+      onActionCompleted();
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error deleting leave: $e")));
     }
   }
 
@@ -161,77 +218,117 @@ class LeaveCard extends StatelessWidget {
                             width: width * 0.14,
                             height: width * 0.14,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                Text(firstName, style:  TextStyle(color: theme.primaryColor, fontWeight: FontWeight.bold)),
+                            errorBuilder: (_, __, ___) => Text(
+                              firstName,
+                              style: TextStyle(
+                                color: theme.primaryColor,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         )
-                      : Text(firstName, style:  TextStyle(color: theme.primaryColor, fontWeight: FontWeight.bold)),
+                      : Text(
+                          firstName,
+                          style: TextStyle(
+                            color: theme.primaryColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
                 SizedBox(width: width * 0.03),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(name,
-                          style: TextStyle(
-                              color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: width * 0.035)),
-                      Text(role,
-                          style: TextStyle(
-                              fontSize: width * 0.03,
-                              color: colorScheme.onSurfaceVariant)),
+                      Text(
+                        name,
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.bold,
+                          fontSize: width * 0.035,
+                        ),
+                      ),
+                      Text(
+                        role,
+                        style: TextStyle(
+                          fontSize: width * 0.03,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                       if (leaveType != null)
-                        Text("Type: $leaveType",
-                            style: TextStyle(
-                                fontSize: width * 0.03,
-                                color: colorScheme.primary)),
+                        Text(
+                          "Type: $leaveType",
+                          style: TextStyle(
+                            fontSize: width * 0.03,
+                            color: colorScheme.primary,
+                          ),
+                        ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: width * 0.03, vertical: width * 0.01),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.03,
+                    vertical: width * 0.01,
+                  ),
                   decoration: BoxDecoration(
                     color: status == "approved"
                         ? Colors.green.shade100
+                        : status == "rejected"
+                        ? Colors.red.shade100
                         : Colors.orange.shade100,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     status ?? "",
                     style: TextStyle(
-                        fontSize: width * 0.03,
-                        color: status == "approved"
-                            ? Colors.green
-                            : Colors.orange),
+                      fontSize: width * 0.03,
+                      color: status == "approved"
+                          ? Colors.green
+                          : status == "rejected"
+                          ? Colors.red
+                          : Colors.orange,
+                    ),
                   ),
                 ),
               ],
             ),
             SizedBox(height: width * 0.03),
             if (startDate != null && endDate != null)
-              Text("Duration: $startDate → $endDate",
-                  style: TextStyle(
-                      fontSize: width * 0.03,
-                      fontWeight: FontWeight.w500,
-                      color: colorScheme.onSurface.withOpacity(0.7))),
+              Text(
+                "Duration: $startDate → $endDate",
+                style: TextStyle(
+                  fontSize: width * 0.03,
+                  fontWeight: FontWeight.w500,
+                  color: colorScheme.onSurface.withOpacity(0.7),
+                ),
+              ),
             SizedBox(height: width * 0.02),
             if (attachment != null && attachment!.isNotEmpty) ...[
-              Text("Attachment:",
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: width * 0.032,
-                      color: colorScheme.onSurface)),
+              Text(
+                "Attachment:",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: width * 0.032,
+                  color: colorScheme.onSurface,
+                ),
+              ),
               SizedBox(height: width * 0.015),
               InkWell(
                 onTap: () => _openDocument(context, attachment!),
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: width * 0.03, vertical: width * 0.025),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.03,
+                    vertical: width * 0.025,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                        color: isDark ? Colors.grey.shade700 : Colors.grey.shade300,
-                        width: 1),
+                      color: isDark
+                          ? Colors.grey.shade700
+                          : Colors.grey.shade300,
+                      width: 1,
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -241,8 +338,9 @@ class LeaveCard extends StatelessWidget {
                         child: Text(
                           attachment!.split("/").last,
                           style: TextStyle(
-                              fontSize: width * 0.03,
-                              color: colorScheme.onSurface.withOpacity(0.7)),
+                            fontSize: width * 0.03,
+                            color: colorScheme.onSurface.withOpacity(0.7),
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -254,17 +352,55 @@ class LeaveCard extends StatelessWidget {
             ],
             if (note != null && note!.isNotEmpty) ...[
               SizedBox(height: width * 0.03),
-              Text("Reason:",
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: width * 0.032,
-                      color: colorScheme.onSurface)),
+              Text(
+                "Reason:",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: width * 0.032,
+                  color: colorScheme.onSurface,
+                ),
+              ),
               SizedBox(height: width * 0.015),
-              Text(note!,
-                  style: TextStyle(
-                      fontSize: width * 0.03,
-                      color: colorScheme.onSurface.withOpacity(0.7))),
+              Text(
+                note!,
+                style: TextStyle(
+                  fontSize: width * 0.03,
+                  color: colorScheme.onSurface.withOpacity(0.7),
+                ),
+              ),
             ],
+            // 🔹 Action Buttons Row
+            SizedBox(height: width * 0.04),
+            Row(
+              children: [
+                if (status == "pending") ...[
+                  ElevatedButton.icon(
+                    onPressed: () => _approveLeave(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.check),
+                    label: const Text("Approve"),
+                  ),
+                  SizedBox(width: 8), // spacing between buttons
+                  ElevatedButton.icon(
+                    onPressed: () => _rejectLeave(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.close),
+                    label: const Text("Reject"),
+                  ),
+                ],
+                const Spacer(), // ✅ pushes delete icon to fixed right position
+                IconButton(
+                  onPressed: () => _deleteLeave(context),
+                  icon: const Icon(Icons.delete, color: Colors.red),
+                ),
+              ],
+            ),
           ],
         ),
       ),
