@@ -4,7 +4,8 @@ import 'package:oms/controllers/router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AuthService {
-  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
+  static const String baseUrl =
+      'https://omsshopcarddserver-production-934b.up.railway.app';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   Future<String?> login(String email, String password) async {
@@ -35,11 +36,11 @@ class AuthService {
         return '__RESET_REQUIRED__';
       } else if (response.statusCode == 402) {
         final data = jsonDecode(response.body);
-        print(response.body);
+        print("402 error message: ${response.body}");
         return data['message'];
       } else if (response.statusCode == 401) {
         final data = jsonDecode(response.body);
-        print(response.body);
+        print("402 error message: ${response.body}");
         return data['message'];
       } else {
         return 'Login failed: ${response.statusCode}';

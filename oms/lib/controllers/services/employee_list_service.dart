@@ -26,7 +26,8 @@ class EmployeeInfo {
 
 class EmployeeListService {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
-  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
+  static const String baseUrl =
+      'https://omsshopcarddserver-production-934b.up.railway.app';
 
   Future<List<Employee>> fetchEmployees() async {
     final token = await _storage.read(key: 'jwt_token');
@@ -100,6 +101,25 @@ class EmployeeListService {
       return true;
     }
     throw Exception(body["message"] ?? "Failed to block employee");
+  }
+
+  //Unblock employee API
+  Future<bool> unblockEmployee(int userId) async {
+    final token = await _storage.read(key: 'jwt_token');
+    final response = await http.post(
+      Uri.parse("$baseUrl/api/settings/employee/unblock/$userId"),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    final body = json.decode(response.body);
+    print("Unblock Employee response $body");
+    if (response.statusCode == 201 && body["success"] == true) {
+      return true;
+    }
+    throw Exception(body["message"] ?? "Failed to unblock employee");
   }
 
   //Delete employee API

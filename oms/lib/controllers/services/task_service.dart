@@ -4,7 +4,8 @@ import 'package:oms/controllers/router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TaskService {
-  static const String baseUrl = 'https://oms-shopcardd-server.onrender.com';
+  static const String baseUrl =
+      'https://omsshopcarddserver-production-934b.up.railway.app';
 
   //Common headers with Bearer token
   static Future<Map<String, String>> _getHeaders() async {
@@ -109,6 +110,25 @@ class TaskService {
       }
     } catch (e) {
       return {"success": false, "message": "Error deleting task: $e"};
+    }
+  }
+
+  //Daily Log Submit by Employees
+  static Future<Map<String, dynamic>> submitDailyLog(
+    String taskId,
+    String log,
+  ) async {
+    final headers = await _getHeaders();
+    final response = await http.post(
+      Uri.parse("$baseUrl/api/tasks/log"),
+      headers: headers,
+      body: jsonEncode({"taskId": taskId, "log": log}),
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception("Failed to submit log: ${response.body}");
     }
   }
 
