@@ -56,7 +56,7 @@ class LeaveService {
   Future<List<Map<String, dynamic>>> getAllEmpLeaves() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-
+      print("The JWT Token in getAllEmpLeaves: $token");
       // Create a GET request with a body
       final uri = Uri.parse("$baseUrl/api/leaves/");
       final request = http.Request('GET', uri);
@@ -90,6 +90,57 @@ class LeaveService {
     } catch (e) {
       print("Error fetching leaves: $e");
       return [];
+    }
+  }
+
+  /// Admin update leave status
+  Future<Map<String, dynamic>> updateLeaveStatus(
+    String leaveId,
+    String status,
+  ) async {
+    final url = Uri.parse("$baseUrl/api/leaves/statusapproved/$leaveId");
+    final token = await _storage.read(key: 'jwt_token');
+    final response = await http.patch(
+      url,
+      headers: {
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+      body: jsonEncode({"status": status}),
+    );
+
+    if (response.statusCode == 200) {
+      print("Leave Status Update: ${response.body}");
+      return jsonDecode(response.body);
+    } else {
+      print(
+        "Leave Status Update Failed: ${response.statusCode} ${response.body}",
+      );
+      throw Exception(
+        "Failed to update leave status: ${response.statusCode} ${response.body}",
+      );
+    }
+  }
+
+  ///Admin delete leave
+  Future<Map<String, dynamic>> deleteLeave(String leaveId) async {
+    print(leaveId);
+    final url = Uri.parse("$baseUrl/api/leaves/delete/$leaveId");
+    final token = await _storage.read(key: 'jwt_token');
+
+    final response = await http.delete(
+      url,
+      headers: {"Authorization": "Bearer $token"},
+    );
+
+    if (response.statusCode == 200) {
+      print("Delete leave response: ${response.body}");
+      return jsonDecode(response.body);
+    } else {
+      print("Delete leave exception: ${response.statusCode} ${response.body}");
+      throw Exception(
+        "Failed to delete leave: ${response.statusCode} ${response.body}",
+      );
     }
   }
 }

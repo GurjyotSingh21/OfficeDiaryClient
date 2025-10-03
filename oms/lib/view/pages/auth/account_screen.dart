@@ -156,7 +156,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           borderRadius: BorderRadius.circular(16),
                           color: theme.brightness == Brightness.light
                               ? Colors.white
-                              : Colors.black,
+                              : Color(0xFF121212),
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),

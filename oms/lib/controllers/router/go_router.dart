@@ -38,6 +38,7 @@ import 'package:oms/view/pages/profileScreen/password_reset_page.dart';
 import 'package:oms/view/pages/profileScreen/settings_screen.dart';
 import 'package:oms/view/pages/profileScreen/theme_selector_page.dart';
 import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
+import 'package:oms/view/pages/taskScreen/task_daily_logs.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
@@ -211,6 +212,10 @@ class AuthNotifier extends ChangeNotifier {
     } catch (e) {
       print("❌ Failed to load profile: $e");
     }
+  }
+
+  String getToken() {
+    return _token!;
   }
 
   void updateUser(Map<String, dynamic> newUser) {
@@ -491,6 +496,11 @@ class AppGoRouter {
                     path: AppPath.addTask,
                     name: PathName.addTask,
                     builder: (context, state) => const AddTaskScreen(),
+                  ),
+                  GoRoute(
+                    path: AppPath.dailyLogs,
+                    name: PathName.dailyLogs,
+                    builder: (context, state) => const DailyLogsScreen(),
                   ),
                 ],
               ),
