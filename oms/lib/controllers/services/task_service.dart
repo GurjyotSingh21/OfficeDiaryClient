@@ -9,8 +9,8 @@ class TaskService {
 
   //Common headers with Bearer token
   static Future<Map<String, String>> _getHeaders() async {
-    final FlutterSecureStorage _storage = const FlutterSecureStorage();
-    final token = await _storage.read(key: 'jwt_token');
+    final FlutterSecureStorage storage = const FlutterSecureStorage();
+    final token = await storage.read(key: 'jwt_token');
     return {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
@@ -32,9 +32,9 @@ class TaskService {
         body: jsonEncode(taskData),
       );
 
-      print("Status Code: ${response.statusCode}");
+      //print("Status Code: ${response.statusCode}");
       final responseBody = jsonDecode(response.body);
-      print(response.body);
+      //print(response.body);
       if (response.statusCode == 200 || response.statusCode == 201) {
         return responseBody as Map<String, dynamic>;
       } else {
@@ -43,7 +43,7 @@ class TaskService {
         );
       }
     } catch (e) {
-      print("Error creating task: $e");
+      //print("Error creating task: $e");
       rethrow;
     }
   }
@@ -57,8 +57,8 @@ class TaskService {
       final response = await http.get(uri, headers: headers);
       final responseBody = jsonDecode(response.body);
 
-      print("My Task Status Code: ${response.statusCode}");
-      print("My Task Response Body: $responseBody");
+      //print("My Task Status Code: ${response.statusCode}");
+      //print("My Task Response Body: $responseBody");
 
       if (response.statusCode == 200 && responseBody["success"] == true) {
         return responseBody["data"] as Map<String, dynamic>;
@@ -68,7 +68,7 @@ class TaskService {
         );
       }
     } catch (e) {
-      print("Error fetching tasks: $e");
+      //print("Error fetching tasks: $e");
       rethrow;
     }
   }
@@ -80,7 +80,7 @@ class TaskService {
       Uri.parse("$baseUrl/api/tasks/all"),
       headers: headers,
     );
-    print("All Task ${response.body}");
+    //print("All Task ${response.body}");
     return jsonDecode(response.body);
   }
 
@@ -113,7 +113,7 @@ class TaskService {
     }
   }
 
-  //Daily Log Submit by Employees
+  // Daily Log Submit by Employees
   static Future<Map<String, dynamic>> submitDailyLog(
     String taskId,
     String log,
@@ -128,7 +128,23 @@ class TaskService {
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
-      throw Exception("Failed to submit log: ${response.body}");
+      //print(response.statusCode);
+      switch (response.statusCode) {
+        case 400:
+          throw Exception("taskId and log are required");
+        case 401:
+          throw Exception("Missing or invalid token");
+        case 403:
+          throw Exception("You are not allowed to submit logs for this task");
+        case 404:
+          throw Exception("Task not found");
+        case 409:
+          throw Exception("Log already submitted today");
+        case 500:
+          throw Exception("Internal server error");
+        default:
+          throw Exception("Failed to submit log: ${response.body}");
+      }
     }
   }
 
@@ -146,7 +162,7 @@ class TaskService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      print('Log response: ${response.body}');
+      //print('Log response: ${response.body}');
 
       if (data["success"] == true && data["logs"] != null) {
         return List<Map<String, dynamic>>.from(data["logs"]);
@@ -154,9 +170,9 @@ class TaskService {
         throw Exception("No logs found.");
       }
     } else {
-      print(
+      /*print(
         'Failed to fetch logs. Status: ${response.statusCode}, Body: ${response.body}',
-      );
+      );*/
       throw Exception(
         "Failed to fetch logs. Status: ${response.statusCode}, Body: ${response.body}",
       );
@@ -178,7 +194,7 @@ class TaskService {
         body: jsonEncode({"taskId": taskId, "status": status}),
       );
 
-      print("Status Code: ${response.statusCode}");
+      //print("Status Code: ${response.statusCode}");
       final responseBody = jsonDecode(response.body);
 
       if (response.statusCode == 200 && responseBody["task"] != null) {
@@ -189,7 +205,7 @@ class TaskService {
         );
       }
     } catch (e) {
-      print("Error updating task status: $e");
+      //print("Error updating task status: $e");
       rethrow;
     }
   }

@@ -13,8 +13,9 @@ class EmpLeaveScreen extends StatefulWidget {
 
 class _EmpLeaveScreenState extends State<EmpLeaveScreen>
     with SingleTickerProviderStateMixin {
-  int availableLeave = 7;
-  int leaveUsed = 2;
+  int totalLeaves = 12; //total leaves (define by company standards).
+  int availableLeave = 0;
+  int leaveUsed = 0;
   int selectedTab = 0; // 0: Pending, 1: Approved, 2: Rejected
 
   List<Map<String, dynamic>> pendingHistory = [];
@@ -34,14 +35,15 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
         for (final leave in leaves) {
           final status = leave["status"].toString().toLowerCase();
           final formatted = {
-            "date": _formatDate(leave["created_at"]) ?? "",
-            "from": _formatDateMonth(leave["start_date"]) ?? "",
-            "to": _formatDateMonth(leave["end_date"]) ?? "",
+            "date": _formatDate(leave["created_at"]),
+            "from": _formatDateMonth(leave["start_date"]),
+            "to": _formatDateMonth(leave["end_date"]),
             "days": _calculateDays(
               leave["start_date"] ?? "",
               leave["end_date"] ?? "",
             ),
-            "status": "${leave["status"]} at ${leave["updated_at"] ?? ""}",
+            "status":
+                "${leave["status"].toString().toUpperCase()} at ${_formatDateTime(leave["updated_at"])}",
             "by": leave["role"] ?? "",
           };
 
@@ -53,6 +55,8 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
             rejectedHistory.add(formatted);
           }
         }
+        availableLeave = totalLeaves - approvedHistory.length;
+        leaveUsed = approvedHistory.length;
       });
     }
   }
@@ -372,18 +376,22 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
 
   Widget _buildLeaveHistory() {
     List<Map<String, dynamic>> data;
+    String status;
     if (selectedTab == 0) {
       data = pendingHistory;
+      status = "pending";
     } else if (selectedTab == 1) {
       data = approvedHistory;
+      status = "approved";
     } else {
       data = rejectedHistory;
+      status = "rejected";
     }
 
     if (data.isEmpty) {
       return Center(
         child: Text(
-          "No leave history found.",
+          "No $status leaves found.",
           style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
         ),
       );
@@ -487,14 +495,14 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                           fontSize: 13,
                         ),
                       ),
-                      const Spacer(),
-                      Text(
-                        "By ${item["by"]}",
-                        style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyMedium!.color,
-                          fontSize: 13,
-                        ),
-                      ),
+                      // const Spacer(),
+                      // Text(
+                      //   "By ${item["by"]}",
+                      //   style: TextStyle(
+                      //     color: Theme.of(context).textTheme.bodyMedium!.color,
+                      //     fontSize: 13,
+                      //   ),
+                      // ),
                     ],
                   ),
                 if (selectedTab == 2 && item.containsKey("status"))

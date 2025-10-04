@@ -49,7 +49,7 @@ class _TaskScreenState extends State<TaskScreen> {
       final data = await EmployeeListService().getEmployeeById(id);
       return data.name; // Already a string from the service
     } catch (e) {
-      print('Error fetching employee: $e');
+      //print('Error fetching employee: $e');
       return "Unknown"; // Fallback if error occurs
     }
   }
@@ -142,7 +142,7 @@ class _TaskScreenState extends State<TaskScreen> {
         ];
       });
     } catch (e) {
-      debugPrint("Error fetching tasks: $e");
+      //debugPrint("Error fetching tasks: $e");
     } finally {
       setState(() => isLoading = false);
     }
@@ -325,24 +325,24 @@ class _TaskScreenState extends State<TaskScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 🔹 Search bar
-                  TextField(
-                    controller: _searchController,
-                    focusNode: _searchFocusNode,
-                    decoration: InputDecoration(
-                      hintText: "Search Tasks",
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: const Icon(Icons.tune),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onTap: () => setState(() {
-                      showGrid = false;
-                    }),
-                    onTapOutside: (_) => _searchFocusNode.unfocus(),
-                  ),
-                  const SizedBox(height: 16),
+                  // // 🔹 Search bar
+                  // TextField(
+                  //   controller: _searchController,
+                  //   focusNode: _searchFocusNode,
+                  //   decoration: InputDecoration(
+                  //     hintText: "Search Tasks",
+                  //     prefixIcon: const Icon(Icons.search),
+                  //     suffixIcon: const Icon(Icons.tune),
+                  //     border: OutlineInputBorder(
+                  //       borderRadius: BorderRadius.circular(12),
+                  //     ),
+                  //   ),
+                  //   onTap: () => setState(() {
+                  //     showGrid = false;
+                  //   }),
+                  //   onTapOutside: (_) => _searchFocusNode.unfocus(),
+                  // ),
+                  // const SizedBox(height: 16),
                   TextButton.icon(
                     onPressed: () {
                       setState(() {
@@ -356,8 +356,13 @@ class _TaskScreenState extends State<TaskScreen> {
                       color: theme.colorScheme.onSurface,
                     ),
                     label: Text(
-                      showGrid ? "Hide Task Overview" : "See Task Overview",
-                      style: TextStyle(color: theme.colorScheme.onSurface),
+                      showGrid
+                          ? "Tap To Hide Task Overview"
+                          : "Tap To See Task Overview",
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 20,
+                      ),
                     ),
                   ),
 
@@ -390,9 +395,7 @@ class _TaskScreenState extends State<TaskScreen> {
                         : CrossFadeState.showFirst,
                     duration: const Duration(milliseconds: 300),
                   ),
-                  showGrid
-                      ? const Divider(height: 30)
-                      : const SizedBox(height: 0),
+                  const Divider(height: 30),
 
                   // 🔹 Project Board
                   Text("Project Board", style: theme.textTheme.titleLarge),
@@ -647,17 +650,11 @@ class _TaskScreenState extends State<TaskScreen> {
                                                 ),
                                               ),
                                             );
-
-                                            await _fetchTasks(); // refresh tasks after log submission
                                           } catch (e) {
                                             ScaffoldMessenger.of(
                                               context,
                                             ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  "Error submitting log: $e",
-                                                ),
-                                              ),
+                                              SnackBar(content: Text("$e")),
                                             );
                                           }
                                         }
@@ -1061,7 +1058,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                           ).showSnackBar(
                                             SnackBar(
                                               content: Text(
-                                                "Invalid attempt to update task status.",
+                                                "Invalid attempt to update task status. Follow the flow: To-do -> In-Progress -> Completed",
                                               ),
                                             ),
                                           );
