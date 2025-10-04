@@ -337,6 +337,7 @@ class BreakInOut extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     IconButton(
+                      tooltip: "Back",
                       onPressed: () {
                         context.pop();
                       },

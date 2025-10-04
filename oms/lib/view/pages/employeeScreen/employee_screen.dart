@@ -95,7 +95,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   Future<void> fetchEmployees() async {
     final token = await _storage.read(key: 'jwt_token');
     if (token == null) {
-
       print("JWT Token is null. Aborting fetch.");
       setState(() => isLoading = false);
       return;
@@ -360,6 +359,11 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                       children: [
                         Expanded(
                           child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
                             // UPDATED: "Reset All" functionality
                             onPressed: () {
                               setState(() {
@@ -379,6 +383,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                         Expanded(
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                               backgroundColor: Colors.deepPurple,
                               foregroundColor: Colors.white,
                             ),
@@ -463,6 +470,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         actions: [
           if (role == 'admin')
             IconButton(
+              tooltip: "Add Employee",
               icon: const Icon(Icons.add),
               onPressed: () async {
                 final shouldRefresh = await context.pushNamed<bool>(
@@ -494,6 +502,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                       ),
                       // UPDATED: Suffix icon is now a Stack to show the indicator
                       suffixIcon: IconButton(
+                        tooltip: "Filter",
                         icon: Stack(
                           clipBehavior: Clip.none,
                           children: [

@@ -55,6 +55,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
+          tooltip: "Back",
           icon: Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),

@@ -123,6 +123,7 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                       children: [
                         const SizedBox(height: 18),
                         IconButton(
+                          tooltip: "Back",
                           icon: const Icon(
                             Icons.arrow_back,
                             color: Colors.white,
@@ -167,10 +168,9 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
                         onTap: () {
                           context.goNamed(AppPath.empApplyLeaveForm);
                         },
-                        child: const Icon(
-                          Icons.add,
-                          color: Colors.white,
-                          size: 38,
+                        child: const Tooltip(
+                          message: 'Apply for Leave',
+                          child: Icon(Icons.add, color: Colors.white, size: 38),
                         ),
                       ),
                     ),

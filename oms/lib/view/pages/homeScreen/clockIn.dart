@@ -68,6 +68,7 @@ class _ClockInPageState extends State<ClockInPage> {
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
+          tooltip: "Back",
           icon: Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
@@ -78,6 +79,7 @@ class _ClockInPageState extends State<ClockInPage> {
         centerTitle: true,
         actions: [
           IconButton(
+            tooltip: "Sort",
             icon: Icon(_isAscending ? Icons.sort_by_alpha : Icons.sort),
             onPressed: _sortEmployees,
           ),

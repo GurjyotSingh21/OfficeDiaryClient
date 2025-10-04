@@ -44,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _loading = false;
     });
   }
+
   Future<void> _fetchEmployeesLeave() async {
     // final employeesclockIn = await AttendanceService().getClockedInEmployees();
     final employeeleave = await LeaveService().getAllEmpLeaves();
@@ -107,7 +108,9 @@ class _HomeScreenState extends State<HomeScreen> {
         title: 'Leave',
         count: _leaveEmployees?.length ?? 0,
         color: statusColors.leave,
-        userNames: _leaveEmployees?.map((e)=> e["user_name"].toString()).toList() ?? [],
+        userNames:
+            _leaveEmployees?.map((e) => e["user_name"].toString()).toList() ??
+            [],
       ),
       StatusCardData(
         title: 'Break',

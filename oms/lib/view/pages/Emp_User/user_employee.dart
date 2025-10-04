@@ -138,6 +138,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
             centerTitle: true,
             actions: [
               IconButton(
+                tooltip: "Notifications",
                 icon: const Icon(Icons.notifications_none_outlined, size: 27),
                 onPressed: () {},
               ),

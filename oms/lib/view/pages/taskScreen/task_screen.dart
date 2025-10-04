@@ -246,6 +246,7 @@ class _TaskScreenState extends State<TaskScreen> {
                     style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
                   ),
                   IconButton(
+                    tooltip: "Close",
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -275,6 +276,7 @@ class _TaskScreenState extends State<TaskScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: "More",
             icon: Icon(
               role == 'developer' || role == 'ui-ux designer'
                   ? Icons.note_rounded

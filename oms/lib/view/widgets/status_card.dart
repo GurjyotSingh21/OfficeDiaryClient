@@ -18,7 +18,9 @@ class StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final avatarCount = userNames.length > 5 ? 6 : userNames.length; // Include +N avatar if needed
+    final avatarCount = userNames.length > 5
+        ? 6
+        : userNames.length; // Include +N avatar if needed
 
     return Container(
       padding: const EdgeInsets.all(16.0),
@@ -78,21 +80,29 @@ class StatusCard extends StatelessWidget {
             Container(
               height: 40,
               constraints: BoxConstraints(
-                maxWidth: MediaQuery.of(context).size.width - 32, // Adjust based on padding
+                maxWidth:
+                    MediaQuery.of(context).size.width -
+                    32, // Adjust based on padding
               ),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 child: SizedBox(
-                  width: avatarCount > 1 ? (avatarCount - 1) * 28.0 + 36.0 : 36.0,
+                  width: avatarCount > 1
+                      ? (avatarCount - 1) * 28.0 + 36.0
+                      : 36.0,
                   height: 40,
                   child: Stack(
                     children: [
                       ...List.generate(
-                        userNames.length > 5 ? 5 : userNames.length, // Limit to 5 user avatars
+                        userNames.length > 5
+                            ? 5
+                            : userNames.length, // Limit to 5 user avatars
                         (index) {
                           final name = userNames[index];
-                          final initial = name.isNotEmpty ? name[0].toUpperCase() : "?";
+                          final initial = name.isNotEmpty
+                              ? name[0].toUpperCase()
+                              : "?";
 
                           return Positioned(
                             left: index * 28.0,

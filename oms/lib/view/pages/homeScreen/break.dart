@@ -41,6 +41,7 @@ class _BreakPageState extends State<BreakPage> {
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
+          tooltip: "Back",
           icon: Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
@@ -91,14 +92,14 @@ class _BreakPageState extends State<BreakPage> {
                   boxShadow: Theme.of(context).cardTheme.elevation != null
                       ? [
                           BoxShadow(
-                            color: colorScheme.shadow.withValues(alpha:0.05),
+                            color: colorScheme.shadow.withValues(alpha: 0.05),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
                         ]
                       : [
                           BoxShadow(
-                            color: colorScheme.shadow.withValues(alpha:0.05),
+                            color: colorScheme.shadow.withValues(alpha: 0.05),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
@@ -107,7 +108,7 @@ class _BreakPageState extends State<BreakPage> {
                 child: ListTile(
                   leading: CircleAvatar(
                     radius: 24,
-                    backgroundColor: colorScheme.primary.withValues(alpha:0.2),
+                    backgroundColor: colorScheme.primary.withValues(alpha: 0.2),
                     child: Text(
                       (employee["name"] ?? "U")[0].toUpperCase(),
                       style: TextStyle(

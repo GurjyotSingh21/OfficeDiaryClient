@@ -54,7 +54,7 @@ class _NotificationPreferencesScreenState
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: SwitchListTile(
+              child: SwitchListTile.adaptive(
                 title: const Text("Email Notifications"),
                 subtitle: const Text("Receive updates via email"),
                 value: _emailNotifications,
@@ -83,7 +83,7 @@ class _NotificationPreferencesScreenState
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: SwitchListTile(
+              child: SwitchListTile.adaptive(
                 title: const Text("Task Assignments"),
                 subtitle: const Text("When you're assigned a new task"),
                 value: _taskAssignments,

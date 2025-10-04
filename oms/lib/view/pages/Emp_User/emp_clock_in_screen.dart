@@ -85,6 +85,7 @@ class _EmployeeClockInScreenState extends State<EmployeeClockInScreen> {
                 children: [
                   const SizedBox(height: 20),
                   IconButton(
+                    tooltip: "Back",
                     onPressed: () => context.pop(),
                     icon: const Icon(
                       Icons.arrow_back,

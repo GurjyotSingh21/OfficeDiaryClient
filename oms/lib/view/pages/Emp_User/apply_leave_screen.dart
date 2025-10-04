@@ -330,6 +330,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
       appBar: AppBar(
         elevation: 0,
         leading: IconButton(
+          tooltip: "Back",
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
@@ -368,7 +369,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                           _buildLabel("Start Date"),
                           _buildDatePickerField(
                             controller: _startDateController,
-                            hint: "Select start date",
+                            hint: "Date",
                             onTap: () => _selectDate(context, true),
                           ),
                         ],
@@ -382,7 +383,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                           _buildLabel("End Date"),
                           _buildDatePickerField(
                             controller: _endDateController,
-                            hint: "Select end date",
+                            hint: "Date",
                             onTap: () => _selectDate(context, false),
                           ),
                         ],

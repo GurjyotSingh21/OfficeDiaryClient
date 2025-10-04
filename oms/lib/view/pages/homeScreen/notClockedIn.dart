@@ -70,6 +70,7 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
         backgroundColor: theme.appBarTheme.backgroundColor,
         actions: [
           IconButton(
+            tooltip: "Sort",
             icon: const Icon(Icons.filter_list),
             onPressed: () {
               setState(() {

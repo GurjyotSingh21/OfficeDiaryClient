@@ -269,6 +269,7 @@ class EmployeeClockOutScreen extends StatelessWidget {
                 children: [
                   SizedBox(height: 28),
                   IconButton(
+                    tooltip: "Back",
                     onPressed: () {
                       context.pop();
                     },

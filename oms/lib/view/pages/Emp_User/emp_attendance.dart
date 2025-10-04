@@ -345,6 +345,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                 children: [
                   const SizedBox(height: 20),
                   IconButton(
+                    tooltip: "Back",
                     onPressed: () => context.pop(),
                     icon: const Icon(
                       Icons.arrow_back,

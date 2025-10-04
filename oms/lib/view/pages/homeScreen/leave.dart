@@ -46,6 +46,7 @@ class _LeavePageState extends State<LeavePage> {
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
+          tooltip: "Back",
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
@@ -378,11 +379,15 @@ class LeaveCard extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () => _approveLeave(context),
                     style: ElevatedButton.styleFrom(
-                       shape: RoundedRectangleBorder(
+                      shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      backgroundColor: Theme.of(context).buttonTheme.colorScheme?.primary,
-                      foregroundColor: Theme.of(context).buttonTheme.colorScheme?.onPrimary,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).buttonTheme.colorScheme?.primary,
+                      foregroundColor: Theme.of(
+                        context,
+                      ).buttonTheme.colorScheme?.onPrimary,
                     ),
                     icon: const Icon(Icons.check),
                     label: const Text("Approve"),
@@ -394,9 +399,13 @@ class LeaveCard extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      backgroundColor: Theme.of(context).buttonTheme.colorScheme?.error,
-                      foregroundColor: Theme.of(context).buttonTheme.colorScheme?.onError,
-                      enableFeedback: true
+                      backgroundColor: Theme.of(
+                        context,
+                      ).buttonTheme.colorScheme?.error,
+                      foregroundColor: Theme.of(
+                        context,
+                      ).buttonTheme.colorScheme?.onError,
+                      enableFeedback: true,
                     ),
                     icon: const Icon(Icons.close),
                     label: const Text("Reject"),
@@ -405,7 +414,11 @@ class LeaveCard extends StatelessWidget {
                 const Spacer(), // ✅ pushes delete icon to fixed right position
                 IconButton(
                   onPressed: () => _deleteLeave(context),
-                  icon:  Icon(Icons.delete, color: Theme.of(context).iconButtonTheme.style?.iconColor?.resolve({MaterialState.hovered})),
+                  icon: Icon(
+                    Icons.delete,
+                    color: Theme.of(context).iconButtonTheme.style?.iconColor
+                        ?.resolve({MaterialState.hovered}),
+                  ),
                 ),
               ],
             ),

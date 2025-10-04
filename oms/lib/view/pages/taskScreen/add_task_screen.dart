@@ -262,7 +262,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         backgroundColor: WidgetStateProperty.resolveWith<Color>(
                           (state) => _isFormValid
                               ? theme.colorScheme.primary
-                              : theme.colorScheme.primary.withValues(alpha: 0.5),
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: 0.5,
+                                ),
                         ),
                       ),
                       onPressed: _submitTask,
