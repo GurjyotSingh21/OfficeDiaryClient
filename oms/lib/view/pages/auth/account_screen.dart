@@ -153,25 +153,37 @@ class _AccountScreenState extends State<AccountScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(260),
                           color: theme.brightness == Brightness.light
                               ? Colors.white
-                              : Color(0xFF121212),
+                              : const Color(0xFF121212),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: profile.isNotEmpty
+                          borderRadius: BorderRadius.circular(260),
+                          child: profile != null && profile.isNotEmpty
                               ? Image.network(
                                   profile!,
                                   width: 120,
                                   height: 138,
                                   fit: BoxFit.cover,
                                 )
-                              : Image.asset(
-                                  'assets/default.jpg',
+                              : Container(
                                   width: 120,
                                   height: 138,
-                                  fit: BoxFit.cover,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withOpacity(0.1),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    displayName.isNotEmpty
+                                        ? displayName[0].toUpperCase()
+                                        : '?',
+                                    style: TextStyle(
+                                      fontSize: 48,
+                                      fontWeight: FontWeight.bold,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
                                 ),
                         ),
                       ),
