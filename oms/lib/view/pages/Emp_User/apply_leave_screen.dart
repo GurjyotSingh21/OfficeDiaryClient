@@ -44,7 +44,10 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     print("The User email is ${auth.user?['email']}");
     nameController.text = auth.user?['name'] ?? '';
     _departmentController.text = auth.user?['role'] ?? '';
-    LeaveService().getLeaveByEmpId();
+    LeaveService(
+      userId: auth.user?['id'].toString() ?? '',
+      email: auth.user?['email'] ?? '',
+    ).getLeaveByEmpId();
   }
 
   @override

@@ -108,14 +108,25 @@ class _BreakPageState extends State<BreakPage> {
                 child: ListTile(
                   leading: CircleAvatar(
                     radius: 24,
-                    backgroundColor: colorScheme.primary.withValues(alpha: 0.2),
-                    child: Text(
-                      (employee["name"] ?? "U")[0].toUpperCase(),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.primary,
-                      ),
-                    ),
+                    backgroundImage:
+                        (employee["profilePic"] != null &&
+                            employee["profilePic"].isNotEmpty)
+                        ? NetworkImage(employee["profilePic"])
+                        : null,
+                    child:
+                        (employee["profilePic"] == null ||
+                            employee["profilePic"].isEmpty)
+                        ? Text(
+                            employee["name"]
+                                .toString()
+                                .substring(0, 1)
+                                .toUpperCase(),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 25,
+                            ),
+                          )
+                        : null,
                   ),
                   title: Text(
                     employee["name"] ?? "Unknown",

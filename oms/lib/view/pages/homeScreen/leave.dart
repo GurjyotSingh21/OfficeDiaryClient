@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/leave_service.dart';
+import 'package:oms/model/leave_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class LeavePage extends StatefulWidget {
@@ -11,7 +13,7 @@ class LeavePage extends StatefulWidget {
 }
 
 class _LeavePageState extends State<LeavePage> {
-  List<dynamic> _leaves = [];
+  List<LeaveModel> _leaves = [];
   bool _isLoading = true;
 
   @override
@@ -23,7 +25,11 @@ class _LeavePageState extends State<LeavePage> {
   Future<void> fetchLeaves() async {
     setState(() => _isLoading = true);
     try {
-      final leaves = await LeaveService().getAllEmpLeaves();
+      final auth = AppGoRouter.authNotifier;
+      final leaves = await LeaveService(
+        userId: auth.user?['id'].toString() ?? '',
+        email: auth.user?['email'] ?? '',
+      ).getAllEmpLeaves();
       setState(() {
         _leaves = leaves;
         _isLoading = false;
@@ -78,19 +84,19 @@ class _LeavePageState extends State<LeavePage> {
                 }
 
                 return LeaveCard(
-                  leaveId: leave["id"].toString(),
-                  name: leave["user_name"] ?? "Unknown",
-                  role: leave["role"] ?? "",
-                  profileImage: leave["profileImage"],
-                  firstName: leave["user_name"]?.isNotEmpty == true
-                      ? leave["user_name"]![0].toUpperCase()
+                  leaveId: leave.id,
+                  name: leave.userName,
+                  role: leave.role,
+                  profileImage: leave.profileImage,
+                  firstName: leave.userName.isNotEmpty
+                      ? leave.userName[0].toUpperCase()
                       : "U",
-                  attachment: leave["document_path"],
-                  note: leave["reason"],
-                  leaveType: leave["leave_type"],
-                  status: leave["status"],
-                  startDate: formatDate(leave["start_date"]),
-                  endDate: formatDate(leave["end_date"]),
+                  attachment: leave.documentPath,
+                  note: leave.reason,
+                  leaveType: leave.leaveType,
+                  status: leave.status,
+                  startDate: formatDate(leave.startDate),
+                  endDate: formatDate(leave.endDate),
                   onActionCompleted: fetchLeaves, // ✅ Refresh list after action
                 );
               },
@@ -142,14 +148,15 @@ class LeaveCard extends StatelessWidget {
 
   Future<void> _approveLeave(BuildContext context) async {
     try {
-      final response = await LeaveService().updateLeaveStatus(
-        leaveId,
-        "approved",
-      );
+      final auth = AppGoRouter.authNotifier;
+      final response = await LeaveService(
+        userId: auth.user?['id'].toString() ?? '',
+        email: auth.user?['email'] ?? '',
+      ).updateLeaveStatus(leaveId, "approved");
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(response["message"] ?? "Leave approved")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Leave approved")));
       onActionCompleted();
     } catch (e) {
       ScaffoldMessenger.of(
@@ -160,14 +167,15 @@ class LeaveCard extends StatelessWidget {
 
   Future<void> _rejectLeave(BuildContext context) async {
     try {
-      final response = await LeaveService().updateLeaveStatus(
-        leaveId,
-        "rejected",
-      );
+      final auth = AppGoRouter.authNotifier;
+      final response = await LeaveService(
+        userId: auth.user?['id'].toString() ?? '',
+        email: auth.user?['email'] ?? '',
+      ).updateLeaveStatus(leaveId, "rejected");
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(response["message"] ?? "Leave rejected")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Leave rejected")));
       onActionCompleted();
     } catch (e) {
       ScaffoldMessenger.of(
@@ -178,11 +186,15 @@ class LeaveCard extends StatelessWidget {
 
   Future<void> _deleteLeave(BuildContext context) async {
     try {
-      final response = await LeaveService().deleteLeave(leaveId);
+      final auth = AppGoRouter.authNotifier;
+      final response = await LeaveService(
+        userId: auth.user?['id'].toString() ?? '',
+        email: auth.user?['email'] ?? '',
+      ).deleteLeave(leaveId);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(response["message"] ?? "Leave deleted")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Leave deleted")));
       onActionCompleted();
     } catch (e) {
       ScaffoldMessenger.of(
@@ -210,31 +222,20 @@ class LeaveCard extends StatelessWidget {
             Row(
               children: [
                 CircleAvatar(
-                  radius: width * 0.07,
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  child: profileImage != null && profileImage!.isNotEmpty
-                      ? ClipOval(
-                          child: Image.network(
-                            profileImage!,
-                            width: width * 0.14,
-                            height: width * 0.14,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Text(
-                              firstName,
-                              style: TextStyle(
-                                color: theme.primaryColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                  radius: 24,
+                  backgroundImage:
+                      (profileImage != null && profileImage!.isNotEmpty)
+                      ? NetworkImage(profileImage!)
+                      : null,
+                  child: (profileImage == null || profileImage!.isEmpty)
+                      ? Text(
+                          name.toString().substring(0, 1).toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 25,
                           ),
                         )
-                      : Text(
-                          firstName,
-                          style: TextStyle(
-                            color: theme.cardColor,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                      : null,
                 ),
                 SizedBox(width: width * 0.03),
                 Expanded(

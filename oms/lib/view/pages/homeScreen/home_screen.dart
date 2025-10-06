@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 import 'package:oms/controllers/services/break_service.dart';
 import 'package:oms/controllers/services/leave_service.dart';
+import 'package:oms/model/leave_model.dart';
 import 'package:oms/model/statusCard.dart';
 import 'package:oms/view/pages/homeScreen/employee_graph.dart';
 import 'package:oms/view/pages/homeScreen/hoursWorkedCard.dart';
@@ -22,7 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Map<String, dynamic>>? _employeesClockedIn;
   List<Map<String, dynamic>>? _employeesClockedOut;
   List<Map<String, dynamic>>? _employeesBreak;
-  List<Map<String, dynamic>>? _leaveEmployees;
+  List<List<LeaveModel>>? _leaveEmployees;
 
   bool _loading = true;
 
@@ -39,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _fetchEmployeesClockIn() async {
     final employeesclockIn = await AttendanceService().getClockedInEmployees();
 
+    if (!mounted) return;
     setState(() {
       _employeesClockedIn = employeesclockIn;
       _loading = false;
@@ -47,11 +50,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _fetchEmployeesLeave() async {
     // final employeesclockIn = await AttendanceService().getClockedInEmployees();
-    final employeeleave = await LeaveService().getAllEmpLeaves();
+    final employeeleave = await LeaveService(
+      userId: AppGoRouter.authNotifier.user?['id'].toString() ?? '',
+      email: AppGoRouter.authNotifier.user?['email'] ?? '',
+    ).getAllEmpLeaves();
 
+    if (!mounted) return;
     setState(() {
       // _employeesClockedIn = employeesclockIn;
-      _leaveEmployees = employeeleave;
+      _leaveEmployees = [employeeleave];
       _loading = false;
     });
   }
@@ -106,10 +113,13 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       StatusCardData(
         title: 'Leave',
-        count: _leaveEmployees?.length ?? 0,
+        count: _leaveEmployees?.expand((list) => list).length ?? 0,
         color: statusColors.leave,
         userNames:
-            _leaveEmployees?.map((e) => e["user_name"].toString()).toList() ??
+            _leaveEmployees
+                ?.expand((list) => list)
+                .map((leave) => leave.userName)
+                .toList() ??
             [],
       ),
       StatusCardData(

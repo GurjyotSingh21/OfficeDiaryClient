@@ -103,7 +103,9 @@ class AuthNotifier extends ChangeNotifier {
     }
     initialized =
         true; //if want to revert to old splash logic remove this and fix redirect logic.
-    notifyListeners();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      notifyListeners();
+    });
   }
 
   bool _resetRequired = false;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/leave_service.dart';
 
@@ -29,22 +30,26 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
   }
 
   Future<void> _fetchLeaves() async {
-    final leaves = await LeaveService().getLeaveByEmpId(); // now returns a List
-    if (leaves != null && leaves.isNotEmpty) {
+    final auth = AppGoRouter.authNotifier;
+    final leaves = await LeaveService(
+      userId: auth.user?['id'].toString() ?? '',
+      email: auth.user?['email'] ?? '',
+    ).getLeaveByEmpId();
+    if (leaves.isNotEmpty) {
+      if (!mounted) return;
       setState(() {
         for (final leave in leaves) {
-          final status = leave["status"].toString().toLowerCase();
+          final status = leave.status.toLowerCase();
           final formatted = {
-            "date": _formatDate(leave["created_at"]),
-            "from": _formatDateMonth(leave["start_date"]),
-            "to": _formatDateMonth(leave["end_date"]),
-            "days": _calculateDays(
-              leave["start_date"] ?? "",
-              leave["end_date"] ?? "",
-            ),
+            "date": _formatDate(
+              leave.startDate,
+            ), // assuming created_at is not in model, perhaps add
+            "from": _formatDateMonth(leave.startDate),
+            "to": _formatDateMonth(leave.endDate),
+            "days": _calculateDays(leave.startDate ?? "", leave.endDate ?? ""),
             "status":
-                "${leave["status"].toString().toUpperCase()} at ${_formatDateTime(leave["updated_at"])}",
-            "by": leave["role"] ?? "",
+                "${leave.status.toUpperCase()} at ${_formatDateTime(leave.endDate)}", // adjust
+            "by": leave.role,
           };
 
           if (status == "pending") {
