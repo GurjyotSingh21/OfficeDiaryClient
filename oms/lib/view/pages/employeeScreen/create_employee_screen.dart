@@ -19,6 +19,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   String? _selectedRole;
+  bool _isLoading = false;
 
   /// Display-friendly roles
   final List<String> roles = [
@@ -232,7 +233,8 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
   bool get _isFormValid =>
       _nameController.text.isNotEmpty &&
       _emailController.text.isNotEmpty &&
-      _selectedRole != null;
+      _selectedRole != null &&
+      !_isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -344,6 +346,10 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                   onPressed: _isFormValid
                       ? () async {
                           if (_formKey.currentState!.validate()) {
+                            setState(() {
+                              _isLoading = true;
+                            });
+
                             final name = _nameController.text.trim();
                             final email = _emailController.text.trim();
                             final role = mapRoleForBackend(_selectedRole!);
@@ -402,6 +408,12 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                                 "Something went wrong: $e",
                                 ContentType.failure,
                               );
+                            } finally {
+                              if (mounted) {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              }
                             }
                           }
                         }
@@ -418,14 +430,39 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                           : primary.withValues(alpha: 0.5),
                     ),
                   ),
-                  child: Text(
-                    "Create Employee",
-                    style: TextStyle(
-                      color: _isFormValid
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.6),
-                    ),
-                  ),
+                  child: _isLoading
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              "Creating...",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          "Create Employee",
+                          style: TextStyle(
+                            color: _isFormValid
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.6),
+                          ),
+                        ),
                 ),
               ),
 
