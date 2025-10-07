@@ -57,6 +57,8 @@ dependencies:
     mime: ^2.0.0
     connectivity_plus: ^6.0.0
     cached_network_image: ^3.3.0
+    syncfusion_flutter_pdfviewer: ^31.1.23
+    device_info_plus: ^12.1.0
 
 dev_dependencies:
     flutter_test:

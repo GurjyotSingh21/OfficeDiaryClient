@@ -179,7 +179,15 @@ class AuthNotifier extends ChangeNotifier {
               profile["currentAddress"].isNotEmpty)
           ? profile["currentAddress"]
           : _user?["currentAddress"];
-
+      final dateOfBirth =
+          (profile["dateOfBirth"] != null && profile["dateOfBirth"].isNotEmpty)
+          ? profile["dateOfBirth"]
+          : _user?["dateOfBirth"];
+      final dateOfJoining =
+          (profile["dateOfJoining"] != null &&
+              profile["dateOfJoining"].isNotEmpty)
+          ? profile["dateOfJoining"]
+          : _user?["dateOfJoining"];
       final profileCompleted =
           profile["profileCompleted"] == true ||
           _user?["profileCompleted"] == true;
@@ -192,6 +200,8 @@ class AuthNotifier extends ChangeNotifier {
         "name": profile["name"] ?? _user?["name"],
         "email": profile["email"] ?? _user?["email"],
         "role": profile["role"] ?? _user?["role"],
+        "dateOfBirth": dateOfBirth,
+        "dateOfJoining": dateOfJoining,
         "phoneNumber": phoneNumber,
         "permanentAddress": permanentAddress,
         "currentAddress": currentAddress,

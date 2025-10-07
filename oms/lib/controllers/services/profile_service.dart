@@ -76,6 +76,8 @@ class ProfileService {
         return {
           "name": responseBody["name"] ?? "",
           "email": responseBody["email"] ?? "",
+          "dateOfBirth": responseBody["dateOfBirth"] ?? "",
+          "dateOfJoining": responseBody["dateOfJoining"] ?? "",
           "phoneNumber": responseBody["phoneNumber"] ?? "",
           "phoneVerified": responseBody["phoneVerified"] ?? false,
           "currentAddress": responseBody["currentAddress"] ?? "",
