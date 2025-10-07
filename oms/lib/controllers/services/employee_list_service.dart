@@ -5,11 +5,16 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 class Employee {
   final int id;
   final String name;
+  final String? imageUrl;
 
-  Employee({required this.id, required this.name});
+  Employee({required this.id, required this.name, this.imageUrl});
 
   factory Employee.fromJson(Map<String, dynamic> json) {
-    return Employee(id: json['id'], name: json['name']);
+    return Employee(
+      id: json['id'],
+      name: json['name'],
+      imageUrl: json['profilepic'],
+    );
   }
 }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class ClockInPage extends StatefulWidget {
   const ClockInPage({super.key});
@@ -147,7 +148,9 @@ class _ClockInPageState extends State<ClockInPage> {
                                     backgroundImage:
                                         (employee["profilePic"] != null &&
                                             employee["profilePic"].isNotEmpty)
-                                        ? NetworkImage(employee["profilePic"])
+                                        ? CachedNetworkImageProvider(
+                                            employee["profilePic"],
+                                          )
                                         : null,
                                     child:
                                         (employee["profilePic"] == null ||

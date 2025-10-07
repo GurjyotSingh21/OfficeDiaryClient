@@ -3,7 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/leave_service.dart';
 import 'package:oms/model/leave_model.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 class LeavePage extends StatefulWidget {
   const LeavePage({super.key});
@@ -135,17 +136,6 @@ class LeaveCard extends StatelessWidget {
     required this.onActionCompleted,
   });
 
-  void _openDocument(BuildContext context, String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Could not open document")));
-    }
-  }
-
   Future<void> _approveLeave(BuildContext context) async {
     try {
       final auth = AppGoRouter.authNotifier;
@@ -225,7 +215,7 @@ class LeaveCard extends StatelessWidget {
                   radius: 24,
                   backgroundImage:
                       (profileImage != null && profileImage!.isNotEmpty)
-                      ? NetworkImage(profileImage!)
+                      ? CachedNetworkImageProvider(profileImage!)
                       : null,
                   child: (profileImage == null || profileImage!.isEmpty)
                       ? Text(
@@ -303,7 +293,7 @@ class LeaveCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: width * 0.03,
                   fontWeight: FontWeight.w500,
-                  color: colorScheme.onSurface.withOpacity(0.7),
+                  color: colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
             SizedBox(height: width * 0.02),
@@ -318,7 +308,44 @@ class LeaveCard extends StatelessWidget {
               ),
               SizedBox(height: width * 0.015),
               InkWell(
-                onTap: () => _openDocument(context, attachment!),
+                onTap: () {
+                  final isPdf = attachment!.toLowerCase().endsWith('.pdf');
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => isPdf
+                          ? Scaffold(
+                              appBar: AppBar(
+                                title: const Text("Pdf Attachment"),
+                              ),
+                              body: SfPdfViewer.network(
+                                attachment!,
+                                onDocumentLoadFailed: (details) {
+                                  print(
+                                    "PDF load failed: ${details.description}",
+                                  );
+                                },
+                              ),
+                            )
+                          : Scaffold(
+                              appBar: AppBar(
+                                title: const Text("Image Attachment"),
+                              ),
+                              body: Center(
+                                child: CachedNetworkImage(
+                                  imageUrl: attachment!,
+                                  placeholder: (context, url) =>
+                                      const CircularProgressIndicator(),
+                                  errorWidget: (context, url, error) =>
+                                      const Icon(Icons.error),
+                                ),
+                              ),
+                            ),
+                    ),
+                  );
+                },
+
                 child: Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: width * 0.03,
@@ -342,7 +369,7 @@ class LeaveCard extends StatelessWidget {
                           attachment!.split("/").last,
                           style: TextStyle(
                             fontSize: width * 0.03,
-                            color: colorScheme.onSurface.withOpacity(0.7),
+                            color: colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -368,7 +395,7 @@ class LeaveCard extends StatelessWidget {
                 note!,
                 style: TextStyle(
                   fontSize: width * 0.03,
-                  color: colorScheme.onSurface.withOpacity(0.7),
+                  color: colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -418,7 +445,7 @@ class LeaveCard extends StatelessWidget {
                   icon: Icon(
                     Icons.delete,
                     color: Theme.of(context).iconButtonTheme.style?.iconColor
-                        ?.resolve({MaterialState.hovered}),
+                        ?.resolve({WidgetState.hovered}),
                   ),
                 ),
               ],

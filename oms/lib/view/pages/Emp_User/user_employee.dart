@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 // import 'package:oms/controllers/services/auth_service.dart';
 // import 'package:oms/view/pages/Emp_User/breakInOut.dart';
 // import 'package:oms/view/pages/Emp_User/emp_clock_in_screen.dart';
@@ -162,7 +163,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                             CircleAvatar(
                               radius: 35,
                               backgroundImage: profilePic.isNotEmpty
-                                  ? NetworkImage(profilePic)
+                                  ? CachedNetworkImageProvider(profilePic)
                                   : const AssetImage('assets/default.jpg')
                                         as ImageProvider,
                             ),

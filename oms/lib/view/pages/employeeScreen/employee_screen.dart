@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/controllers/router/go_router.dart';
-import 'package:oms/controllers/services/employee_list_service.dart'; //fix to use this later:
+import 'package:oms/controllers/services/employee_list_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-// import 'package:url_launcher/url_launcher.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class Employee {
   final int id;
@@ -16,6 +17,7 @@ class Employee {
   final String email;
   final String? imageUrl;
   final String status;
+  final String phoneNumber;
 
   Employee({
     required this.id,
@@ -24,6 +26,7 @@ class Employee {
     required this.email,
     this.imageUrl,
     required this.status,
+    required this.phoneNumber,
   });
 
   factory Employee.fromJson(Map<String, dynamic> json) {
@@ -34,6 +37,7 @@ class Employee {
       email: json['email'] ?? '',
       imageUrl: json['profilepic'],
       status: json['status'] ?? 'Inactive',
+      phoneNumber: json['phoneNumber'] ?? 'N/A',
     );
   }
 
@@ -553,7 +557,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                   backgroundColor: theme.colorScheme.primary,
                                   radius: 28,
                                   backgroundImage: (emp.imageUrl != null)
-                                      ? NetworkImage(emp.imageUrl!)
+                                      ? CachedNetworkImageProvider(
+                                          emp.imageUrl!,
+                                        )
                                       : null,
                                   child:
                                       (emp.imageUrl == null ||
@@ -585,10 +591,22 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                         icon: const Icon(Icons.phone),
                                         color: Colors.blue,
                                         onPressed: () {
-                                          // TODO: Implement call action
-                                          // Example: Launch phone dialer
-                                          // final phoneNumber = emp.phoneNumber;
-                                          // launchUrl(Uri.parse("tel:$phoneNumber"));
+                                          if (emp.phoneNumber != "N/A") {
+                                            final phoneNumber = emp.phoneNumber;
+                                            launchUrl(
+                                              Uri.parse("tel:$phoneNumber"),
+                                            );
+                                          } else {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  '${emp.name} has not yet updated their Phone number',
+                                                ),
+                                              ),
+                                            );
+                                          }
                                         },
                                       ),
                                     if (role == 'admin')
@@ -599,13 +617,24 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                         ),
                                         color: Colors.green,
                                         onPressed: () {
-                                          // TODO: Implement message action
-
-                                          // Example: Launch WhatsApp with a pre-filled message
-                                          // final phoneNumber = emp.phoneNumber;
-                                          // final message = "Hello ${emp.name},\n\n";
-                                          // final url = "https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}";
-                                          // launchUrl(Uri.parse(url));
+                                          if (emp.phoneNumber != "N/A") {
+                                            final phoneNumber = emp.phoneNumber;
+                                            final message =
+                                                "Hello ${emp.name},\nI am $role from Shoppcardd\nI wanted an update about ";
+                                            final url =
+                                                "https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}";
+                                            launchUrl(Uri.parse(url));
+                                          } else {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  '${emp.name} has not yet updated their WhatsApp number',
+                                                ),
+                                              ),
+                                            );
+                                          }
                                         },
                                       ),
                                     if (role == 'admin')
@@ -662,11 +691,11 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                               // ScaffoldMessenger.of(
                                               //   context,
                                               // ).showSnackBar(
-                                              //   SnackBar(
-                                              //     content: Text(
-                                              //       'Deleted ${emp.name}',
-                                              //     ),
+                                              // SnackBar(
+                                              //   content: Text(
+                                              //     'Deleted ${emp.name}',
                                               //   ),
+                                              // ),
                                               // );
                                             } else if (value == 'block') {
                                               if (emp.isBlocked) {

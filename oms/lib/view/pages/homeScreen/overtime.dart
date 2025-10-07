@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class OvertimePage extends StatelessWidget {
   const OvertimePage({super.key});
@@ -77,7 +78,7 @@ class OvertimePage extends StatelessWidget {
             child: ListTile(
               leading: CircleAvatar(
                 radius: 24,
-                backgroundImage: NetworkImage(employee["image"]!),
+                backgroundImage: CachedNetworkImageProvider(employee["image"]!),
               ),
               title: Text(
                 employee["name"]!,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class ClockOutPage extends StatefulWidget {
   const ClockOutPage({super.key});
@@ -119,7 +120,9 @@ class _ClockOutPageState extends State<ClockOutPage> {
                             leading: CircleAvatar(
                               radius: 24,
                               backgroundImage: (employee["profilePic"] != null)
-                                  ? NetworkImage(employee["profilePic"])
+                                  ? CachedNetworkImageProvider(
+                                      employee["profilePic"],
+                                    )
                                   : null,
                               child:
                                   (employee["profilePic"] == null ||

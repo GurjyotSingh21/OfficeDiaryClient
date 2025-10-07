@@ -1,7 +1,6 @@
-import 'dart:io';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:oms/controllers/router/go_router.dart';
@@ -17,108 +16,6 @@ class AccountScreen extends StatefulWidget {
 
 class _AccountScreenState extends State<AccountScreen> {
   final AuthService _authService = AuthService();
-  File? _profileImage;
-  final ImagePicker _picker = ImagePicker();
-
-  Future<void> _pickImage() async {
-    print("The Image Picker Called");
-    final result = await showModalBottomSheet<_PickAction?>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        return SafeArea(
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.photo_library),
-                title: const Text('Choose from Gallery'),
-                onTap: () => Navigator.of(ctx).pop(_PickAction.gallery),
-              ),
-              ListTile(
-                leading: const Icon(Icons.camera_alt),
-                title: const Text('Take a Photo'),
-                onTap: () => Navigator.of(ctx).pop(_PickAction.camera),
-              ),
-              if (_profileImage != null)
-                ListTile(
-                  leading: Icon(Icons.delete, color: theme.colorScheme.error),
-                  title: Text(
-                    'Remove Photo',
-                    style: TextStyle(color: theme.colorScheme.error),
-                  ),
-                  onTap: () => Navigator.of(ctx).pop(_PickAction.remove),
-                ),
-              const SizedBox(height: 8),
-              ListTile(
-                leading: const Icon(Icons.close),
-                title: const Text('Cancel'),
-                onTap: () => Navigator.of(ctx).pop(null),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-
-    try {
-      if (result == null) return;
-
-      if (result == _PickAction.remove) {
-        setState(() {
-          _profileImage = null;
-        });
-        try {
-          AppGoRouter.authNotifier.updateUser({'image': null});
-        } catch (_) {}
-        showAwesomeSnackBar(
-          context,
-          "Removed",
-          "Profile photo removed.",
-          ContentType.warning,
-        );
-        return;
-      }
-
-      final source = result == _PickAction.camera
-          ? ImageSource.camera
-          : ImageSource.gallery;
-      final pickedFile = await _picker.pickImage(
-        source: source,
-        maxWidth: 1200,
-        imageQuality: 85,
-      );
-
-      if (pickedFile != null) {
-        setState(() {
-          _profileImage = File(pickedFile.path);
-          print("The picked image path: ${pickedFile.path} and $_profileImage");
-          _profileImage!.readAsBytes().then((bytes) {
-            print("Picked image size: ${bytes.lengthInBytes} bytes");
-          });
-        });
-        try {
-          // Add BackEnd Logic to update the User Profile Picture
-        } catch (_) {}
-        showAwesomeSnackBar(
-          context,
-          "Success",
-          "Profile photo updated.",
-          ContentType.success,
-        );
-      }
-    } catch (e, st) {
-      debugPrint("Image pick error: $e\n$st");
-      showAwesomeSnackBar(
-        context,
-        "Error",
-        "Could not pick image. Please check permissions.",
-        ContentType.failure,
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +25,13 @@ class _AccountScreenState extends State<AccountScreen> {
     final profile = user?['profilePic'] ?? "";
     final displayName = user?['name'] ?? "User";
     final role = auth.userRole ?? "Unknown";
+    final rawDate = user?['dateOfJoining'] ?? "";
+    final parsedDate = DateTime.tryParse(rawDate ?? '');
+    final formattedDate = parsedDate != null
+        ? DateFormat('dd-MMM-yyyy').format(parsedDate) // or 'dd-MMM-yy'
+        : 'Unknown';
+
+    final displayText = "Joined since: $formattedDate";
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -188,20 +92,6 @@ class _AccountScreenState extends State<AccountScreen> {
                         ),
                       ),
                     ),
-                    // Positioned(
-                    //   bottom: 8,
-                    //   right: 8,
-                    //   child: InkWell(
-                    //     borderRadius: BorderRadius.circular(24),
-                    //     onTap: (){}, // 👈 tap camera icon also works
-                    //     child: CircleAvatar(
-                    //       radius: 18,
-                    //       backgroundColor: theme.colorScheme.primary,
-                    //       child: const Icon(Icons.camera_alt,
-                    //           color: Colors.white, size: 18),
-                    //     ),
-                    //   ),
-                    // ),
                   ],
                 ),
               ),
@@ -216,6 +106,12 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
           Text(
             role.toUpperCase(),
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          Text(
+            displayText,
             style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.onSurface,
             ),
@@ -374,5 +270,3 @@ class _AccountScreenState extends State<AccountScreen> {
     return Divider(color: Colors.grey.shade300, thickness: 1, height: 1);
   }
 }
-
-enum _PickAction { gallery, camera, remove }

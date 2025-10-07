@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class NotClockedInPage extends StatefulWidget {
   const NotClockedInPage({super.key});
@@ -160,7 +161,9 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
                                             !employee["profilePic"]
                                                 .toString()
                                                 .contains("default.jpg"))
-                                        ? NetworkImage(employee["profilePic"])
+                                        ? CachedNetworkImageProvider(
+                                            employee["profilePic"],
+                                          )
                                         : null,
                                     child:
                                         (employee["profilePic"] == null ||

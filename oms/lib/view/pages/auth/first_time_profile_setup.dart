@@ -25,6 +25,7 @@ class _FirstTimeProfileSetupScreenState
   late TextEditingController _phoneController;
   late TextEditingController _permAddressController;
   late TextEditingController _currAddressController;
+  DateTime? _selectedDate;
   late TextEditingController _otpController;
   late TextEditingController _nameController;
   late TextEditingController _emailController;
@@ -109,6 +110,21 @@ class _FirstTimeProfileSetupScreenState
     _permAddressFocusNode.dispose();
     _currAddressFocusNode.dispose();
     super.dispose();
+  }
+
+  // Pick DOB
+  Future<void> _pickDOB(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      firstDate: DateTime(1950),
+      initialDate: DateTime(1995),
+      lastDate: DateTime(2015),
+    );
+    if (picked != null) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
   }
 
   // 📸 Pick image for profile photo 1
@@ -256,8 +272,9 @@ class _FirstTimeProfileSetupScreenState
         final res = await ProfileService.uploadPhotoId(_profilePhoto2!);
         photoIdUrl = res["photoidurl"];
       }
-
       final response = await ProfileService.completeProfile({
+        "dateOfBirth":
+            "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}",
         "phoneNumber": _phoneController.text,
         "currentAddress": _currAddressController.text,
         "permanentAddress": _permAddressController.text,
@@ -273,6 +290,8 @@ class _FirstTimeProfileSetupScreenState
           "name": _nameController.text,
           "role": _roleController.text,
           "email": _emailController.text,
+          "dateOfBirth":
+              "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}",
           "phoneNumber": _phoneController.text,
           "permanentAddress": _permAddressController.text,
           "currentAddress": _currAddressController.text,
@@ -334,8 +353,18 @@ class _FirstTimeProfileSetupScreenState
                       radius: 60,
                       backgroundImage: _profilePhoto1 != null
                           ? FileImage(_profilePhoto1!)
-                          : const AssetImage("assets/ProfilePhoto.JPG")
-                                as ImageProvider,
+                          : null,
+                      backgroundColor: Colors.grey[300],
+                      child: _profilePhoto1 == null
+                          ? const Text(
+                              "Pick an Image",
+                              style: TextStyle(
+                                color: Colors.black54,
+                                fontWeight: FontWeight.w300,
+                                fontSize: 12,
+                              ),
+                            )
+                          : null,
                     ),
                   ),
                   Positioned(
@@ -390,6 +419,26 @@ class _FirstTimeProfileSetupScreenState
                 ),
                 readOnly: true,
                 onTapOutside: (_) => _emailFocusNode.unfocus(),
+              ),
+              const SizedBox(height: 15),
+              GestureDetector(
+                onTap: () => _pickDOB(context),
+                child: AbsorbPointer(
+                  child: TextField(
+                    decoration: InputDecoration(
+                      labelText: _selectedDate == null
+                          ? "Date Of Birth"
+                          : "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}",
+                      hintText: _selectedDate == null
+                          ? "Select Date"
+                          : "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}",
+                      suffixIcon: const Icon(Icons.calendar_today),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 15),
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:oms/controllers/services/break_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class BreakPage extends StatefulWidget {
   const BreakPage({super.key});
@@ -111,7 +112,7 @@ class _BreakPageState extends State<BreakPage> {
                     backgroundImage:
                         (employee["profilePic"] != null &&
                             employee["profilePic"].isNotEmpty)
-                        ? NetworkImage(employee["profilePic"])
+                        ? CachedNetworkImageProvider(employee["profilePic"])
                         : null,
                     child:
                         (employee["profilePic"] == null ||
