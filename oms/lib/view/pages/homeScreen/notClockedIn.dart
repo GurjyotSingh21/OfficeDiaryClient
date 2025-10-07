@@ -105,6 +105,7 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
                                   _searchController.clear();
                                   setState(() {});
                                 },
+                                tooltip: "Clear search",
                               )
                             : null,
                         border: OutlineInputBorder(

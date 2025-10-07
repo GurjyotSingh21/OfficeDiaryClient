@@ -504,32 +504,46 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
-                      // UPDATED: Suffix icon is now a Stack to show the indicator
-                      suffixIcon: IconButton(
-                        tooltip: "Filter",
-                        icon: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            const Icon(Icons.filter_list),
-                            if (_isFilterActive)
-                              Positioned(
-                                top: 0,
-                                right: 0,
-                                child: Container(
-                                  padding: const EdgeInsets.all(1),
-                                  decoration: BoxDecoration(
-                                    color: Colors.red,
-                                    borderRadius: BorderRadius.circular(6),
+                      // Add clear button when text is present
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_searchController.text.isNotEmpty)
+                            IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => query = '');
+                              },
+                              tooltip: "Clear search",
+                            ),
+                          IconButton(
+                            tooltip: "Filter",
+                            icon: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                const Icon(Icons.filter_list),
+                                if (_isFilterActive)
+                                  Positioned(
+                                    top: 0,
+                                    right: 0,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(1),
+                                      decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      constraints: const BoxConstraints(
+                                        minWidth: 12,
+                                        minHeight: 12,
+                                      ),
+                                    ),
                                   ),
-                                  constraints: const BoxConstraints(
-                                    minWidth: 12,
-                                    minHeight: 12,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        onPressed: _showFilterSortSheet,
+                              ],
+                            ),
+                            onPressed: _showFilterSortSheet,
+                          ),
+                        ],
                       ),
                     ),
                     onChanged: (value) => setState(() => query = value),
@@ -695,7 +709,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                               //   content: Text(
                                               //     'Deleted ${emp.name}',
                                               //   ),
-                                              // ),
+                                              // );
                                               // );
                                             } else if (value == 'block') {
                                               if (emp.isBlocked) {
