@@ -79,7 +79,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                     height: 138,
                                     color: Theme.of(
                                       context,
-                                    ).colorScheme.primary.withOpacity(0.1),
+                                    ).colorScheme.primary.withValues(alpha:0.1),
                                     alignment: Alignment.center,
                                     child: Text(
                                       displayName.isNotEmpty

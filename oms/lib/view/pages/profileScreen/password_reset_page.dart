@@ -31,7 +31,7 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
     final authBloc = context.read<AuthBloc>();
-    final AuthService _authService = AuthService(authBloc: authBloc);
+    final AuthService authService = AuthService(authBloc: authBloc);
 
     return PopScope(
       canPop: false,
@@ -132,7 +132,7 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
                         onPressed: _isFormValid
                             ? () async {
                                 if (_formKey.currentState!.validate()) {
-                                  final result = await _authService
+                                  final result = await authService
                                       .changePassword(
                                         oldPassword: _currentPassword.text
                                             .trim(),

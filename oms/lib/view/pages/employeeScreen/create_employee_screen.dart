@@ -240,7 +240,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final FlutterSecureStorage _storage = const FlutterSecureStorage();
+    final FlutterSecureStorage storage = const FlutterSecureStorage();
 
     return Scaffold(
       appBar: AppBar(title: const Text("Create Employee")),
@@ -355,7 +355,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                             final role = mapRoleForBackend(_selectedRole!);
 
                             try {
-                              final token = await _storage.read(
+                              final token = await storage.read(
                                 key: 'jwt_token',
                               );
                               final response = await http.post(

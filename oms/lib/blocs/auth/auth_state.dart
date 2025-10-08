@@ -21,7 +21,9 @@ class Authenticated extends AuthState {
   final String token;
   final String role;
   final Map<String, dynamic>? user;
+  @override
   final bool resetRequired;
+  @override
   final bool isProfileSetupDone;
 
   Authenticated({

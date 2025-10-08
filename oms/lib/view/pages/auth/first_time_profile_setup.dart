@@ -575,7 +575,7 @@ class _FirstTimeProfileSetupScreenState
                           decoration: const InputDecoration(
                             labelText: "ID Proof",
                             prefixIcon: Icon(Icons.insert_drive_file_outlined),
-                            suffixIcon: const Icon(Icons.upload_file),
+                            suffixIcon: Icon(Icons.upload_file),
                           ),
                           controller: TextEditingController(
                             text: _profilePhoto2Name ?? "",

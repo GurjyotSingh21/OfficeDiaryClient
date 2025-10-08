@@ -90,11 +90,11 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
 
     const String baseUrl =
         'https://omsshopcarddserver-production-934b.up.railway.app';
-    final FlutterSecureStorage _storage = const FlutterSecureStorage();
+    final FlutterSecureStorage storage = const FlutterSecureStorage();
     var uri = Uri.parse("$baseUrl/api/leaves/apply");
 
     try {
-      final token = await _storage.read(key: 'jwt_token');
+      final token = await storage.read(key: 'jwt_token');
       var request = http.MultipartRequest('POST', uri);
 
       request.headers.addAll({'Authorization': 'Bearer $token'});
@@ -670,7 +670,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       onChanged: onChanged,
       validator: (val) => (val == null || val.isEmpty) ? 'Required' : null,
       items: items
