@@ -69,11 +69,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   List<String> _availableRoles = ['All'];
 
   final FocusNode _searchFocusNode = FocusNode();
-  // UPDATED: Added a TextEditingController for better control over the search field
   final TextEditingController _searchController = TextEditingController();
   bool isLoading = true;
 
-  // UPDATED: A getter to check if any filter is currently active.
   bool get _isFilterActive =>
       _activeSortOption != 'Newest to Oldest (Newest First)' ||
       _activeRoleFilter != 'All' ||
@@ -152,7 +150,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Employee blocked successfully")),
         );
-        // Optionally refresh employee list
         fetchEmployees();
       }
     } catch (e) {
@@ -169,7 +166,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Employee unblocked successfully")),
         );
-        // Optionally refresh employee list
         fetchEmployees();
       }
     } catch (e) {
@@ -187,7 +183,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Employee deleted successfully")),
         );
-        // Optionally refresh employee list
         setState(() => isLoading = true);
         fetchEmployees();
       }
@@ -201,7 +196,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   @override
   void dispose() {
     _searchFocusNode.dispose();
-    // UPDATED: Dispose the controller
     _searchController.dispose();
     super.dispose();
   }
@@ -239,31 +233,27 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const Text(
+                      "Filter by:",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          "Filter by:",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        const Text("Sort by"),
                         TextButton(
                           onPressed: () {
                             setModalState(() {
-                              tempSortOption =
-                                  'Newest to Oldest (Newest First)';
-                              tempRoleFilter = 'All';
+                              tempSortOption = 'Newest to Oldest (Newest First)';
                             });
                           },
                           child: const Text("Reset"),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    const Text("Sort by"),
-                    const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12.0),
                       decoration: BoxDecoration(
@@ -280,24 +270,34 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                               setModalState(() => tempSortOption = newValue);
                             }
                           },
-                          items:
-                              <String>[
-                                'Newest to Oldest (Newest First)',
-                                'Alphabetical (A → Z)',
-                                'Alphabetical (Z → A)',
-                                'Role wise',
-                              ].map<DropdownMenuItem<String>>((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(value),
-                                );
-                              }).toList(),
+                          items: <String>[
+                            'Newest to Oldest (Newest First)',
+                            'Alphabetical (A → Z)',
+                            'Alphabetical (Z → A)',
+                            'Role wise',
+                          ].map<DropdownMenuItem<String>>((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text("Filter by Role"),
-                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text("Filter by Role"),
+                        TextButton(
+                          onPressed: () {
+                            setModalState(() {
+                              tempRoleFilter = 'All';
+                            });
+                          },
+                          child: const Text("Reset"),
+                        ),
+                      ],
+                    ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12.0),
                       decoration: BoxDecoration(
@@ -314,9 +314,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                               setModalState(() => tempRoleFilter = newValue);
                             }
                           },
-                          items: _availableRoles.map<DropdownMenuItem<String>>((
-                            String value,
-                          ) {
+                          items: _availableRoles.map<DropdownMenuItem<String>>((String value) {
                             return DropdownMenuItem<String>(
                               value: value,
                               child: Text(value),
@@ -325,9 +323,20 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text("Filter by Blocked Status"),
-                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text("Filter by Blocked Status"),
+                        TextButton(
+                          onPressed: () {
+                            setModalState(() {
+                              tempBlockedStatusFilter = 'All';
+                            });
+                          },
+                          child: const Text("Reset"),
+                        ),
+                      ],
+                    ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12.0),
                       decoration: BoxDecoration(
@@ -341,22 +350,19 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                           value: tempBlockedStatusFilter,
                           onChanged: (String? newValue) {
                             if (newValue != null) {
-                              setModalState(
-                                () => tempBlockedStatusFilter = newValue,
-                              );
+                              setModalState(() => tempBlockedStatusFilter = newValue);
                             }
                           },
-                          items:
-                              [
-                                'All',
-                                'Blocked Employees',
-                                'Unblocked Employees',
-                              ].map<DropdownMenuItem<String>>((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(value),
-                                );
-                              }).toList(),
+                          items: [
+                            'All',
+                            'Blocked Employees',
+                            'Unblocked Employees',
+                          ].map<DropdownMenuItem<String>>((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
                         ),
                       ),
                     ),
@@ -370,17 +376,15 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            // UPDATED: "Reset All" functionality
                             onPressed: () {
                               setState(() {
-                                _activeSortOption =
-                                    'Newest to Oldest (Newest First)';
+                                _activeSortOption = 'Newest to Oldest (Newest First)';
                                 _activeRoleFilter = 'All';
                                 _blockedStatusFilter = 'All';
                                 query = "";
                                 _searchController.clear();
                               });
-                              Navigator.pop(context); // Close the dialog
+                              Navigator.pop(context);
                             },
                             child: const Text("Reset All"),
                           ),
@@ -403,7 +407,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                               });
                               Navigator.pop(context);
                             },
-                            child: Text("Apply Filters($filterCount)"),
+                            child: Text("Apply Filters ($filterCount)"),
                           ),
                         ),
                       ],
@@ -484,7 +488,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                   AppPath.createEmployee,
                 );
                 if (shouldRefresh == true) {
-                  fetchEmployees(); // <-- reload employees
+                  fetchEmployees();
                 }
               },
             ),
@@ -497,7 +501,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                 Padding(
                   padding: const EdgeInsets.all(12.0),
                   child: TextField(
-                    controller: _searchController, // UPDATED: Using controller
+                    controller: _searchController,
                     focusNode: _searchFocusNode,
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.search),
@@ -507,7 +511,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
-                      // Add clear button when text is present
                       suffixIcon: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -659,7 +662,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                         tooltip: 'Admin Actions',
                                         icon: const Icon(Icons.more_vert),
                                         onSelected: (value) async {
-                                          // Determine action label
                                           final actionLabel = value == 'delete'
                                               ? 'Delete'
                                               : emp.isBlocked
@@ -705,38 +707,11 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                           if (confirmed == true) {
                                             if (value == 'delete') {
                                               deleteEmployee(emp.id);
-                                              // ScaffoldMessenger.of(
-                                              //   context,
-                                              // ).showSnackBar(
-                                              // SnackBar(
-                                              //   content: Text(
-                                              //     'Deleted ${emp.name}',
-                                              //   ),
-                                              // );
-                                              // );
                                             } else if (value == 'block') {
                                               if (emp.isBlocked) {
                                                 unblockEmployee(emp.id);
-                                                // ScaffoldMessenger.of(
-                                                //   context,
-                                                // ).showSnackBar(
-                                                //   SnackBar(
-                                                //     content: Text(
-                                                //       'Unblocked ${emp.name}',
-                                                //     ),
-                                                //   ),
-                                                // );
                                               } else {
                                                 blockEmployee(emp.id);
-                                                // ScaffoldMessenger.of(
-                                                //   context,
-                                                // ).showSnackBar(
-                                                //   SnackBar(
-                                                //     content: Text(
-                                                //       'Blocked ${emp.name}',
-                                                //     ),
-                                                //   ),
-                                                // );
                                               }
                                             }
                                           }
