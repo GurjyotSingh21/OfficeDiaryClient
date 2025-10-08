@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:oms/controllers/router/go_router.dart';
-import 'package:oms/controllers/services/auth_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/services/task_service.dart';
 
 class DailyLogsScreen extends StatefulWidget {
@@ -22,15 +23,21 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
 
   Future<void> _loadRoleAndLogs() async {
     try {
-      // ✅ Check role
-      final roleCheck = await AppGoRouter.authNotifier.isAdmin();
-      setState(() => isAdmin = roleCheck);
+      final authState = context.read<AuthBloc>().state;
 
-      // ✅ Get logs
-      final token = AppGoRouter.authNotifier.getToken();
-      setState(() {
-        _logsFuture = TaskService.fetchTaskLogs(token);
-      });
+      if (authState is Authenticated) {
+        // ✅ Check role
+        setState(() => isAdmin = authState.role.toLowerCase() == 'admin');
+
+        // ✅ Get logs
+        final token = authState.token;
+        setState(() {
+          _logsFuture = TaskService.fetchTaskLogs(token);
+        });
+      } else {
+        setState(() => isAdmin = false);
+        _logsFuture = Future.value([]); // or handle unauthenticated state
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(

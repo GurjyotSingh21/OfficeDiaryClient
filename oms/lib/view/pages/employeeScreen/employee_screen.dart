@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/employee_list_service.dart';
@@ -419,7 +421,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final role = AppGoRouter.authNotifier.userRole;
+    final authState = context.read<AuthBloc>().state;
+    final role = authState.userRole;
 
     List<Employee> processedEmployees = employees.where((emp) {
       final matchesSearch =

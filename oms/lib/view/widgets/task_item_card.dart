@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/router/go_router.dart';
 
 class TaskItemCard extends StatelessWidget {
@@ -42,7 +44,8 @@ class TaskItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = _priorityColor(context);
-    final role = AppGoRouter.authNotifier.userRole;
+    final authState = context.watch<AuthBloc>().state;
+    final role = authState.userRole;
 
     return GestureDetector(
       onTap: onTap,

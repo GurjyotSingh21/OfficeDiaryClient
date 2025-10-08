@@ -1,58 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
+import 'package:oms/blocs/theme/theme_bloc.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/themes/theme.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  // Load saved theme preference
-  final prefs = await SharedPreferences.getInstance();
-  final savedThemeIndex = prefs.getInt('themeMode') ?? 0; // 0 = system
 
-  runApp(MyApp(initialThemeMode: ThemeMode.values[savedThemeIndex]));
+  runApp(const MyApp());
 }
 
-class MyApp extends StatefulWidget {
-  final ThemeMode initialThemeMode;
-  const MyApp({super.key, required this.initialThemeMode});
-
-  static _MyAppState? of(BuildContext context) =>
-      context.findAncestorStateOfType<_MyAppState>();
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  late ThemeMode _themeMode;
-
-  @override
-  void initState() {
-    super.initState();
-    _themeMode = widget.initialThemeMode;
-  }
-
-  void changeTheme(ThemeMode newMode) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('themeMode', ThemeMode.values.indexOf(newMode));
-
-    setState(() {
-      _themeMode = newMode;
-    });
-  }
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'OMS',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: _themeMode,
-      routerConfig: AppGoRouter.router,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
+        BlocProvider<ThemeBloc>(create: (context) => ThemeBloc()),
+      ],
+      child: BlocBuilder<ThemeBloc, ThemeState>(
+        builder: (context, themeState) {
+          final authBloc = context.read<AuthBloc>();
+
+          ThemeMode themeMode = ThemeMode.system;
+          if (themeState is ThemeLoaded) {
+            themeMode = themeState.themeMode;
+          }
+
+          return MaterialApp.router(
+            title: 'OMS',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: themeMode,
+            routerConfig: AppGoRouter.getRouter(authBloc),
+          );
+        },
+      ),
     );
   }
 }

@@ -41,6 +41,8 @@ import 'package:oms/view/pages/taskScreen/task_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
 import 'package:oms/view/pages/employeeScreen/employee_screen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 
 class AuthNotifier extends ChangeNotifier {
   static const String _tokenKey = 'jwt_token';
@@ -272,99 +274,73 @@ class AuthNotifier extends ChangeNotifier {
 }
 
 class AppGoRouter {
-  static GoRouter get router => _goRouter;
-  static AuthNotifier get authNotifier => _authNotifier;
-
-  static final _rootNavigatorKey = GlobalKey<NavigatorState>();
-  static final _shellNavigatorHomeKey = GlobalKey<NavigatorState>(
-    debugLabel: 'home',
-  );
-  static final _shellNavigatorTaskKey = GlobalKey<NavigatorState>(
-    debugLabel: 'task',
-  );
-  static final _shellNavigatorEmployeeKey = GlobalKey<NavigatorState>(
-    debugLabel: 'employee',
-  );
-  static final _shellNavigatorProfileKey = GlobalKey<NavigatorState>(
-    debugLabel: 'profile',
-  );
-
-  static final AuthNotifier _authNotifier = AuthNotifier();
-
-  static final GoRouter _goRouter = GoRouter(
+  static GoRouter getRouter(AuthBloc authBloc) => GoRouter(
     navigatorKey: _rootNavigatorKey,
+
     initialLocation: AppPath.splash,
     debugLogDiagnostics: true,
 
-    /// 👇 Make router rebuild when auth state changes
-    refreshListenable: _authNotifier,
+    refreshListenable: AuthListenable(authBloc),
 
-    /// 👇 Control access
     redirect: (context, state) {
-      final isLoggedIn = _authNotifier.isLoggedIn;
-      final role = _authNotifier.userRole;
-      final resetRequired = _authNotifier.resetRequired;
-      final profileSetup = _authNotifier.isProfileSetupDone;
-      final initialized = _authNotifier.initialized;
-      //final onSplash = state.uri.toString() == AppPath.splash; //Use this for old splash screen
+      final authState = authBloc!.state;
       final currentPath = state.uri.toString();
+
       final isOnSplash = currentPath == AppPath.splash;
       final isOnLogin = currentPath == AppPath.auth;
       final isOnFirstReset = currentPath == AppPath.firstReset;
       final isOnProfileSetup = currentPath == AppPath.profileSetup;
 
-      //if (onSplash) return null; //Use this for old splash screen
-      // 1️⃣ Stay on splash until initialization is complete
-      if (!initialized) return AppPath.splash;
-
-      // 2️⃣ After initialization, leave splash
-      if (isOnSplash) {
-        if (!isLoggedIn) return AppPath.auth;
-        return role == 'admin' ? AppPath.home : AppPath.empHome;
+      if (authState is AuthInitial) {
+        return AppPath.splash;
       }
 
-      // 3️⃣ Force password reset flow
-      if (resetRequired) {
-        return isOnFirstReset ? null : AppPath.firstReset;
-      }
-
-      // 4️⃣ Handle not logged in → only allow login screen
-      if (!isLoggedIn) {
+      if (authState is Unauthenticated) {
         return isOnLogin ? null : AppPath.auth;
       }
 
-      // 5️⃣ Handle profile setup enforcement (non-admin only)
-      if (!profileSetup && role != 'admin') {
-        return isOnProfileSetup ? null : AppPath.profileSetup;
+      if (authState is Authenticated) {
+        final isLoggedIn = authState.isLoggedIn;
+        final role = authState.userRole;
+        final resetRequired = authState.resetRequired;
+        final profileSetup = authState.isProfileSetupDone;
+
+        if (isOnSplash) {
+          if (!isLoggedIn) return AppPath.auth;
+          return role == 'admin' ? AppPath.home : AppPath.empHome;
+        }
+
+        if (resetRequired) {
+          return isOnFirstReset ? null : AppPath.firstReset;
+        }
+
+        if (!profileSetup && role != 'admin') {
+          return isOnProfileSetup ? null : AppPath.profileSetup;
+        }
+
+        if (isLoggedIn && isOnLogin) {
+          return role == 'admin' ? AppPath.home : AppPath.empHome;
+        }
+
+        if (role != 'admin' && currentPath.startsWith(AppPath.home)) {
+          return AppPath.empHome;
+        }
+
+        if (role == 'admin' && currentPath.startsWith(AppPath.empHome)) {
+          return AppPath.home;
+        }
       }
 
-      // 6️⃣ If logged in but tries to access login, redirect to correct home
-      if (isLoggedIn && isOnLogin) {
-        return role == 'admin' ? AppPath.home : AppPath.empHome;
-      }
-
-      // 7️⃣ Role-based route enforcement
-      if (role != 'admin' && currentPath.startsWith(AppPath.home)) {
-        return AppPath.empHome;
-      }
-      if (role == 'admin' && currentPath.startsWith(AppPath.empHome)) {
-        return AppPath.home;
-      }
-
-      // ✅ Otherwise allow navigation
       return null;
     },
 
     routes: [
-      /// --- Splash ---
       GoRoute(
         path: AppPath.splash,
         name: PathName.splash,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SplashScreen(),
       ),
-
-      /// --- Auth / Login ---
       GoRoute(
         path: AppPath.auth,
         name: PathName.auth,
@@ -390,12 +366,9 @@ class AppGoRouter {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => FirstTimeProfileSetupScreen(),
       ),
-
-      /// --- Main Navigation (Shell) ---
       StatefulShellRoute.indexedStack(
         parentNavigatorKey: _rootNavigatorKey,
         branches: [
-          /// Admin/User Home Branch
           StatefulShellBranch(
             navigatorKey: _shellNavigatorHomeKey,
             routes: [
@@ -479,8 +452,6 @@ class AppGoRouter {
               ),
             ],
           ),
-
-          /// Task Branch
           StatefulShellBranch(
             navigatorKey: _shellNavigatorTaskKey,
             routes: [
@@ -515,8 +486,6 @@ class AppGoRouter {
               ),
             ],
           ),
-
-          ///Employee Branch
           StatefulShellBranch(
             navigatorKey: _shellNavigatorEmployeeKey,
             routes: [
@@ -534,8 +503,6 @@ class AppGoRouter {
               ),
             ],
           ),
-
-          /// Profile Branch
           StatefulShellBranch(
             navigatorKey: _shellNavigatorProfileKey,
             routes: [
@@ -574,16 +541,6 @@ class AppGoRouter {
                     path: AppPath.myAccount,
                     name: PathName.myAccount,
                     builder: (context, state) => const MyAccountScreen(),
-                    // {
-                    //   final data = state.extra as Map<String, dynamic>?;
-
-                    //   return MyAccountScreen(
-                    //     name: data?['name'] ?? '',
-                    //     role: data?['role'] ?? '',
-                    //     dob: data?['dob'] ?? '',
-                    //     image: data?['image'],
-                    //   );
-                    // },
                   ),
                   GoRoute(
                     path: AppPath.helpSupport,
@@ -606,7 +563,29 @@ class AppGoRouter {
       ),
     ],
 
-    /// --- Error Screen ---
     errorBuilder: (context, state) => const ErrorScreen(),
   );
+
+  static final _rootNavigatorKey = GlobalKey<NavigatorState>();
+  static final _shellNavigatorHomeKey = GlobalKey<NavigatorState>(
+    debugLabel: 'home',
+  );
+  static final _shellNavigatorTaskKey = GlobalKey<NavigatorState>(
+    debugLabel: 'task',
+  );
+  static final _shellNavigatorEmployeeKey = GlobalKey<NavigatorState>(
+    debugLabel: 'employee',
+  );
+  static final _shellNavigatorProfileKey = GlobalKey<NavigatorState>(
+    debugLabel: 'profile',
+  );
+}
+
+/// 👇 Listenable wrapper for AuthBloc
+class AuthListenable extends ChangeNotifier {
+  final AuthBloc bloc;
+
+  AuthListenable(this.bloc) {
+    bloc.stream.listen((_) => notifyListeners());
+  }
 }

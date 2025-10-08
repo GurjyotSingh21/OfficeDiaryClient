@@ -1,10 +1,9 @@
-import 'dart:ffi';
-import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
-import 'package:oms/main.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:oms/main.dart';
+import 'package:oms/blocs/theme/theme_bloc.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -14,75 +13,76 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocusNode = FocusNode();
-  ThemeMode _selectedThemeMode = ThemeMode.system; // default fallback
+  ThemeMode _selectedThemeMode = ThemeMode.system;
 
   @override
   void initState() {
     super.initState();
-    _loadTheme(); // load theme when settings page starts
-  }
-
-  Future<void> _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedThemeIndex = prefs.getInt('themeMode') ?? 0;
-
-    setState(() {
-      _selectedThemeMode = ThemeMode.values[savedThemeIndex];
-    });
+    final state = context.read<ThemeBloc>().state;
+    if (state is ThemeLoaded) {
+      _selectedThemeMode = state.themeMode;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Settings"), centerTitle: true),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                ListTile(
-                  title: const Text("Change Password"),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.pushNamed(PathName.resetPassword),
-                ),
-                ListTile(
-                  title: const Text("Theme"),
-                  subtitle: Text(
-                    _selectedThemeMode == ThemeMode.light
-                        ? "Light"
-                        : _selectedThemeMode == ThemeMode.system
-                        ? "System"
-                        : "Dark",
+      body: BlocListener<ThemeBloc, ThemeState>(
+        listener: (context, state) {
+          if (state is ThemeLoaded) {
+            setState(() {
+              _selectedThemeMode = state.themeMode;
+            });
+          }
+        },
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  ListTile(
+                    title: const Text("Change Password"),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.pushNamed(PathName.resetPassword),
                   ),
-                  subtitleTextStyle: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () async {
-                    final result = await context.pushNamed(
-                      PathName.selectTheme,
-                      extra: _selectedThemeMode.name,
-                    );
+                  ListTile(
+                    title: const Text("Theme"),
+                    subtitle: Text(
+                      _selectedThemeMode == ThemeMode.light
+                          ? "Light"
+                          : _selectedThemeMode == ThemeMode.system
+                          ? "System"
+                          : "Dark",
+                    ),
+                    subtitleTextStyle: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      final result = await context.pushNamed(
+                        PathName.selectTheme,
+                        extra: _selectedThemeMode.name,
+                      );
 
-                    if (result is ThemeMode) {
-                      setState(() => _selectedThemeMode = result);
-                      // Optional: persist or apply theme globally
-                      MyApp.of(context)?.changeTheme(result);
-                    }
-                  },
-                ),
-                ListTile(
-                  title: const Text("Notification"),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.pushNamed(PathName.notification),
-                ),
-              ],
+                      if (result is ThemeMode) {
+                        context.read<ThemeBloc>().add(
+                          ChangeTheme(themeMode: result),
+                        );
+                      }
+                    },
+                  ),
+                  ListTile(
+                    title: const Text("Notification"),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.pushNamed(PathName.notification),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

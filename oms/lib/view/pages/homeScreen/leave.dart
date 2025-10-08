@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/leave_service.dart';
 import 'package:oms/model/leave_model.dart';
@@ -26,11 +28,21 @@ class _LeavePageState extends State<LeavePage> {
   Future<void> fetchLeaves() async {
     setState(() => _isLoading = true);
     try {
-      final auth = AppGoRouter.authNotifier;
+      final authState = context.read<AuthBloc>().state;
+      String userId = '';
+      String email = '';
+
+      if (authState is Authenticated) {
+        final user = authState.user;
+        userId = user?['id'].toString() ?? '';
+        email = user?['email'] ?? '';
+      }
+
       final leaves = await LeaveService(
-        userId: auth.user?['id'].toString() ?? '',
-        email: auth.user?['email'] ?? '',
+        userId: userId,
+        email: email,
       ).getAllEmpLeaves();
+
       setState(() {
         _leaves = leaves;
         _isLoading = false;
@@ -138,10 +150,19 @@ class LeaveCard extends StatelessWidget {
 
   Future<void> _approveLeave(BuildContext context) async {
     try {
-      final auth = AppGoRouter.authNotifier;
+      final authState = context.read<AuthBloc>().state;
+      String userId = '';
+      String email = '';
+
+      if (authState is Authenticated) {
+        final user = authState.user;
+        userId = user?['id'].toString() ?? '';
+        email = user?['email'] ?? '';
+      }
+
       final response = await LeaveService(
-        userId: auth.user?['id'].toString() ?? '',
-        email: auth.user?['email'] ?? '',
+        userId: userId,
+        email: email,
       ).updateLeaveStatus(leaveId, "approved");
 
       ScaffoldMessenger.of(
@@ -157,10 +178,19 @@ class LeaveCard extends StatelessWidget {
 
   Future<void> _rejectLeave(BuildContext context) async {
     try {
-      final auth = AppGoRouter.authNotifier;
+      final authState = context.read<AuthBloc>().state;
+      String userId = '';
+      String email = '';
+
+      if (authState is Authenticated) {
+        final user = authState.user;
+        userId = user?['id'].toString() ?? '';
+        email = user?['email'] ?? '';
+      }
+
       final response = await LeaveService(
-        userId: auth.user?['id'].toString() ?? '',
-        email: auth.user?['email'] ?? '',
+        userId: userId,
+        email: email,
       ).updateLeaveStatus(leaveId, "rejected");
 
       ScaffoldMessenger.of(
@@ -176,10 +206,19 @@ class LeaveCard extends StatelessWidget {
 
   Future<void> _deleteLeave(BuildContext context) async {
     try {
-      final auth = AppGoRouter.authNotifier;
+      final authState = context.read<AuthBloc>().state;
+      String userId = '';
+      String email = '';
+
+      if (authState is Authenticated) {
+        final user = authState.user;
+        userId = user?['id'].toString() ?? '';
+        email = user?['email'] ?? '';
+      }
+
       final response = await LeaveService(
-        userId: auth.user?['id'].toString() ?? '',
-        email: auth.user?['email'] ?? '',
+        userId: userId,
+        email: email,
       ).deleteLeave(leaveId);
 
       ScaffoldMessenger.of(

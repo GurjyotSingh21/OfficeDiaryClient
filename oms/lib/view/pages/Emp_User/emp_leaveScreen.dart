@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:oms/controllers/router/go_router.dart';
@@ -30,39 +32,44 @@ class _EmpLeaveScreenState extends State<EmpLeaveScreen>
   }
 
   Future<void> _fetchLeaves() async {
-    final auth = AppGoRouter.authNotifier;
-    final leaves = await LeaveService(
-      userId: auth.user?['id'].toString() ?? '',
-      email: auth.user?['email'] ?? '',
-    ).getLeaveByEmpId();
-    if (leaves.isNotEmpty) {
-      if (!mounted) return;
-      setState(() {
-        for (final leave in leaves) {
-          final status = leave.status.toLowerCase();
-          final formatted = {
-            "date": _formatDate(
-              leave.startDate,
-            ), // assuming created_at is not in model, perhaps add
-            "from": _formatDateMonth(leave.startDate),
-            "to": _formatDateMonth(leave.endDate),
-            "days": _calculateDays(leave.startDate ?? "", leave.endDate ?? ""),
-            "status":
-                "${leave.status.toUpperCase()} at ${_formatDateTime(leave.endDate)}", // adjust
-            "by": leave.role,
-          };
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final leaves = await LeaveService(
+        userId: authState.user?['id'].toString() ?? '',
+        email: authState.user?['email'] ?? '',
+      ).getLeaveByEmpId();
+      if (leaves.isNotEmpty) {
+        if (!mounted) return;
+        setState(() {
+          for (final leave in leaves) {
+            final status = leave.status.toLowerCase();
+            final formatted = {
+              "date": _formatDate(
+                leave.startDate,
+              ), // assuming created_at is not in model, perhaps add
+              "from": _formatDateMonth(leave.startDate),
+              "to": _formatDateMonth(leave.endDate),
+              "days": _calculateDays(
+                leave.startDate ?? "",
+                leave.endDate ?? "",
+              ),
+              "status":
+                  "${leave.status.toUpperCase()} at ${_formatDateTime(leave.endDate)}", // adjust
+              "by": leave.role,
+            };
 
-          if (status == "pending") {
-            pendingHistory.add(formatted);
-          } else if (status == "approved") {
-            approvedHistory.add(formatted);
-          } else if (status == "rejected") {
-            rejectedHistory.add(formatted);
+            if (status == "pending") {
+              pendingHistory.add(formatted);
+            } else if (status == "approved") {
+              approvedHistory.add(formatted);
+            } else if (status == "rejected") {
+              rejectedHistory.add(formatted);
+            }
           }
-        }
-        availableLeave = totalLeaves - approvedHistory.length;
-        leaveUsed = approvedHistory.length;
-      });
+          availableLeave = totalLeaves - approvedHistory.length;
+          leaveUsed = approvedHistory.length;
+        });
+      }
     }
   }
 

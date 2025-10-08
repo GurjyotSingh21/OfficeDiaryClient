@@ -5,8 +5,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:mime/mime.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 
 class ProfileService {
+  final AuthBloc authBloc;
+  ProfileService({required this.authBloc});
   static const String baseUrl =
       'https://omsshopcarddserver-production-934b.up.railway.app';
 
@@ -24,7 +27,7 @@ class ProfileService {
   }
 
   // 🧩 1. Complete Profile API
-  static Future<Map<String, dynamic>> completeProfile(
+  Future<Map<String, dynamic>> completeProfile(
     Map<String, dynamic> profileData,
   ) async {
     final headers = await _getHeaders(); // default JSON headers
@@ -51,7 +54,7 @@ class ProfileService {
     }
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      AppGoRouter.authNotifier.updateUser(profileData);
+      authBloc.add(UpdateUserRequested(userData: profileData));
       return {"success": true, ...responseBody};
     } else {
       throw Exception(

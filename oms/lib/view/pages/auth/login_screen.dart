@@ -1,6 +1,8 @@
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/auth_service.dart';
@@ -50,7 +52,40 @@ class LoginScreen extends StatelessWidget {
                         Center(child: Image.asset("assets/login.png")),
                         const SizedBox(height: 48),
 
-                        const _LoginForm(),
+                        BlocListener<AuthBloc, AuthState>(
+                          listener: (context, state) {
+                            if (state is Authenticated) {
+                              showAwesomeSnackBar(
+                                context,
+                                "Login Successful",
+                                "Logged in successfully",
+                                ContentType.success,
+                              );
+                              Future.delayed(const Duration(seconds: 2), () {
+                                if (context.mounted) context.go(AppPath.home);
+                              });
+                            }
+
+                            if (state is AuthError) {
+                              showAwesomeSnackBar(
+                                context,
+                                "Login Failed",
+                                state.message,
+                                ContentType.failure,
+                              );
+                            }
+
+                            if (state is Unauthenticated) {
+                              showAwesomeSnackBar(
+                                context,
+                                "Login Failed",
+                                "Invalid credentials or session expired.",
+                                ContentType.failure,
+                              );
+                            }
+                          },
+                          child: const _LoginForm(),
+                        ),
 
                         const Spacer(),
                       ],
@@ -81,11 +116,15 @@ class _LoginFormState extends State<_LoginForm> {
   bool _obscurePassword = true;
   bool _isLoading = false;
 
-  final AuthService _authService = AuthService();
+  late AuthService _authService;
 
   @override
   void initState() {
     super.initState();
+
+    final authBloc = context.read<AuthBloc>();
+    _authService = AuthService(authBloc: authBloc);
+
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
   }
@@ -101,42 +140,12 @@ class _LoginFormState extends State<_LoginForm> {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
 
-      final res = await _authService.login(
+      await _authService.login(
         _emailController.text.trim(),
         _passwordController.text,
       );
-      print("The Result of login is : $res");
-      if (res == null) {
-        showAwesomeSnackBar(
-          context,
-          "Login Successful",
-          "Logged in successfully",
-          ContentType.success,
-        );
 
-        // Simulate loading before redirect
-        await Future.delayed(const Duration(seconds: 2));
-
-        if (mounted) {
-          context.go(AppPath.home);
-        }
-      } else if (res == '__RESET_REQUIRED__') {
-        // ✅ Temporary password detected
-        showAwesomeSnackBar(context, "First Login", res, ContentType.warning);
-        context.go(
-          AppPath.firstReset,
-          extra: {
-            'email': _emailController.text.trim(),
-            'currentPassword': _passwordController.text.trim(),
-          },
-        );
-      } else {
-        showAwesomeSnackBar(context, "Login Failed", res, ContentType.failure);
-      }
-
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 

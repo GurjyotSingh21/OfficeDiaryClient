@@ -1,6 +1,8 @@
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:oms/controllers/router/go_router.dart';
@@ -15,230 +17,235 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  final AuthService _authService = AuthService();
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final auth = AppGoRouter.authNotifier;
-    final user = auth.user;
-    final profile = user?['profilePic'] ?? "";
-    final displayName = user?['name'] ?? "User";
-    final role = auth.userRole ?? "Unknown";
-    final rawDate = user?['dateOfJoining'] ?? "";
-    final parsedDate = DateTime.tryParse(rawDate ?? '');
-    final formattedDate = parsedDate != null
-        ? DateFormat('dd-MMM-yyyy').format(parsedDate) // or 'dd-MMM-yy'
-        : 'Unknown';
+    final authBloc = context.read<AuthBloc>();
+    final AuthService _authService = AuthService(authBloc: authBloc);
+    final authState = context.watch<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final user = authState.user;
+      final profile = user?['profilePic'] ?? "";
+      final displayName = user?['name'] ?? "User";
+      final role = authState.role;
+      final rawDate = user?['dateOfJoining'] ?? "";
+      final parsedDate = DateTime.tryParse(rawDate ?? '');
+      final formattedDate = parsedDate != null
+          ? DateFormat('dd-MMM-yyyy').format(parsedDate) // or 'dd-MMM-yy'
+          : 'Unknown';
 
-    final displayText = "Joined since: $formattedDate";
+      final displayText = "Joined since: $formattedDate";
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: const Text("Profile"),
-        centerTitle: true,
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              Container(height: 180, color: theme.colorScheme.primary),
-              Positioned(
-                bottom: -75,
-                child: Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    GestureDetector(
-                      onTap: () {}, // 👈 tap entire photo
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(260),
-                          color: theme.brightness == Brightness.light
-                              ? Colors.white
-                              : const Color(0xFF121212),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(260),
-                          child: profile != null && profile.isNotEmpty
-                              ? Image.network(
-                                  profile!,
-                                  width: 120,
-                                  height: 138,
-                                  fit: BoxFit.cover,
-                                )
-                              : Container(
-                                  width: 120,
-                                  height: 138,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.primary.withOpacity(0.1),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    displayName.isNotEmpty
-                                        ? displayName[0].toUpperCase()
-                                        : '?',
-                                    style: TextStyle(
-                                      fontSize: 48,
-                                      fontWeight: FontWeight.bold,
-                                      color: theme.colorScheme.primary,
-                                    ),
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 90),
-          Text(
-            displayName,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            role.toUpperCase(),
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          Text(
-            displayText,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 30.0),
-            child: Column(
+      return Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          title: const Text("Profile"),
+          centerTitle: true,
+          elevation: 0,
+        ),
+        body: Column(
+          children: [
+            Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
               children: [
-                _buildMenuItem(
-                  context,
-                  icon: Icons.person_outline,
-                  title: "My Account",
-                  onTap: () {
-                    context.pushNamed(PathName.myAccount);
-                  },
-                ),
-                _divider(),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.settings_outlined,
-                  title: "Settings",
-                  onTap: () {
-                    context.pushNamed(PathName.settings);
-                  },
-                ),
-                _divider(),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.info_outline,
-                  title: "Help & Support",
-                  onTap: () => context.goNamed(PathName.helpSupport),
-                ),
-                _divider(),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.info_outline,
-                  title: "About PrimeDesk",
-                  onTap: () => context.goNamed(PathName.about),
-                ),
-                _divider(),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.logout,
-                  title: "Logout",
-                  isLogout: true,
-                  onTap: () async {
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (context) => AlertDialog(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        title: const Text(
-                          'Log out',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                          textAlign: TextAlign.center,
-                        ),
-                        content: const Text(
-                          'Are you sure you want to log out? You\'ll need to login again to use the app.',
-                          textAlign: TextAlign.center,
-                        ),
-                        actions: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextButton(
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    backgroundColor: theme.colorScheme.primary,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                  ),
-                                  onPressed: () => Navigator.of(context).pop(),
-                                  child: const Text('Cancel'),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: TextButton(
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Colors.red,
-                                    side: const BorderSide(color: Colors.red),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                  ),
-                                  onPressed: () async {
-                                    Navigator.of(context).pop();
-                                    final res = await _authService.logout();
-                                    if (!mounted) return;
-                                    if (res == null) {
-                                      showAwesomeSnackBar(
-                                        context,
-                                        "Success",
-                                        "You have been signed out.",
-                                        ContentType.success,
-                                      );
-                                      if (!context.mounted) return;
-                                      context.goNamed(PathName.auth);
-                                    } else {
-                                      showAwesomeSnackBar(
-                                        context,
-                                        "Error",
-                                        res,
-                                        ContentType.failure,
-                                      );
-                                    }
-                                  },
-                                  child: const Text('Log out'),
-                                ),
-                              ),
-                            ],
+                Container(height: 180, color: theme.colorScheme.primary),
+                Positioned(
+                  bottom: -75,
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      GestureDetector(
+                        onTap: () {}, // 👈 tap entire photo
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(260),
+                            color: theme.brightness == Brightness.light
+                                ? Colors.white
+                                : const Color(0xFF121212),
                           ),
-                        ],
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(260),
+                            child: profile != null && profile.isNotEmpty
+                                ? Image.network(
+                                    profile,
+                                    width: 120,
+                                    height: 138,
+                                    fit: BoxFit.cover,
+                                  )
+                                : Container(
+                                    width: 120,
+                                    height: 138,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary.withOpacity(0.1),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      displayName.isNotEmpty
+                                          ? displayName[0].toUpperCase()
+                                          : '?',
+                                      style: TextStyle(
+                                        fontSize: 48,
+                                        fontWeight: FontWeight.bold,
+                                        color: theme.colorScheme.primary,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                        ),
                       ),
-                    );
-                  },
+                    ],
+                  ),
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
+            const SizedBox(height: 90),
+            Text(
+              displayName,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              role.toUpperCase(),
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            Text(
+              displayText,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 30.0),
+              child: Column(
+                children: [
+                  _buildMenuItem(
+                    context,
+                    icon: Icons.person_outline,
+                    title: "My Account",
+                    onTap: () {
+                      context.pushNamed(PathName.myAccount);
+                    },
+                  ),
+                  _divider(),
+                  _buildMenuItem(
+                    context,
+                    icon: Icons.settings_outlined,
+                    title: "Settings",
+                    onTap: () {
+                      context.pushNamed(PathName.settings);
+                    },
+                  ),
+                  _divider(),
+                  _buildMenuItem(
+                    context,
+                    icon: Icons.info_outline,
+                    title: "Help & Support",
+                    onTap: () => context.goNamed(PathName.helpSupport),
+                  ),
+                  _divider(),
+                  _buildMenuItem(
+                    context,
+                    icon: Icons.info_outline,
+                    title: "About PrimeDesk",
+                    onTap: () => context.goNamed(PathName.about),
+                  ),
+                  _divider(),
+                  _buildMenuItem(
+                    context,
+                    icon: Icons.logout,
+                    title: "Logout",
+                    isLogout: true,
+                    onTap: () async {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (context) => AlertDialog(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          title: const Text(
+                            'Log out',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                            textAlign: TextAlign.center,
+                          ),
+                          content: const Text(
+                            'Are you sure you want to log out? You\'ll need to login again to use the app.',
+                            textAlign: TextAlign.center,
+                          ),
+                          actions: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      backgroundColor:
+                                          theme.colorScheme.primary,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                    ),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                    child: const Text('Cancel'),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: Colors.red,
+                                      side: const BorderSide(color: Colors.red),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                    ),
+                                    onPressed: () async {
+                                      Navigator.of(context).pop();
+                                      final res = await _authService.logout();
+                                      if (!mounted) return;
+                                      if (res == null) {
+                                        showAwesomeSnackBar(
+                                          context,
+                                          "Success",
+                                          "You have been signed out.",
+                                          ContentType.success,
+                                        );
+                                        if (!context.mounted) return;
+                                        context.goNamed(PathName.auth);
+                                      } else {
+                                        showAwesomeSnackBar(
+                                          context,
+                                          "Error",
+                                          res,
+                                          ContentType.failure,
+                                        );
+                                      }
+                                    },
+                                    child: const Text('Log out'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return const Center(child: CircularProgressIndicator());
   }
 
   Widget _buildMenuItem(

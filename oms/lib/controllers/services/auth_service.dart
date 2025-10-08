@@ -1,15 +1,20 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:oms/controllers/router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
+import 'package:oms/controllers/router/go_router.dart';
 
 class AuthService {
   static const String baseUrl =
       'https://omsshopcarddserver-production-934b.up.railway.app';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
+  final AuthBloc authBloc;
+
+  AuthService({required this.authBloc});
+
   Future<String?> login(String email, String password) async {
-    print('Attempting login for $email and password $password'); // Debug log
+    print('Attempting login for $email and password $password');
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/api/auth/login'),
@@ -18,29 +23,22 @@ class AuthService {
       );
 
       if (response.statusCode == 200) {
-        print("The User is : ${response.body}");
         final data = jsonDecode(response.body);
-
         final token = data['token'];
         final role = data['user']['role'];
 
-        await AppGoRouter.authNotifier.setLogin(token, role);
-
+        // Dispatch login event to AuthBloc
+        authBloc.add(LoginRequested(token: token, role: role));
         return null; // success
       } else if (response.statusCode == 403) {
         final data = jsonDecode(response.body);
         if (data['resetRequired'] == true) {
-          AppGoRouter.authNotifier.setResetRequired(true);
-          AppGoRouter.authNotifier.setIsProfileSetupDone(false);
+          authBloc.add(SetResetRequired(value: true));
+          authBloc.add(SetProfileSetupDone(value: false));
         }
         return '__RESET_REQUIRED__';
-      } else if (response.statusCode == 402) {
+      } else if (response.statusCode == 402 || response.statusCode == 401) {
         final data = jsonDecode(response.body);
-        print("402 error message: ${response.body}");
-        return data['message'];
-      } else if (response.statusCode == 401) {
-        final data = jsonDecode(response.body);
-        print("402 error message: ${response.body}");
         return data['message'];
       } else {
         return 'Login failed: ${response.statusCode}';
@@ -51,7 +49,6 @@ class AuthService {
     }
   }
 
-  ///Reset First Password Helper
   Future<String?> resetFirstLoginPassword({
     required String email,
     required String currentPassword,
@@ -69,7 +66,7 @@ class AuthService {
       );
 
       if (response.statusCode == 200) {
-        return null; // ✅ success
+        return null;
       } else {
         final data = jsonDecode(response.body);
         return data['message'] ?? 'Password reset failed';
@@ -79,18 +76,16 @@ class AuthService {
     }
   }
 
-  ///Change Password Helper
   Future<String?> changePassword({
     required String oldPassword,
     required String newPassword,
   }) async {
     try {
-      // Retrieve the auth token from storage or notifier
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
       if (token == null || token.isEmpty) {
         return "No auth token found. Please login again.";
       }
+
       final response = await http.post(
         Uri.parse('$baseUrl/api/auth/change-password'),
         headers: {
@@ -105,14 +100,14 @@ class AuthService {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-
-        // Optionally update user in AuthNotifier
         if (data["user"] != null) {
-          AppGoRouter.authNotifier
-              .fetchUserProfile(); //will discuss with kaushal wheter to keep it or not.
+          authBloc.add(
+            UpdateUserRequested(
+              userData: Map<String, dynamic>.from(data["user"]),
+            ),
+          );
         }
-
-        return null; // ✅ success, no error message
+        return null;
       } else {
         final errorData = jsonDecode(response.body);
         return errorData["message"] ?? "Failed to change password";
@@ -124,24 +119,21 @@ class AuthService {
 
   Future<String?> logout() async {
     try {
-      await AppGoRouter.authNotifier.logout();
-      return null; // success
+      authBloc.add(LogoutRequested());
+      return null;
     } catch (e) {
       return 'Error logging out: $e';
     }
   }
 
-  /// Deprecated but kept for convenience if needed
   Future<String?> getToken() async {
-    return AppGoRouter.authNotifier.user?['token'] ??
-        await AppGoRouter.authNotifier.user?['jwt_token'];
+    return authBloc.getToken();
   }
 
   Future<bool> isLoggedIn() async {
-    return AppGoRouter.authNotifier.isLoggedIn;
+    return authBloc.isLoggedIn() ?? false;
   }
 
-  // Placeholder for signup - backend may not have signup endpoint
   Future<String?> signup(String email, String password) async {
     return 'Signup not implemented via API. Contact admin.';
   }

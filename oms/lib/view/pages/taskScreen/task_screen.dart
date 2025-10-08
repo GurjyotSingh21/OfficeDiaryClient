@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/task_service.dart';
@@ -55,10 +57,18 @@ class _TaskScreenState extends State<TaskScreen> {
   }
 
   Future<void> _loadRole() async {
-    final result = await AppGoRouter.authNotifier.isAdmin();
-    setState(() {
-      isAdmin = result;
-    });
+    final authState = context.read<AuthBloc>().state;
+
+    if (authState is Authenticated) {
+      setState(() {
+        isAdmin = authState.role.toLowerCase() == 'admin';
+      });
+    } else {
+      setState(() {
+        isAdmin = false;
+      });
+    }
+
     await _fetchTasks(); // Wait until role is loaded before fetching
   }
 
@@ -229,7 +239,8 @@ class _TaskScreenState extends State<TaskScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final role = AppGoRouter.authNotifier.userRole;
+    final authState = context.read<AuthBloc>().state;
+    final role = authState.userRole;
 
     return Scaffold(
       drawer: Drawer(
@@ -517,8 +528,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                     task["completed_at"] ?? task["date"] ?? "",
                                   ),
                                   onMenuTap: () async {
-                                    final role =
-                                        AppGoRouter.authNotifier.userRole;
+                                    final role = authState.userRole;
                                     final taskId =
                                         task["id"]?.toString() ??
                                         task["taskId"]?.toString();

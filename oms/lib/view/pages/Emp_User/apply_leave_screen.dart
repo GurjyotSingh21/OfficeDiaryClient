@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -30,7 +32,6 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   DateTime? _startDate;
   DateTime? _endDate;
   bool _isLoading = false;
-  final auth = AppGoRouter.authNotifier;
 
   final departments = ['HR', 'Finance', 'Engineering', 'Marketing'];
 
@@ -40,14 +41,21 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   @override
   void initState() {
     super.initState();
-    print("The User is ${auth.user}");
-    print("The User email is ${auth.user?['email']}");
-    nameController.text = auth.user?['name'] ?? '';
-    _departmentController.text = auth.user?['role'] ?? '';
-    LeaveService(
-      userId: auth.user?['id'].toString() ?? '',
-      email: auth.user?['email'] ?? '',
-    ).getLeaveByEmpId();
+
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final user = authState.user;
+      print("The User is $user");
+      print("The User email is ${user?['email']}");
+
+      nameController.text = user?['name'] ?? '';
+      _departmentController.text = authState.role;
+
+      LeaveService(
+        userId: user?['id'].toString() ?? '',
+        email: user?['email'] ?? '',
+      ).getLeaveByEmpId();
+    }
   }
 
   @override
@@ -91,9 +99,17 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
 
       request.headers.addAll({'Authorization': 'Bearer $token'});
 
-      final userId = auth.user?['id'].toString() ?? '';
-      final userEmail = auth.user?['email'] ?? '';
-      final userRole = auth.user?['role'] ?? '';
+      final authState = context.read<AuthBloc>().state;
+      String userId = '';
+      String userEmail = '';
+      String userRole = '';
+
+      if (authState is Authenticated) {
+        final user = authState.user;
+        userId = user?['id'].toString() ?? '';
+        userEmail = user?['email'] ?? '';
+        userRole = authState.role;
+      }
 
       print("User ID: $userId, Email: $userEmail, Role: $userRole");
 

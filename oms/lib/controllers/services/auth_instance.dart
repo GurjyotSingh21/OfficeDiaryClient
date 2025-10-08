@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:oms/view/pages/auth/login_screen.dart';
 import 'package:oms/view/pages/welcome_screen/homepage.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 
 class AuthInstance extends StatefulWidget {
   const AuthInstance({super.key});
@@ -12,42 +14,40 @@ class AuthInstance extends StatefulWidget {
 
 class _AuthInstanceState extends State<AuthInstance> {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
-  bool _isLoggedIn = false;
-  bool _checkedLogin = false;
   bool _seenOnboarding = false;
+  bool _checkedOnboarding = false;
 
   @override
   void initState() {
     super.initState();
-    _checkLogin();
+    _checkOnboarding();
   }
 
-  Future<void> _checkLogin() async {
-    final token = await _storage.read(key: 'jwt_token');
+  Future<void> _checkOnboarding() async {
     final seenOnboarding = await _storage.read(key: 'seen_onboarding');
     setState(() {
-      _isLoggedIn = token != null;
-      _checkedLogin = true;
       _seenOnboarding = seenOnboarding == 'true';
+      _checkedOnboarding = true;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_checkedLogin) {
-      return const SizedBox.shrink();
+    if (!_checkedOnboarding) {
+      return const SizedBox.shrink(); // wait for onboarding check
     }
 
-    if (_isLoggedIn) {
-      return const SizedBox.shrink();
-    } else {
-      if (!_seenOnboarding) {
-        // First launch → Onboarding
-        return const Showcase(title: "OMS"); // your onboarding screen
-      } else {
-        // Already seen onboarding → Login
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        if (state is AuthInitial) {
+          return const SizedBox.shrink(); // still initializing
+        }
+        if (!_seenOnboarding) {
+          return const Showcase(title: "OMS");
+        }
+
         return const LoginScreen();
-      }
-    }
+      },
+    );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
@@ -28,7 +30,8 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final _authService = AuthService();
+    final authBloc = context.read<AuthBloc>();
+    final AuthService _authService = AuthService(authBloc: authBloc);
 
     return PopScope(
       canPop: false,

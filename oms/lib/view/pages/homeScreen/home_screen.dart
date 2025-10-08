@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
@@ -49,18 +51,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _fetchEmployeesLeave() async {
-    // final employeesclockIn = await AttendanceService().getClockedInEmployees();
-    final employeeleave = await LeaveService(
-      userId: AppGoRouter.authNotifier.user?['id'].toString() ?? '',
-      email: AppGoRouter.authNotifier.user?['email'] ?? '',
-    ).getAllEmpLeaves();
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final employeeleave = await LeaveService(
+        userId: authState.user?['id'].toString() ?? '',
+        email: authState.user?['email'] ?? '',
+      ).getAllEmpLeaves();
 
-    if (!mounted) return;
-    setState(() {
-      // _employeesClockedIn = employeesclockIn;
-      _leaveEmployees = [employeeleave];
-      _loading = false;
-    });
+      if (!mounted) return;
+      setState(() {
+        // _employeesClockedIn = employeesclockIn;
+        _leaveEmployees = [employeeleave];
+        _loading = false;
+      });
+    }
   }
 
   Future<void> _fetchEmployeesClockOut() async {
