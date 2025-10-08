@@ -11,7 +11,7 @@ import 'package:oms/controllers/router/router.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-
+import '../../widgets/employee_filter_sheet.dart';
 class Employee {
   final int id;
   final String name;
@@ -43,7 +43,6 @@ class Employee {
     );
   }
 
-  /// Computed property → blocked only if API status == "Blocked"
   bool get isBlocked => status.toLowerCase() == 'blocked';
 }
 
@@ -143,6 +142,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     }
   }
 
+  final _employeeService = EmployeeListService();
+
   Future<void> blockEmployee(int userId) async {
     try {
       final success = await _employeeService.blockEmployee(userId);
@@ -175,7 +176,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     }
   }
 
-  final _employeeService = EmployeeListService();
   Future<void> deleteEmployee(int userId) async {
     try {
       final success = await _employeeService.deleteEmployee(userId);
@@ -201,224 +201,34 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   }
 
   void _showFilterSortSheet() {
-    String tempSortOption = _activeSortOption;
-    String tempRoleFilter = _activeRoleFilter;
-    String tempBlockedStatusFilter = _blockedStatusFilter;
-
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setModalState) {
-            int filterCount = 0;
-            if (tempSortOption != 'Newest to Oldest (Newest First)') {
-              filterCount++;
-            }
-            if (tempRoleFilter != 'All') filterCount++;
-            if (tempBlockedStatusFilter != "All") filterCount++;
-
-            return SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-                  left: 20,
-                  right: 20,
-                  top: 20,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "Filter by:",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text("Sort by"),
-                        TextButton(
-                          onPressed: () {
-                            setModalState(() {
-                              tempSortOption = 'Newest to Oldest (Newest First)';
-                            });
-                          },
-                          child: const Text("Reset"),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).scaffoldBackgroundColor,
-                        border: Border.all(color: Colors.grey.shade400),
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: tempSortOption,
-                          onChanged: (String? newValue) {
-                            if (newValue != null) {
-                              setModalState(() => tempSortOption = newValue);
-                            }
-                          },
-                          items: <String>[
-                            'Newest to Oldest (Newest First)',
-                            'Alphabetical (A → Z)',
-                            'Alphabetical (Z → A)',
-                            'Role wise',
-                          ].map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text("Filter by Role"),
-                        TextButton(
-                          onPressed: () {
-                            setModalState(() {
-                              tempRoleFilter = 'All';
-                            });
-                          },
-                          child: const Text("Reset"),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).scaffoldBackgroundColor,
-                        border: Border.all(color: Colors.grey.shade400),
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: tempRoleFilter,
-                          onChanged: (String? newValue) {
-                            if (newValue != null) {
-                              setModalState(() => tempRoleFilter = newValue);
-                            }
-                          },
-                          items: _availableRoles.map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text("Filter by Blocked Status"),
-                        TextButton(
-                          onPressed: () {
-                            setModalState(() {
-                              tempBlockedStatusFilter = 'All';
-                            });
-                          },
-                          child: const Text("Reset"),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).scaffoldBackgroundColor,
-                        border: Border.all(color: Colors.grey.shade400),
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: tempBlockedStatusFilter,
-                          onChanged: (String? newValue) {
-                            if (newValue != null) {
-                              setModalState(() => tempBlockedStatusFilter = newValue);
-                            }
-                          },
-                          items: [
-                            'All',
-                            'Blocked Employees',
-                            'Unblocked Employees',
-                          ].map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _activeSortOption = 'Newest to Oldest (Newest First)';
-                                _activeRoleFilter = 'All';
-                                _blockedStatusFilter = 'All';
-                                query = "";
-                                _searchController.clear();
-                              });
-                              Navigator.pop(context);
-                            },
-                            child: const Text("Reset All"),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              backgroundColor: Colors.deepPurple,
-                              foregroundColor: Colors.white,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _activeSortOption = tempSortOption;
-                                _activeRoleFilter = tempRoleFilter;
-                                _blockedStatusFilter = tempBlockedStatusFilter;
-                              });
-                              Navigator.pop(context);
-                            },
-                            child: Text("Apply Filters ($filterCount)"),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+      builder: (context) => EmployeeFilterSheet(
+        activeSortOption: _activeSortOption,
+        activeRoleFilter: _activeRoleFilter,
+        blockedStatusFilter: _blockedStatusFilter,
+        availableRoles: _availableRoles,
+        onApplyFilters: (sortOption, roleFilter, blockedStatusFilter) {
+          setState(() {
+            _activeSortOption = sortOption;
+            _activeRoleFilter = roleFilter;
+            _blockedStatusFilter = blockedStatusFilter;
+          });
+        },
+        onResetAll: () {
+          setState(() {
+            _activeSortOption = 'Newest to Oldest (Newest First)';
+            _activeRoleFilter = 'All';
+            _blockedStatusFilter = 'All';
+            query = "";
+            _searchController.clear();
+          });
+        },
+      ),
     );
   }
 
