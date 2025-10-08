@@ -100,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final List<StatusCardData> statusCards = [
       StatusCardData(
-        title: 'Not Clocked In',
+        title: 'Not Clock In',
         count: _employeesNotClockIn?.length ?? 0,
         color: statusColors.notClockedIn,
         userNames:
@@ -108,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
             [],
       ),
       StatusCardData(
-        title: 'Clocked In',
+        title: 'Clock In',
         count: _employeesClockedIn?.length ?? 0,
         color: statusColors.clockIn,
         userNames:
@@ -140,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
         userNames: [],
       ),
       StatusCardData(
-        title: 'Clocked Out',
+        title: 'Clock Out',
         count: _employeesClockedOut?.length ?? 0,
         color: statusColors.clockOut,
         userNames:
@@ -218,13 +218,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           onTap: () {
                             // Navigate based on card title or index
                             switch (cardData.title) {
-                              case "Not Clocked In":
+                              case "Not Clock In":
                                 context.goNamed(AppPath.notClockedIn);
                                 break;
-                              case "Clocked In":
+                              case "Clock In":
                                 context.goNamed(AppPath.clockIn);
                                 break;
-                              case "Clocked Out":
+                              case "Clock Out":
                                 context.goNamed(AppPath.clockOut);
                                 break;
                               case "Leave":

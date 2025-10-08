@@ -113,7 +113,6 @@ class _FluidCardState extends State<FluidCard> {
                                   color: Colors.white,
                                   fontSize: 16.0,
                                   fontWeight: FontWeight.bold,
-                                  fontFamily: 'Lexend',
                                   decoration: TextDecoration.underline,
                                   decorationColor: Colors.white,
                                 ),
@@ -173,7 +172,6 @@ class _FluidCardState extends State<FluidCard> {
                                                     style: TextStyle(
                                                       height: 1.2,
                                                       fontSize: 30.0,
-                                                      fontFamily: 'MarcellusSC',
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       color: Theme.of(
@@ -189,7 +187,6 @@ class _FluidCardState extends State<FluidCard> {
                                                       fontSize: 14.0,
                                                       fontWeight:
                                                           FontWeight.w300,
-                                                      fontFamily: 'Lexend',
                                                       color: Theme.of(
                                                         context,
                                                       ).colorScheme.onSurface,

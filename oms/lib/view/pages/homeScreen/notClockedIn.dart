@@ -65,7 +65,7 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Not Clocked In (${_employees?.length ?? 0})",
+          "Not Clock In (${_employees?.length ?? 0})",
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,

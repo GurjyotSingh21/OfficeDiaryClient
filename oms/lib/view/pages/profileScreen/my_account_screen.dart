@@ -93,7 +93,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
     ).showSnackBar(SnackBar(content: Text("New phone number not validated❌")));
   }
 
-  // 📝 Update Profile (PATCH)
+  // 📝 Update Profile
   Future<void> _updateProfile() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -265,6 +265,11 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                   width: double.infinity,
 
                   child: FilledButton(
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                    ),
                     onPressed:
                         _phoneController.toString() != oldPhoneNumber &&
                             _phoneValidated
@@ -273,7 +278,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                         ? _updateProfile
                         : _showNotValidNumber,
                     child: const Text(
-                      "Update Profile",
+                      "Update",
                       style: TextStyle(color: Colors.white),
                     ),
                   ),

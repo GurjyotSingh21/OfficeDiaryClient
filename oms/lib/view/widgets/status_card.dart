@@ -26,7 +26,7 @@ class StatusCard extends StatelessWidget {
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: color, width: 2),
         boxShadow: [
           if (!isDark)

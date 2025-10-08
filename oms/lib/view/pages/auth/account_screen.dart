@@ -144,7 +144,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   _divider(),
                   _buildMenuItem(
                     context,
-                    icon: Icons.info_outline,
+                    icon: Icons.support_agent,
                     title: "Help & Support",
                     onTap: () => context.goNamed(PathName.helpSupport),
                   ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+// Using bundled Roboto font from assets/fonts
 
 class StatusColors extends ThemeExtension<StatusColors> {
   final Color clockIn;
@@ -80,7 +80,8 @@ class AppTheme {
       foregroundColor: Colors.white,
     ),
     scaffoldBackgroundColor: Colors.white,
-    textTheme: GoogleFonts.poppinsTextTheme(ThemeData.light().textTheme),
+    fontFamily: 'Roboto',
+    textTheme: ThemeData.light().textTheme,
     inputDecorationTheme: InputDecorationTheme(
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       filled: true,
@@ -112,9 +113,11 @@ class AppTheme {
       foregroundColor: Colors.white,
     ),
     scaffoldBackgroundColor: Color(0xFF121212),
-    textTheme: GoogleFonts.poppinsTextTheme(
-      ThemeData.dark().textTheme,
-    ).apply(bodyColor: Colors.white, displayColor: Colors.white),
+    fontFamily: 'Roboto',
+    textTheme: ThemeData.dark().textTheme.apply(
+      bodyColor: Colors.white,
+      displayColor: Colors.white,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       filled: true,
