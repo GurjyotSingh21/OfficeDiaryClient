@@ -1,39 +1,14 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
-class Employee {
-  final int id;
-  final String name;
-  final String? imageUrl;
-
-  Employee({required this.id, required this.name, this.imageUrl});
-
-  factory Employee.fromJson(Map<String, dynamic> json) {
-    return Employee(
-      id: json['id'],
-      name: json['name'],
-      imageUrl: json['profilepic'],
-    );
-  }
-}
-
-class EmployeeInfo {
-  final String name;
-  final String role;
-
-  EmployeeInfo({required this.name, required this.role});
-
-  factory EmployeeInfo.fromJson(Map<String, dynamic> json) {
-    return EmployeeInfo(name: json['name'], role: json['role']);
-  }
-}
+import 'package:oms/model/employee_model.dart';
 
 class EmployeeListService {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   static const String baseUrl =
       'https://omsshopcarddserver-production-934b.up.railway.app';
 
+  // Fetch all employees
   Future<List<Employee>> fetchEmployees() async {
     final token = await _storage.read(key: 'jwt_token');
     if (token == null) return [];
@@ -49,7 +24,6 @@ class EmployeeListService {
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-
         final List<dynamic>? data = decoded['employees'] ?? decoded['data'];
         if (data == null) return [];
 
@@ -62,8 +36,8 @@ class EmployeeListService {
     }
   }
 
-  //Employee Details By id: username & role.
-  Future<EmployeeInfo> getEmployeeById(int userId) async {
+  // Employee Details By id: username & role.
+  Future<Employee> getEmployeeById(int userId) async {
     try {
       final token = await _storage.read(key: 'jwt_token');
 
@@ -77,19 +51,17 @@ class EmployeeListService {
 
       if (response.statusCode == 200) {
         final body = json.decode(response.body);
-        print("Employee of id $userId is:$body");
-        // Extract username string from map
-        return EmployeeInfo.fromJson(body);
+        return Employee.fromJson(body);
       } else {
         final body = json.decode(response.body);
-        throw Exception(body["message"] ?? "Failed to get Username");
+        throw Exception(body["message"] ?? "Failed to get employee info");
       }
     } catch (e) {
-      throw Exception('Could not fetch employee username');
+      throw Exception('Could not fetch employee info: $e');
     }
   }
 
-  //Block employee API
+  // Block employee
   Future<bool> blockEmployee(int userId) async {
     final token = await _storage.read(key: 'jwt_token');
     final response = await http.post(
@@ -101,14 +73,13 @@ class EmployeeListService {
     );
 
     final body = json.decode(response.body);
-    print("Block Employee response $body");
     if (response.statusCode == 200 && body["success"] == true) {
       return true;
     }
     throw Exception(body["message"] ?? "Failed to block employee");
   }
 
-  //Unblock employee API
+  // Unblock employee
   Future<bool> unblockEmployee(int userId) async {
     final token = await _storage.read(key: 'jwt_token');
     final response = await http.post(
@@ -120,14 +91,14 @@ class EmployeeListService {
     );
 
     final body = json.decode(response.body);
-    print("Unblock Employee response $body");
-    if (response.statusCode == 201 && body["success"] == true) {
+    if ((response.statusCode == 200 || response.statusCode == 201) &&
+        body["success"] == true) {
       return true;
     }
     throw Exception(body["message"] ?? "Failed to unblock employee");
   }
 
-  //Delete employee API
+  // Delete employee
   Future<bool> deleteEmployee(int userId) async {
     final token = await _storage.read(key: 'jwt_token');
     final response = await http.delete(
@@ -139,11 +110,9 @@ class EmployeeListService {
     );
 
     final body = json.decode(response.body);
-    print("Delete Employee response $body");
     if (response.statusCode == 200 && body["success"] == true) {
       return true;
     }
-    print("Delete Employee response $body");
     throw Exception(body["message"] ?? "Failed to delete employee");
   }
 }

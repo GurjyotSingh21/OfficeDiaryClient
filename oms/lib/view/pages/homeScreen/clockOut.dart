@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
-import 'package:oms/controllers/services/attendance_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:intl/intl.dart';
+import 'package:oms/blocs/attendance/attendance_bloc.dart';
 
 class ClockOutPage extends StatefulWidget {
   const ClockOutPage({super.key});
@@ -12,38 +12,20 @@ class ClockOutPage extends StatefulWidget {
 }
 
 class _ClockOutPageState extends State<ClockOutPage> {
-  final _attendanceService = AttendanceService();
-  List<Map<String, dynamic>>? _employees;
-  List<Map<String, dynamic>>? _filteredEmployees;
-  bool _loading = true;
-  String _searchQuery = "";
+  final TextEditingController _searchController = TextEditingController();
+  bool _isAscending = true;
 
   @override
   void initState() {
     super.initState();
-    _fetchEmployees();
+    context.read<AttendanceBloc>().add(FetchAttendanceData());
+    _searchController.addListener(() => setState(() {}));
   }
 
-  Future<void> _fetchEmployees() async {
-    final employees = await _attendanceService.getClockedOutEmployees();
-    setState(() {
-      _employees = employees;
-      _filteredEmployees = employees;
-      _loading = false;
-    });
-  }
-
-  void _filterEmployees(String query) {
-    setState(() {
-      _searchQuery = query.toLowerCase();
-      _filteredEmployees = _employees!
-          .where(
-            (emp) =>
-                emp["name"].toString().toLowerCase().contains(_searchQuery) ||
-                emp["role"].toString().toLowerCase().contains(_searchQuery),
-          )
-          .toList();
-    });
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -55,50 +37,82 @@ class _ClockOutPageState extends State<ClockOutPage> {
       appBar: AppBar(
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
-        leading: IconButton(
-          tooltip: "Back",
-          icon: Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          "Clock out (${_filteredEmployees?.length ?? 0})",
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
+        title: const Text("Clock Out"),
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: "Sort",
+            icon: Icon(_isAscending ? Icons.sort_by_alpha : Icons.sort),
+            onPressed: () => setState(() => _isAscending = !_isAscending),
+          ),
+        ],
       ),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(12.0),
             child: TextField(
+              controller: _searchController,
               decoration: InputDecoration(
                 hintText: "Search by name or role",
                 prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {});
+                        },
+                      )
+                    : null,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
               ),
-              onChanged: _filterEmployees,
             ),
           ),
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : (_filteredEmployees == null || _filteredEmployees!.isEmpty)
-                ? ListView(
-                    children: const [
-                      SizedBox(height: 200),
-                      Center(child: Text("No employees clocked out")),
-                    ],
-                  )
-                : RefreshIndicator(
-                    onRefresh: _fetchEmployees,
+            child: BlocBuilder<AttendanceBloc, AttendanceState>(
+              builder: (context, state) {
+                if (state is AttendanceLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state is AttendanceError) {
+                  return Center(child: Text("Error: ${state.message}"));
+                } else if (state is AttendanceLoaded) {
+                  List<Map<String, dynamic>> employees = state.clockedOut;
+
+                  // Filter by search query
+                  final query = _searchController.text.toLowerCase();
+                  employees = employees.where((emp) {
+                    final name = emp["name"].toString().toLowerCase();
+                    final role = emp["role"].toString().toLowerCase();
+                    return name.contains(query) || role.contains(query);
+                  }).toList();
+
+                  // Sort
+                  employees.sort((a, b) {
+                    final nameA = a["name"].toString().toLowerCase();
+                    final nameB = b["name"].toString().toLowerCase();
+                    return _isAscending
+                        ? nameA.compareTo(nameB)
+                        : nameB.compareTo(nameA);
+                  });
+
+                  if (employees.isEmpty) {
+                    return const Center(
+                      child: Text("No employees clocked out"),
+                    );
+                  }
+
+                  return RefreshIndicator(
+                    onRefresh: () async {
+                      context.read<AttendanceBloc>().add(FetchAttendanceData());
+                    },
                     child: ListView.builder(
                       padding: const EdgeInsets.all(12),
-                      itemCount: _filteredEmployees!.length,
+                      itemCount: employees.length,
                       itemBuilder: (context, index) {
-                        final employee = _filteredEmployees![index];
+                        final employee = employees[index];
                         final status = employee["status"];
 
                         return Container(
@@ -108,9 +122,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: colorScheme.shadow.withValues(
-                                  alpha: 0.05,
-                                ),
+                                color: colorScheme.shadow.withAlpha(13),
                                 blurRadius: 4,
                                 offset: const Offset(0, 2),
                               ),
@@ -119,14 +131,18 @@ class _ClockOutPageState extends State<ClockOutPage> {
                           child: ListTile(
                             leading: CircleAvatar(
                               radius: 24,
-                              backgroundImage: (employee["profilePic"] != null)
+                              backgroundImage:
+                                  (employee["profilePic"] != null &&
+                                      employee["profilePic"]
+                                          .toString()
+                                          .isNotEmpty)
                                   ? CachedNetworkImageProvider(
                                       employee["profilePic"],
                                     )
                                   : null,
                               child:
                                   (employee["profilePic"] == null ||
-                                      employee["profilePic"]!.isEmpty)
+                                      employee["profilePic"].isEmpty)
                                   ? Text(
                                       employee["name"]
                                           .toString()
@@ -167,9 +183,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-
-                                // Show Early / On Time
+                                const SizedBox(height: 4),
                                 Text(
                                   status == "early clockout"
                                       ? "Early Clockout"
@@ -180,7 +194,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
                                     color: status == "early clockout"
                                         ? Colors.deepOrange
                                         : status == "late clockout"
-                                        ? Colors.yellow
+                                        ? Colors.red
                                         : Colors.green,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -191,7 +205,12 @@ class _ClockOutPageState extends State<ClockOutPage> {
                         );
                       },
                     ),
-                  ),
+                  );
+                }
+
+                return const SizedBox();
+              },
+            ),
           ),
         ],
       ),
