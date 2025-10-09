@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
-import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:go_router/go_router.dart';
 
@@ -77,9 +76,8 @@ class _AccountScreenState extends State<AccountScreen> {
                                 : Container(
                                     width: 120,
                                     height: 138,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary.withValues(alpha:0.1),
+                                    color: Theme.of(context).colorScheme.primary
+                                        .withValues(alpha: 0.1),
                                     alignment: Alignment.center,
                                     child: Text(
                                       displayName.isNotEmpty

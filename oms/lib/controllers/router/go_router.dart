@@ -283,7 +283,7 @@ class AppGoRouter {
     refreshListenable: AuthListenable(authBloc),
 
     redirect: (context, state) {
-      final authState = authBloc!.state;
+      final authState = authBloc.state;
       final currentPath = state.uri.toString();
 
       final isOnSplash = currentPath == AppPath.splash;
@@ -586,6 +586,8 @@ class AuthListenable extends ChangeNotifier {
   final AuthBloc bloc;
 
   AuthListenable(this.bloc) {
-    bloc.stream.listen((_) => notifyListeners());
+    bloc.stream.listen((_) {
+      Future.microtask(() => notifyListeners()); // ✅ defer to next frame
+    });
   }
 }

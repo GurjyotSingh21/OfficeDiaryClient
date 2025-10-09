@@ -2,59 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/controllers/router/go_router.dart';
-import 'package:oms/controllers/services/leave_service.dart';
-import 'package:oms/model/leave_model.dart';
+import 'package:oms/blocs/leave/leave_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
+import 'package:oms/controllers/services/leave_service.dart';
 
-class LeavePage extends StatefulWidget {
+class LeavePage extends StatelessWidget {
   const LeavePage({super.key});
-
-  @override
-  State<LeavePage> createState() => _LeavePageState();
-}
-
-class _LeavePageState extends State<LeavePage> {
-  List<LeaveModel> _leaves = [];
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    fetchLeaves();
-  }
-
-  Future<void> fetchLeaves() async {
-    setState(() => _isLoading = true);
-    try {
-      final authState = context.read<AuthBloc>().state;
-      String userId = '';
-      String email = '';
-
-      if (authState is Authenticated) {
-        final user = authState.user;
-        userId = user?['id'].toString() ?? '';
-        email = user?['email'] ?? '';
-      }
-
-      final leaves = await LeaveService(
-        userId: userId,
-        email: email,
-      ).getAllEmpLeaves();
-
-      setState(() {
-        _leaves = leaves;
-        _isLoading = false;
-      });
-    } catch (e) {
-      print("Error fetching leaves: $e");
-      setState(() => _isLoading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Error fetching leaves: $e")));
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,23 +23,36 @@ class _LeavePageState extends State<LeavePage> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          "Leave (${_leaves.length})",
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        title: BlocBuilder<LeaveBloc, LeaveState>(
+          builder: (context, state) {
+            if (state is LeaveLoaded) {
+              return Text(
+                "Leave (${state.leaves.length})",
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              );
+            }
+            return const Text("Leave");
+          },
         ),
         centerTitle: true,
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _leaves.isEmpty
-          ? const Center(child: Text("No leave requests available"))
-          : ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: _leaves.length,
-              itemBuilder: (context, index) {
-                final leave = _leaves[index];
+      body: BlocBuilder<LeaveBloc, LeaveState>(
+        builder: (context, state) {
+          if (state is LeaveLoading) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (state is LeaveLoaded) {
+            final leaves = state.leaves;
 
-                // Format dates
+            if (leaves.isEmpty) {
+              return const Center(child: Text("No leave requests available"));
+            }
+
+            return ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: leaves.length,
+              itemBuilder: (context, index) {
+                final leave = leaves[index];
+
                 String formatDate(String? isoDate) {
                   if (isoDate == null) return "-";
                   try {
@@ -110,10 +77,32 @@ class _LeavePageState extends State<LeavePage> {
                   status: leave.status,
                   startDate: formatDate(leave.startDate),
                   endDate: formatDate(leave.endDate),
-                  onActionCompleted: fetchLeaves, // ✅ Refresh list after action
+                  onActionCompleted: () {
+                    final authState = context.read<AuthBloc>().state;
+                    String userId = '';
+                    String email = '';
+
+                    if (authState is Authenticated) {
+                      final user = authState.user;
+                      userId = user?['id'].toString() ?? '';
+                      email = user?['email'] ?? '';
+                    }
+
+                    // 🔹 Refresh data via Bloc after action
+                    context.read<LeaveBloc>().add(
+                      FetchLeaveData(userId: userId, email: email),
+                    );
+                  },
                 );
               },
-            ),
+            );
+          } else if (state is LeaveError) {
+            return Center(child: Text("Error: ${state.message}"));
+          }
+
+          return const SizedBox.shrink();
+        },
+      ),
     );
   }
 }
@@ -160,14 +149,14 @@ class LeaveCard extends StatelessWidget {
         email = user?['email'] ?? '';
       }
 
-      final response = await LeaveService(
+      await LeaveService(
         userId: userId,
         email: email,
       ).updateLeaveStatus(leaveId, "approved");
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Leave approved")));
+      ).showSnackBar(const SnackBar(content: Text("Leave approved")));
       onActionCompleted();
     } catch (e) {
       ScaffoldMessenger.of(
@@ -188,14 +177,14 @@ class LeaveCard extends StatelessWidget {
         email = user?['email'] ?? '';
       }
 
-      final response = await LeaveService(
+      await LeaveService(
         userId: userId,
         email: email,
       ).updateLeaveStatus(leaveId, "rejected");
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Leave rejected")));
+      ).showSnackBar(const SnackBar(content: Text("Leave rejected")));
       onActionCompleted();
     } catch (e) {
       ScaffoldMessenger.of(
@@ -216,14 +205,11 @@ class LeaveCard extends StatelessWidget {
         email = user?['email'] ?? '';
       }
 
-      final response = await LeaveService(
-        userId: userId,
-        email: email,
-      ).deleteLeave(leaveId);
+      await LeaveService(userId: userId, email: email).deleteLeave(leaveId);
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Leave deleted")));
+      ).showSnackBar(const SnackBar(content: Text("Leave deleted")));
       onActionCompleted();
     } catch (e) {
       ScaffoldMessenger.of(
@@ -384,7 +370,6 @@ class LeaveCard extends StatelessWidget {
                     ),
                   );
                 },
-
                 child: Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: width * 0.03,
@@ -438,7 +423,6 @@ class LeaveCard extends StatelessWidget {
                 ),
               ),
             ],
-            // 🔹 Action Buttons Row
             SizedBox(height: width * 0.04),
             Row(
               children: [
@@ -459,7 +443,7 @@ class LeaveCard extends StatelessWidget {
                     icon: const Icon(Icons.check),
                     label: const Text("Approve"),
                   ),
-                  SizedBox(width: 18), // spacing between buttons
+                  const SizedBox(width: 18),
                   ElevatedButton.icon(
                     onPressed: () => _rejectLeave(context),
                     style: ElevatedButton.styleFrom(
@@ -472,13 +456,12 @@ class LeaveCard extends StatelessWidget {
                       foregroundColor: Theme.of(
                         context,
                       ).buttonTheme.colorScheme?.onError,
-                      enableFeedback: true,
                     ),
                     icon: const Icon(Icons.close),
                     label: const Text("Reject"),
                   ),
                 ],
-                const Spacer(), // ✅ pushes delete icon to fixed right position
+                const Spacer(),
                 IconButton(
                   onPressed: () => _deleteLeave(context),
                   icon: Icon(

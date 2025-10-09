@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/theme/theme_bloc.dart';
+import 'package:oms/blocs/attendance/attendance_bloc.dart';
+import 'package:oms/blocs/break/break_bloc.dart';
+import 'package:oms/blocs/leave/leave_bloc.dart';
+import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
+import 'package:oms/controllers/services/attendance_service.dart';
+import 'package:oms/controllers/services/break_service.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/themes/theme.dart';
-import 'package:flutter/services.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-
   runApp(const MyApp());
 }
 
@@ -23,6 +27,18 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
         BlocProvider<ThemeBloc>(create: (context) => ThemeBloc()),
+        BlocProvider<AttendanceBloc>(
+          create: (context) =>
+              AttendanceBloc(attendanceService: AttendanceService()),
+        ),
+        BlocProvider<BreakBloc>(
+          create: (context) => BreakBloc(breakService: BreakService()),
+        ),
+        BlocProvider<LeaveBloc>(create: (context) => LeaveBloc()),
+        BlocProvider<AttendanceDetailBloc>(
+          create: (context) =>
+              AttendanceDetailBloc(service: AttendanceService()),
+        ),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) {
