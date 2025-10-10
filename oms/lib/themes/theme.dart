@@ -96,7 +96,7 @@ class AppTheme {
         clockOut: Colors.purple,
         overtimeIn: Colors.teal,
         overtimeOut: Colors.indigo,
-        notClockedIn: Colors.black,
+        notClockedIn: Color.fromRGBO(53, 52, 52, 1),
       ),
     ],
   );

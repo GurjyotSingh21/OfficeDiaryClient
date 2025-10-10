@@ -7,6 +7,7 @@ import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -30,7 +31,7 @@ class _AccountScreenState extends State<AccountScreen> {
       final rawDate = user?['dateOfJoining'] ?? "";
       final parsedDate = DateTime.tryParse(rawDate ?? '');
       final formattedDate = parsedDate != null
-          ? DateFormat('dd-MMM-yyyy').format(parsedDate) // or 'dd-MMM-yy'
+          ? DateFormat('dd-MMM-yyyy').format(parsedDate)
           : 'Unknown';
 
       final displayText = "Joined since: $formattedDate";
@@ -55,29 +56,49 @@ class _AccountScreenState extends State<AccountScreen> {
                     alignment: Alignment.bottomRight,
                     children: [
                       GestureDetector(
-                        onTap: () {}, // 👈 tap entire photo
+                        onTap: () {}, // Tap entire photo
                         child: Container(
-                          padding: const EdgeInsets.all(8),
+                          width: 128,
+                          height: 128,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(260),
+                            shape: BoxShape.circle,
                             color: theme.brightness == Brightness.light
                                 ? Colors.white
                                 : const Color(0xFF121212),
                           ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(260),
+                          child: ClipOval(
                             child: profile != null && profile.isNotEmpty
-                                ? Image.network(
-                                    profile,
-                                    width: 120,
-                                    height: 138,
+                                ? CachedNetworkImage(
+                                    imageUrl: profile,
+                                    width: 128,
+                                    height: 128,
                                     fit: BoxFit.cover,
+                                    placeholder: (context, url) => Center(
+                                      child: CircularProgressIndicator(
+                                        color: theme.colorScheme.primary,
+                                      ),
+                                    ),
+                                    errorWidget: (context, url, error) => Container(
+                                      width: 128,
+                                      height: 128,
+                                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        displayName.isNotEmpty
+                                            ? displayName[0].toUpperCase()
+                                            : '?',
+                                        style: TextStyle(
+                                          fontSize: 48,
+                                          fontWeight: FontWeight.bold,
+                                          color: theme.colorScheme.primary,
+                                        ),
+                                      ),
+                                    ),
                                   )
                                 : Container(
-                                    width: 120,
-                                    height: 138,
-                                    color: Theme.of(context).colorScheme.primary
-                                        .withValues(alpha: 0.1),
+                                    width: 128,
+                                    height: 128,
+                                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
                                     alignment: Alignment.center,
                                     child: Text(
                                       displayName.isNotEmpty
