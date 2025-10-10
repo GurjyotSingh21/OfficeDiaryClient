@@ -130,17 +130,17 @@ class _ClockInPageState extends State<ClockInPage> {
                             leading: CircleAvatar(
                               radius: 24,
                               backgroundImage:
-                                  (employee["profilePic"] != null &&
-                                      employee["profilePic"]
+                                  (employee["profilepic"] != null &&
+                                      employee["profilepic"]
                                           .toString()
                                           .isNotEmpty)
                                   ? CachedNetworkImageProvider(
-                                      employee["profilePic"],
+                                      employee["profilepic"],
                                     )
                                   : null,
                               child:
-                                  (employee["profilePic"] == null ||
-                                      employee["profilePic"].isEmpty)
+                                  (employee["profilepic"] == null ||
+                                      employee["profilepic"].isEmpty)
                                   ? Text(
                                       employee["name"]
                                           .toString()

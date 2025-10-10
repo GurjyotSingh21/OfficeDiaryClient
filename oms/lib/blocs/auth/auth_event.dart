@@ -32,3 +32,9 @@ class SetProfileSetupDone extends AuthEvent {
 
   SetProfileSetupDone({required this.value});
 }
+
+class LoginFailed extends AuthEvent {
+  final String message;
+
+  LoginFailed({required this.message});
+}

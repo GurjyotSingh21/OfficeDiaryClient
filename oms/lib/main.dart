@@ -6,6 +6,7 @@ import 'package:oms/blocs/theme/theme_bloc.dart';
 import 'package:oms/blocs/attendance/attendance_bloc.dart';
 import 'package:oms/blocs/break/break_bloc.dart';
 import 'package:oms/blocs/leave/leave_bloc.dart';
+import 'package:oms/blocs/profile_setup/profile_setup_bloc.dart';
 import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 import 'package:oms/controllers/services/break_service.dart';
@@ -38,6 +39,11 @@ class MyApp extends StatelessWidget {
         BlocProvider<AttendanceDetailBloc>(
           create: (context) =>
               AttendanceDetailBloc(service: AttendanceService()),
+        ),
+        BlocProvider<ProfileSetupBloc>(
+          create: (context) => ProfileSetupBloc(
+            authBloc: context.read<AuthBloc>(), // ✅ Pass AuthBloc
+          ),
         ),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
