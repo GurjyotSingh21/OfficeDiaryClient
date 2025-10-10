@@ -52,6 +52,7 @@ class AttendanceDetailBloc
     emit(AttendanceDetailLoading()); // Optional: show spinner
     try {
       await service.clockOut();
+      print("ClockOutRequested received");
       emit(ClockOutSuccess());
     } catch (e) {
       emit(ClockOutFailure(e.toString()));

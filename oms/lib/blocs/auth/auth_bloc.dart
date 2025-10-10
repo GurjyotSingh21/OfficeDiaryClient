@@ -24,6 +24,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<UpdateUserRequested>(_onUpdateUserRequested);
     on<SetResetRequired>(_onSetResetRequired);
     on<SetProfileSetupDone>(_onSetProfileSetupDone);
+    on<LoginFailed>(_onLoginFailed);
 
     // Trigger init
     add(AuthInit());
@@ -141,6 +142,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           "photoIdUrl": profile["photoidurl"],
         };
       } catch (e) {
+        emit(Unauthenticated());
         print("Failed to fetch profile on login: $e");
       }
 
@@ -156,6 +158,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } catch (e) {
       emit(AuthError(message: e.toString()));
     }
+  }
+
+  void _onLoginFailed(LoginFailed event, Emitter<AuthState> emit) {
+    emit(AuthError(message: event.message));
   }
 
   Future<void> _onLogoutRequested(

@@ -38,9 +38,18 @@ class AuthService {
         }
         return '__RESET_REQUIRED__';
       } else if (response.statusCode == 402 || response.statusCode == 401) {
+        print(response.statusCode);
         final data = jsonDecode(response.body);
+        authBloc.add(
+          LoginFailed(message: data['message'] ?? 'Invalid credentials'),
+        );
         return data['message'];
       } else {
+        print(response.statusCode);
+        final data = jsonDecode(response.body);
+        authBloc.add(
+          LoginFailed(message: data['message'] ?? 'Invalid credentials'),
+        );
         return 'Login failed: ${response.statusCode}';
       }
     } catch (e) {

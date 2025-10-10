@@ -67,21 +67,27 @@ class LoginScreen extends StatelessWidget {
                             }
 
                             if (state is AuthError) {
-                              showAwesomeSnackBar(
-                                context,
-                                "Login Failed",
-                                state.message,
-                                ContentType.failure,
-                              );
+                              print("Login failed: ${state.runtimeType}");
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                showAwesomeSnackBar(
+                                  context,
+                                  "Login Failed",
+                                  state.message,
+                                  ContentType.failure,
+                                );
+                              });
                             }
 
                             if (state is Unauthenticated) {
-                              showAwesomeSnackBar(
-                                context,
-                                "Login Failed",
-                                "Invalid credentials or session expired.",
-                                ContentType.failure,
-                              );
+                              print("Login failed: ${state.runtimeType}");
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                showAwesomeSnackBar(
+                                  context,
+                                  "Login Failed",
+                                  "Invalid credentials or session expired.",
+                                  ContentType.failure,
+                                );
+                              });
                             }
                           },
                           child: const _LoginForm(),

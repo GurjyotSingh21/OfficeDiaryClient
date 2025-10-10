@@ -31,7 +31,7 @@ class LeaveModel {
       userId: json['user_id']?.toString() ?? '',
       userName: json['user_name'] ?? 'Unknown',
       role: json['role'] ?? 'N/A',
-      profileImage: json['profileImage'],
+      profileImage: json['profilepic'],
       reason: json['reason'],
       leaveType: json['leave_type'],
       status: json['status'] ?? 'pending',
