@@ -209,21 +209,6 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
                               context.read<AuthBloc>().add(
                                 SetResetRequired(value: false),
                               );
-
-                              showAwesomeSnackBar(
-                                context,
-                                "Success",
-                                "Password updated. Please login again.",
-                                ContentType.success,
-                              );
-                              context.go(AppPath.auth); // 👈 send to login page
-                            } else {
-                              showAwesomeSnackBar(
-                                context,
-                                "Error",
-                                result,
-                                ContentType.failure,
-                              );
                             }
                           }
                         }

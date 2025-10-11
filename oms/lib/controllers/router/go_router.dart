@@ -285,12 +285,11 @@ class AppGoRouter {
     redirect: (context, state) {
       final authState = authBloc.state;
       final currentPath = state.uri.toString();
-
       final isOnSplash = currentPath == AppPath.splash;
       final isOnLogin = currentPath == AppPath.auth;
       final isOnFirstReset = currentPath == AppPath.firstReset;
       final isOnProfileSetup = currentPath == AppPath.profileSetup;
-
+      print("Redirect: ${authState.runtimeType}, path: $currentPath");
       if (authState is AuthInitial) {
         return AppPath.splash;
       }

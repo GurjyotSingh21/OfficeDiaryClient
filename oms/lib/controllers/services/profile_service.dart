@@ -54,7 +54,13 @@ class ProfileService {
     }
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      authBloc.add(UpdateUserRequested(userData: profileData));
+      authBloc.add(
+        UpdateUserRequested(
+          userData: {...profileData, 'profileCompleted': true},
+        ),
+      );
+      authBloc.add(SetProfileSetupDone(value: true));
+      authBloc.add(FetchProfileRequested());
       return {"success": true, ...responseBody};
     } else {
       throw Exception(

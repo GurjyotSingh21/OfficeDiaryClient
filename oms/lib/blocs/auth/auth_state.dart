@@ -42,3 +42,13 @@ class AuthError extends AuthState {
 
   AuthError({required this.message});
 }
+
+class PasswordResetRequired extends AuthState {
+  final String email;
+  final String currentPassword;
+
+  PasswordResetRequired({required this.email, required this.currentPassword});
+
+  @override
+  List<Object?> get props => [email, currentPassword];
+}

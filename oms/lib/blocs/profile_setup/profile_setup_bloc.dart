@@ -64,7 +64,7 @@ class ProfileSetupBloc extends Bloc<ProfileSetupEvent, ProfileSetupState> {
         final uploadedId = await ProfileService.uploadPhotoId(event.photoId!);
         event.data["photoidurl"] = uploadedId["photoidurl"] ?? "";
       }
-
+      print("User Profile Data: ${event.data}");
       await profileService.completeProfile(event.data);
       emit(ProfileSetupSuccess());
     } catch (e) {

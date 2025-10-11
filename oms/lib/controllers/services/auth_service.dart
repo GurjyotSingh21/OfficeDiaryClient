@@ -33,8 +33,9 @@ class AuthService {
       } else if (response.statusCode == 403) {
         final data = jsonDecode(response.body);
         if (data['resetRequired'] == true) {
-          authBloc.add(SetResetRequired(value: true));
-          authBloc.add(SetProfileSetupDone(value: false));
+          authBloc.add(
+            ResetRequiredDetected(email: email, currentPassword: password),
+          );
         }
         return '__RESET_REQUIRED__';
       } else if (response.statusCode == 402 || response.statusCode == 401) {
@@ -75,6 +76,7 @@ class AuthService {
       );
 
       if (response.statusCode == 200) {
+        authBloc.add(SetResetRequired(value: false));
         return null;
       } else {
         final data = jsonDecode(response.body);
