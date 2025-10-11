@@ -161,7 +161,6 @@ class _TaskScreenState extends State<TaskScreen> {
   @override
   void dispose() {
     _searchFocusNode.dispose();
-    // UPDATED: Dispose the controller
     _searchController.dispose();
     super.dispose();
   }
@@ -213,14 +212,14 @@ class _TaskScreenState extends State<TaskScreen> {
         children: [
           _buildStatusChip(
             Icons.access_time,
-            "To-Do", // ✅ Match backend status
+            "To-Do",
             Colors.red,
-            PathName.task, // Replace with actual route
+            PathName.task,
           ),
           const SizedBox(height: 8),
           _buildStatusChip(
             Icons.bar_chart,
-            "In-Progress", // ✅ Match backend status
+            "In-Progress",
             Colors.orange,
             PathName.task,
           ),
@@ -264,10 +263,7 @@ class _TaskScreenState extends State<TaskScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-
               _buildProjectTile("Project One"),
-
-              // Repeat as needed
               _buildProjectTile("Project Two"),
               _buildProjectTile("Project Three"),
               _buildProjectTile("Project Four"),
@@ -287,48 +283,19 @@ class _TaskScreenState extends State<TaskScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: "More",
-            icon: Icon(
-              role == 'developer' || role == 'ui-ux designer'
-                  ? Icons.note_rounded
-                  : Icons.more_vert,
-            ),
-            onPressed: () {
-              role == 'developer' || role == 'ui-ux designer'
-                  ? context.goNamed(AppPath.dailyLogs)
-                  : showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return AlertDialog(
-                          title: const Text('Choose an action'),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ListTile(
-                                leading: const Icon(Icons.add),
-                                title: const Text('Create Task'),
-                                onTap: () {
-                                  Navigator.pop(context);
-                                  context.goNamed(AppPath.addTask);
-                                },
-                              ),
-                              ListTile(
-                                leading: const Icon(Icons.list),
-                                title: const Text('View Daily Logs'),
-                                onTap: () {
-                                  Navigator.pop(context);
-                                  context.goNamed(AppPath.dailyLogs);
-                                },
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-            },
+            tooltip: "Daily Logs",
+            icon: const Icon(Icons.list_alt_rounded),
+            onPressed: () => context.goNamed(AppPath.dailyLogs),
           ),
         ],
       ),
+      floatingActionButton: role == 'developer' || role == 'ui-ux designer'
+          ? null
+          : FloatingActionButton(
+              onPressed: () => context.goNamed(AppPath.addTask),
+              tooltip: 'Create Task',
+              child: const Icon(Icons.add),
+            ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
@@ -336,24 +303,6 @@ class _TaskScreenState extends State<TaskScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // // 🔹 Search bar
-                  // TextField(
-                  //   controller: _searchController,
-                  //   focusNode: _searchFocusNode,
-                  //   decoration: InputDecoration(
-                  //     hintText: "Search Tasks",
-                  //     prefixIcon: const Icon(Icons.search),
-                  //     suffixIcon: const Icon(Icons.tune),
-                  //     border: OutlineInputBorder(
-                  //       borderRadius: BorderRadius.circular(12),
-                  //     ),
-                  //   ),
-                  //   onTap: () => setState(() {
-                  //     showGrid = false;
-                  //   }),
-                  //   onTapOutside: (_) => _searchFocusNode.unfocus(),
-                  // ),
-                  // const SizedBox(height: 16),
                   TextButton.icon(
                     onPressed: () {
                       setState(() {
@@ -376,8 +325,6 @@ class _TaskScreenState extends State<TaskScreen> {
                       ),
                     ),
                   ),
-
-                  // Animated crossfade for hide/show
                   AnimatedCrossFade(
                     firstChild: const SizedBox.shrink(),
                     secondChild: GridView.builder(
@@ -407,8 +354,6 @@ class _TaskScreenState extends State<TaskScreen> {
                     duration: const Duration(milliseconds: 300),
                   ),
                   const Divider(height: 30),
-
-                  // 🔹 Project Board
                   Text("Project Board", style: theme.textTheme.titleLarge),
                   Text(
                     "Use the 3-dot menu on each task to move between columns",
@@ -417,8 +362,6 @@ class _TaskScreenState extends State<TaskScreen> {
                     ),
                   ),
                   const Divider(height: 20),
-
-                  // 🔹 Tabs for tasks
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: List.generate(boardTabs.length, (index) {
@@ -471,8 +414,6 @@ class _TaskScreenState extends State<TaskScreen> {
                     }),
                   ),
                   const SizedBox(height: 12),
-
-                  // 🔹 PageView for tasks
                   Expanded(
                     child: PageView.builder(
                       controller: _pageController,
@@ -758,7 +699,6 @@ class _TaskScreenState extends State<TaskScreen> {
 
                                         if (newStatus != null &&
                                             newStatus != currentBackendStatus) {
-                                          // Optional confirmation for "Completed"
                                           if (newStatus == "Completed") {
                                             final confirm = await showDialog<bool>(
                                               context: context,
@@ -820,7 +760,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                                 ),
                                               );
 
-                                              await _fetchTasks(); // Refresh task board
+                                              await _fetchTasks();
                                             } else {
                                               ScaffoldMessenger.of(
                                                 context,
@@ -846,7 +786,6 @@ class _TaskScreenState extends State<TaskScreen> {
                                         }
                                       }
                                     } else if (role == "admin") {
-                                      // 🗑 Delete flow
                                       final confirm = await showDialog<bool>(
                                         context: context,
                                         builder: (context) => AlertDialog(
@@ -893,7 +832,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                               ),
                                             ),
                                           );
-                                          await _fetchTasks(); // 🔄 Refresh task board
+                                          await _fetchTasks();
                                         } catch (e) {
                                           ScaffoldMessenger.of(
                                             context,
@@ -992,7 +931,6 @@ class _TaskScreenState extends State<TaskScreen> {
 
                                       if (newStatus != null &&
                                           newStatus != currentBackendStatus) {
-                                        // Optional confirmation for "Completed"
                                         if (newStatus == "Completed") {
                                           final confirm = await showDialog<bool>(
                                             context: context,
@@ -1050,7 +988,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                               SnackBar(content: Text(message)),
                                             );
 
-                                            await _fetchTasks(); // Refresh task board
+                                            await _fetchTasks();
                                           } else {
                                             ScaffoldMessenger.of(
                                               context,

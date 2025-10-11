@@ -287,13 +287,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Employees"),
-        actions: [
-          if (role == 'admin')
-            IconButton(
-              tooltip: "Add Employee",
-              icon: const Icon(Icons.add),
+      appBar: AppBar(title: Text("Employees")),
+      floatingActionButton: role == 'admin'
+          ? FloatingActionButton(
               onPressed: () async {
                 final shouldRefresh = await context.pushNamed<bool>(
                   AppPath.createEmployee,
@@ -302,9 +298,10 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                   fetchEmployees();
                 }
               },
-            ),
-        ],
-      ),
+              tooltip: 'Add Employee',
+              child: const Icon(Icons.add),
+            )
+          : null,
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : Column(
