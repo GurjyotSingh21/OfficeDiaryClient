@@ -203,7 +203,9 @@ class _FirstTimeProfileSetupScreenState
               "Profile set up successfully",
               ContentType.success,
             );
-            context.go(AppPath.empHome);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              context.go(AppPath.empHome);
+            });
           } else if (state is ProfileSetupFailure) {
             showAwesomeSnackBar(
               context,

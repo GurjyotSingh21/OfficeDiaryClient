@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:oms/model/leave_model.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/router.dart';
 
 class LeaveSummaryView extends StatefulWidget {
   final List<LeaveModel> pending;
@@ -96,9 +98,17 @@ class _LeaveSummaryViewState extends State<LeaveSummaryView> {
                       ),
                     ),
                   ),
-                  Tooltip(
-                    message: "Apply for Leave",
-                    child: Icon(Icons.add, color: Colors.white, size: 38),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: GestureDetector(
+                      onTap: () {
+                        context.goNamed(AppPath.empApplyLeaveForm);
+                      },
+                      child: const Tooltip(
+                        message: 'Apply for Leave',
+                        child: Icon(Icons.add, color: Colors.white, size: 38),
+                      ),
+                    ),
                   ),
                 ],
               ),

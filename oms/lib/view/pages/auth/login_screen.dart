@@ -146,10 +146,28 @@ class _LoginFormState extends State<_LoginForm> {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
 
-      await _authService.login(
+      final res = await _authService.login(
         _emailController.text.trim(),
         _passwordController.text,
       );
+      if (res == '__RESET_REQUIRED__') {
+        // ✅ Temporary password detected
+        showAwesomeSnackBar(
+          context,
+          "First Login",
+          res.toString(),
+          ContentType.warning,
+        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          context.go(
+            AppPath.firstReset,
+            extra: {
+              'email': _emailController.text.trim(),
+              'currentPassword': _passwordController.text.trim(),
+            },
+          );
+        });
+      }
 
       if (mounted) setState(() => _isLoading = false);
     }

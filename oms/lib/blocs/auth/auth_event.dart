@@ -38,3 +38,13 @@ class LoginFailed extends AuthEvent {
 
   LoginFailed({required this.message});
 }
+
+class ResetRequiredDetected extends AuthEvent {
+  final String email;
+  final String currentPassword;
+
+  ResetRequiredDetected({required this.email, required this.currentPassword});
+
+  @override
+  List<Object?> get props => [email, currentPassword];
+}

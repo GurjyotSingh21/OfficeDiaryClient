@@ -25,6 +25,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<SetResetRequired>(_onSetResetRequired);
     on<SetProfileSetupDone>(_onSetProfileSetupDone);
     on<LoginFailed>(_onLoginFailed);
+    on<ResetRequiredDetected>((event, emit) {
+      emit(
+        PasswordResetRequired(
+          email: event.email,
+          currentPassword: event.currentPassword,
+        ),
+      );
+    });
 
     // Trigger init
     add(AuthInit());
@@ -239,6 +247,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         key: _userProfileKey,
         value: jsonEncode(profileToSave),
       );
+      print(
+        "UpdateUserRequested: profileCompleted = ${event.userData['profileCompleted']}",
+      );
+      print("Emitting isProfileSetupDone = $isProfileSetupDone");
 
       emit(
         Authenticated(
@@ -255,13 +267,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   void _onSetResetRequired(SetResetRequired event, Emitter<AuthState> emit) {
     if (state is Authenticated) {
       final current = state as Authenticated;
+      if (event.value == false) {
+        emit(Unauthenticated()); // ✅ force logout
+      } else {
+        emit(
+          Authenticated(
+            token: current.token,
+            role: current.role,
+            user: current.user,
+            resetRequired: event.value,
+            isProfileSetupDone: current.isProfileSetupDone,
+          ),
+        );
+      }
+    } else {
+      // Handle unauthenticated state (first login requires reset)
       emit(
         Authenticated(
-          token: current.token,
-          role: current.role,
-          user: current.user,
+          token: '',
+          role: 'employee', // or default role if known
+          user: {},
           resetRequired: event.value,
-          isProfileSetupDone: current.isProfileSetupDone,
+          isProfileSetupDone: false,
         ),
       );
     }
