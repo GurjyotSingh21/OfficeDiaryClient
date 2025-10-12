@@ -29,7 +29,7 @@ class _ShowcaseState extends State<Showcase> {
             step: 2,
             color: 'Yellow',
             altColor: Color(0xFF904E93),
-            title: "Manage Stress Effectively",
+            title: "Manage Stress\nEffectively",
             subtitle:
                 "Stay Balanced! Track your workload &\nmaintain a healthy stress level with ease.",
           ),
