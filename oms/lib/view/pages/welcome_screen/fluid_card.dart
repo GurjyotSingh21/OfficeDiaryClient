@@ -31,9 +31,8 @@ class FluidCard extends StatelessWidget {
         alignment: Alignment.center,
         fit: StackFit.expand,
         children: [
-          // Background image without animation
+
           Image.asset('images/Bg-${color}.png', fit: BoxFit.cover),
-          // Main content
           Column(
             children: [
               // Top section with logo and skip button
