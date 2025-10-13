@@ -8,6 +8,10 @@ import 'package:oms/blocs/break/break_bloc.dart';
 import 'package:oms/blocs/leave/leave_bloc.dart';
 import 'package:oms/blocs/profile_setup/profile_setup_bloc.dart';
 import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
+import 'package:oms/blocs/task/task_bloc.dart';
+import 'package:oms/blocs/task_form/task_form_bloc.dart';
+import 'package:oms/blocs/employee_name_cache/employee_name_cache_bloc.dart';
+import 'package:oms/controllers/services/employee_list_service.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 import 'package:oms/controllers/services/break_service.dart';
 import 'package:oms/controllers/router/go_router.dart';
@@ -41,9 +45,20 @@ class MyApp extends StatelessWidget {
               AttendanceDetailBloc(service: AttendanceService()),
         ),
         BlocProvider<ProfileSetupBloc>(
-          create: (context) => ProfileSetupBloc(
-            authBloc: context.read<AuthBloc>(), // ✅ Pass AuthBloc
-          ),
+          create: (context) =>
+              ProfileSetupBloc(authBloc: context.read<AuthBloc>()),
+        ),
+        BlocProvider<TaskBloc>(
+          create: (context) =>
+              TaskBloc(authBloc: context.read<AuthBloc>())
+                ..add(FetchTasksEvent()),
+        ),
+        BlocProvider<EmployeeNameCacheBloc>(
+          create: (context) =>
+              EmployeeNameCacheBloc(employeeService: EmployeeListService()),
+        ),
+        BlocProvider<TaskFormBloc>(
+          create: (context) => TaskFormBloc()..add(LoadEmployeesEvent()),
         ),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(

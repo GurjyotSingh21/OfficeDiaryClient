@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -42,6 +43,8 @@ class _FirstTimeProfileSetupScreenState
   // OTP state
   bool _otpRequested = false;
   bool _phoneValidated = false;
+  Timer? _otpTimer;
+  int _remainingSeconds = 0;
 
   @override
   void initState() {
@@ -77,6 +80,7 @@ class _FirstTimeProfileSetupScreenState
     _nameController.dispose();
     _emailController.dispose();
     _roleController.dispose();
+    _otpTimer?.cancel();
     super.dispose();
   }
 
@@ -138,6 +142,19 @@ class _FirstTimeProfileSetupScreenState
     }
   }
 
+  void _startOtpTimer() {
+    setState(() => _remainingSeconds = 300); // 5 minutes = 300 seconds
+    _otpTimer?.cancel();
+    _otpTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_remainingSeconds > 0) {
+        setState(() => _remainingSeconds--);
+      } else {
+        timer.cancel();
+        setState(() => _otpRequested = false);
+      }
+    });
+  }
+
   void _showNotValidNumber() {
     showAwesomeSnackBar(
       context,
@@ -174,14 +191,15 @@ class _FirstTimeProfileSetupScreenState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
       appBar: AppBar(title: const Text("Profile Set up")),
       body: BlocListener<ProfileSetupBloc, ProfileSetupState>(
         listener: (context, state) {
           if (state is OtpSent) {
-            setState(() => _otpRequested = true);
+            setState(() {
+              _otpRequested = true;
+              _startOtpTimer();
+            });
             showAwesomeSnackBar(
               context,
               "OTP Generated",
@@ -326,6 +344,7 @@ class _FirstTimeProfileSetupScreenState
                                   : null,
                             ),
                             keyboardType: TextInputType.phone,
+                            readOnly: _phoneValidated ? true : false,
                             validator: (v) => v == null || v.isEmpty
                                 ? "Enter phone number"
                                 : null,
@@ -335,10 +354,21 @@ class _FirstTimeProfileSetupScreenState
                         if (!_otpRequested)
                           ElevatedButton(
                             onPressed: () {
+                              final phone = _phoneController.text.trim();
+
+                              // Validate phone before sending OTP
+                              if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Enter a valid phone number"),
+                                  ),
+                                );
+                                return; // stop execution
+                              }
+
+                              // If valid, request OTP
                               context.read<ProfileSetupBloc>().add(
-                                RequestOtpEvent(
-                                  phoneNumber: _phoneController.text,
-                                ),
+                                RequestOtpEvent(phoneNumber: phone),
                               );
                             },
                             child: const Text("Get OTP"),
@@ -372,7 +402,28 @@ class _FirstTimeProfileSetupScreenState
                           ),
                         ],
                       ),
+                      const SizedBox(height: 8),
+
+                      if (_remainingSeconds > 0)
+                        Text(
+                          "OTP will be valid for ${(_remainingSeconds ~/ 60).toString().padLeft(2, '0')}:${(_remainingSeconds % 60).toString().padLeft(2, '0')}",
+                          style: const TextStyle(color: Colors.orangeAccent),
+                          textAlign: TextAlign.left,
+                        )
+                      else
+                        TextButton.icon(
+                          onPressed: () {
+                            context.read<ProfileSetupBloc>().add(
+                              RequestOtpEvent(
+                                phoneNumber: _phoneController.text,
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text("Request OTP Again"),
+                        ),
                     ],
+
                     const SizedBox(height: 15),
 
                     // Addresses
