@@ -33,6 +33,29 @@ class AddTaskDetailsScreen extends StatelessWidget {
     }
   }
 
+  // Widget for read-only fields
+  Widget _buildReadOnlyField(
+    BuildContext context,
+    String label,
+    String value, {
+    int? maxLines,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+        ),
+        child: Text(
+          value,
+          maxLines: maxLines ?? 1,
+          overflow: maxLines != null ? TextOverflow.ellipsis : null,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -52,27 +75,18 @@ class AddTaskDetailsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: ListView(
               children: [
-                Text("Task Title", style: theme.textTheme.titleMedium),
-                TextField(
-                  controller: TextEditingController(text: title),
-                  readOnly: true,
-                ),
-                const SizedBox(height: 16),
-                Text("Task Description", style: theme.textTheme.titleMedium),
-                TextField(
-                  controller: TextEditingController(text: description),
-                  readOnly: true,
+                _buildReadOnlyField(context, "Task Title", title),
+                _buildReadOnlyField(
+                  context,
+                  "Task Description",
+                  description,
                   maxLines: 4,
                 ),
-                const SizedBox(height: 16),
-                Text("Task Deadline", style: theme.textTheme.titleMedium),
-                TextField(
-                  controller: TextEditingController(
-                    text: "${deadline.day}/${deadline.month}/${deadline.year}",
-                  ),
-                  readOnly: true,
+                _buildReadOnlyField(
+                  context,
+                  "Task Deadline",
+                  "${deadline.day}/${deadline.month}/${deadline.year}",
                 ),
-                const SizedBox(height: 16),
                 Text("Task will assign to", style: theme.textTheme.titleMedium),
                 ListTile(
                   tileColor: theme.brightness == Brightness.light
@@ -91,11 +105,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
                   subtitle: Text(empRole),
                 ),
                 const SizedBox(height: 16),
-                Text("Task Priority", style: theme.textTheme.titleMedium),
-                TextField(
-                  controller: TextEditingController(text: taskPriority),
-                  readOnly: true,
-                ),
+                _buildReadOnlyField(context, "Task Priority", taskPriority),
                 const SizedBox(height: 24),
                 Row(
                   children: [

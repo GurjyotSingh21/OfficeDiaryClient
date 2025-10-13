@@ -115,6 +115,21 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
     }
   }
 
+  // Widget for read-only fields
+  Widget _buildReadOnlyField(String label, String value, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon),
+          border: const OutlineInputBorder(),
+        ),
+        child: Text(value),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -139,33 +154,13 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                 const SizedBox(height: 30),
 
                 // Read-only fields
-                TextFormField(
-                  initialValue: name,
-                  decoration: const InputDecoration(
-                    labelText: "Name",
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
-                  readOnly: true,
+                _buildReadOnlyField("Name", name, Icons.person_outline),
+                _buildReadOnlyField(
+                  "Role",
+                  role.toUpperCase(),
+                  Icons.work_outline,
                 ),
-                const SizedBox(height: 15),
-                TextFormField(
-                  initialValue: role.toUpperCase(),
-                  decoration: const InputDecoration(
-                    labelText: "Role",
-                    prefixIcon: Icon(Icons.work_outline),
-                  ),
-                  readOnly: true,
-                ),
-                const SizedBox(height: 15),
-                TextFormField(
-                  initialValue: email,
-                  decoration: const InputDecoration(
-                    labelText: "Email",
-                    prefixIcon: Icon(Icons.email_outlined),
-                  ),
-                  readOnly: true,
-                ),
-                const SizedBox(height: 15),
+                _buildReadOnlyField("Email", email, Icons.email_outlined),
 
                 // Phone with OTP
                 Row(
@@ -222,13 +217,10 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                 const SizedBox(height: 15),
 
                 // Addresses
-                TextFormField(
-                  initialValue: permanentAdd,
-                  decoration: const InputDecoration(
-                    labelText: "Permanent Address",
-                    prefixIcon: Icon(Icons.home_outlined),
-                  ),
-                  readOnly: true,
+                _buildReadOnlyField(
+                  "Permanent Address",
+                  permanentAdd,
+                  Icons.home_outlined,
                 ),
                 const SizedBox(height: 15),
                 TextFormField(
@@ -263,7 +255,6 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                 // Update button
                 SizedBox(
                   width: double.infinity,
-
                   child: FilledButton(
                     style: ElevatedButton.styleFrom(
                       shape: RoundedRectangleBorder(
@@ -271,10 +262,10 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                       ),
                     ),
                     onPressed:
-                        _phoneController.toString() != oldPhoneNumber &&
+                        _phoneController.text != oldPhoneNumber &&
                             _phoneValidated
                         ? _updateProfile
-                        : _phoneController.toString() == oldPhoneNumber
+                        : _phoneController.text == oldPhoneNumber
                         ? _updateProfile
                         : _showNotValidNumber,
                     child: const Text(
