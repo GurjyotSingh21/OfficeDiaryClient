@@ -16,7 +16,6 @@ class TaskScreen extends StatefulWidget {
 }
 
 class _TaskScreenState extends State<TaskScreen> {
-  final TextEditingController _searchController = TextEditingController();
   final PageController _pageController = PageController();
 
   bool showGrid = false;
@@ -53,8 +52,6 @@ class _TaskScreenState extends State<TaskScreen> {
 
   @override
   void dispose() {
-    _searchFocusNode.dispose();
-    _searchController.dispose();
     _pageController.dispose();
     super.dispose();
   }
