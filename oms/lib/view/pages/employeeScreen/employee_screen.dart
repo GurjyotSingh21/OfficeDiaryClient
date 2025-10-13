@@ -65,21 +65,34 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
   String _activeSortOption = 'Newest to Oldest (Newest First)';
   String _activeRoleFilter = 'All';
-  String _blockedStatusFilter = "All";
+  String _blockedStatusFilter = "All"; // Will be overridden for non-admins
   List<String> _availableRoles = ['All'];
 
   final FocusNode _searchFocusNode = FocusNode();
   final TextEditingController _searchController = TextEditingController();
   bool isLoading = true;
 
-  bool get _isFilterActive =>
-      _activeSortOption != 'Newest to Oldest (Newest First)' ||
-      _activeRoleFilter != 'All' ||
-      _blockedStatusFilter != "All";
+  bool get _isFilterActive {
+    final role = context.read<AuthBloc>().state.userRole;
+    if (role == 'admin') {
+      return _activeSortOption != 'Newest to Oldest (Newest First)' ||
+          _activeRoleFilter != 'All' ||
+          _blockedStatusFilter != "All";
+    } else {
+      return _activeSortOption != 'Newest to Oldest (Newest First)' ||
+          _activeRoleFilter != 'All';
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    // Set default filter for non-admins
+    final authState = context.read<AuthBloc>().state;
+    final role = authState.userRole;
+    if (role != 'admin') {
+      _blockedStatusFilter = "Unblocked Employees";
+    }
     fetchEmployees();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _searchFocusNode.unfocus();
@@ -202,6 +215,8 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   }
 
   void _showFilterSortSheet() {
+    final authState = context.read<AuthBloc>().state;
+    final role = authState.userRole; // Nullable String?
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -213,18 +228,22 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         activeRoleFilter: _activeRoleFilter,
         blockedStatusFilter: _blockedStatusFilter,
         availableRoles: _availableRoles,
+        userRole: role, // Pass nullable userRole
         onApplyFilters: (sortOption, roleFilter, blockedStatusFilter) {
           setState(() {
             _activeSortOption = sortOption;
             _activeRoleFilter = roleFilter;
-            _blockedStatusFilter = blockedStatusFilter;
+            // Only update blockedStatusFilter for admins
+            if (role == 'admin') {
+              _blockedStatusFilter = blockedStatusFilter;
+            }
           });
         },
         onResetAll: () {
           setState(() {
             _activeSortOption = 'Newest to Oldest (Newest First)';
             _activeRoleFilter = 'All';
-            _blockedStatusFilter = 'All';
+            _blockedStatusFilter = role == 'admin' ? 'All' : 'Unblocked Employees';
             query = "";
             _searchController.clear();
           });
@@ -245,10 +264,11 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
       final matchesRole =
           (_activeRoleFilter == "All") ||
           (emp.role.toLowerCase() == _activeRoleFilter.toLowerCase());
-      final matchesBlockedStatus =
-          (_blockedStatusFilter == "All") ||
-          (_blockedStatusFilter == "Blocked Employees" && emp.isBlocked) ||
-          (_blockedStatusFilter == "Unblocked Employees" && !emp.isBlocked);
+      final matchesBlockedStatus = role == 'admin'
+          ? (_blockedStatusFilter == "All") ||
+              (_blockedStatusFilter == "Blocked Employees" && emp.isBlocked) ||
+              (_blockedStatusFilter == "Unblocked Employees" && !emp.isBlocked)
+          : !emp.isBlocked; // Non-admins only see unblocked employees
 
       return matchesSearch && matchesRole && matchesBlockedStatus;
     }).toList();

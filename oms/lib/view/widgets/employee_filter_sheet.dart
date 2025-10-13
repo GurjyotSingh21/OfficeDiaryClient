@@ -5,6 +5,7 @@ class EmployeeFilterSheet extends StatefulWidget {
   final String activeRoleFilter;
   final String blockedStatusFilter;
   final List<String> availableRoles;
+  final String? userRole; // Changed to String? to handle nullable role
   final Function(String, String, String) onApplyFilters;
   final Function() onResetAll;
 
@@ -14,6 +15,7 @@ class EmployeeFilterSheet extends StatefulWidget {
     required this.activeRoleFilter,
     required this.blockedStatusFilter,
     required this.availableRoles,
+    required this.userRole, // Nullable String?
     required this.onApplyFilters,
     required this.onResetAll,
   });
@@ -43,8 +45,12 @@ class _EmployeeFilterSheetState extends State<EmployeeFilterSheet> {
         if (tempSortOption != 'Newest to Oldest (Newest First)') {
           filterCount++;
         }
-        if (tempRoleFilter != 'All') filterCount++;
-        if (tempBlockedStatusFilter != "All") filterCount++;
+        if (tempRoleFilter != 'All') {
+          filterCount++;
+        }
+        if (widget.userRole == 'admin' && tempBlockedStatusFilter != "All") {
+          filterCount++;
+        }
 
         return SingleChildScrollView(
           child: Padding(
@@ -92,18 +98,17 @@ class _EmployeeFilterSheetState extends State<EmployeeFilterSheet> {
                           setModalState(() => tempSortOption = newValue);
                         }
                       },
-                      items:
-                          <String>[
-                            'Newest to Oldest (Newest First)',
-                            'Alphabetical (A → Z)',
-                            'Alphabetical (Z → A)',
-                            'Role wise',
-                          ].map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
-                          }).toList(),
+                      items: <String>[
+                        'Newest to Oldest (Newest First)',
+                        'Alphabetical (A → Z)',
+                        'Alphabetical (Z → A)',
+                        'Role wise',
+                      ].map<DropdownMenuItem<String>>((String value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(value),
+                        );
+                      }).toList(),
                     ),
                   ),
                 ),
@@ -148,49 +153,52 @@ class _EmployeeFilterSheetState extends State<EmployeeFilterSheet> {
                     ),
                   ),
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text("Filter by Blocked Status"),
-                    TextButton(
-                      onPressed: () {
-                        setModalState(() {
-                          tempBlockedStatusFilter = 'All';
-                        });
-                      },
-                      child: const Text("Reset"),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    border: Border.all(color: Colors.grey.shade400),
-                    borderRadius: BorderRadius.circular(8.0),
+                // Show blocked/unblocked filter only for admins
+                if (widget.userRole == 'admin') ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text("Filter by Blocked Status"),
+                      TextButton(
+                        onPressed: () {
+                          setModalState(() {
+                            tempBlockedStatusFilter = 'All';
+                          });
+                        },
+                        child: const Text("Reset"),
+                      ),
+                    ],
                   ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      isExpanded: true,
-                      value: tempBlockedStatusFilter,
-                      onChanged: (String? newValue) {
-                        if (newValue != null) {
-                          setModalState(
-                            () => tempBlockedStatusFilter = newValue,
-                          );
-                        }
-                      },
-                      items: ['All', 'Blocked Employees', 'Unblocked Employees']
-                          .map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      border: Border.all(color: Colors.grey.shade400),
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        isExpanded: true,
+                        value: tempBlockedStatusFilter,
+                        onChanged: (String? newValue) {
+                          if (newValue != null) {
+                            setModalState(
+                              () => tempBlockedStatusFilter = newValue,
                             );
-                          })
-                          .toList(),
+                          }
+                        },
+                        items: ['All', 'Blocked Employees', 'Unblocked Employees']
+                            .map<DropdownMenuItem<String>>((String value) {
+                              return DropdownMenuItem<String>(
+                                value: value,
+                                child: Text(value),
+                              );
+                            })
+                            .toList(),
+                      ),
                     ),
                   ),
-                ),
+                ],
                 const SizedBox(height: 24),
                 Row(
                   children: [
@@ -222,7 +230,9 @@ class _EmployeeFilterSheetState extends State<EmployeeFilterSheet> {
                           widget.onApplyFilters(
                             tempSortOption,
                             tempRoleFilter,
-                            tempBlockedStatusFilter,
+                            widget.userRole == 'admin'
+                                ? tempBlockedStatusFilter
+                                : 'Unblocked Employees', // Non-admins always apply unblocked filter
                           );
                           Navigator.pop(context);
                         },
