@@ -132,6 +132,7 @@ class _TaskScreenState extends State<TaskScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final authState = context.read<AuthBloc>().state;
+    final role = authState.userRole;
 
     return Scaffold(
       drawer: Drawer(
@@ -175,50 +176,60 @@ class _TaskScreenState extends State<TaskScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: "More",
-            icon: Icon(
-              authState.userRole == 'developer' ||
-                      authState.userRole == 'ui-ux designer'
-                  ? Icons.note_rounded
-                  : Icons.more_vert,
-            ),
-            onPressed: () {
-              final role = authState.userRole;
-              role == 'developer' || role == 'ui-ux designer'
-                  ? context.goNamed(AppPath.dailyLogs)
-                  : showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return AlertDialog(
-                          title: const Text('Choose an action'),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ListTile(
-                                leading: const Icon(Icons.add),
-                                title: const Text('Create Task'),
-                                onTap: () {
-                                  Navigator.pop(context);
-                                  context.goNamed(AppPath.addTask);
-                                },
-                              ),
-                              ListTile(
-                                leading: const Icon(Icons.list),
-                                title: const Text('View Daily Logs'),
-                                onTap: () {
-                                  Navigator.pop(context);
-                                  context.goNamed(AppPath.dailyLogs);
-                                },
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-            },
+            // tooltip: "More",
+            // icon: Icon(
+            //   authState.userRole == 'developer' ||
+            //           authState.userRole == 'ui-ux designer'
+            //       ? Icons.note_rounded
+            //       : Icons.more_vert,
+            // ),
+            // onPressed: () {
+            //   final role = authState.userRole;
+            //   role == 'developer' || role == 'ui-ux designer'
+            //       ? context.goNamed(AppPath.dailyLogs)
+            //       : showDialog(
+            //           context: context,
+            //           builder: (BuildContext context) {
+            //             return AlertDialog(
+            //               title: const Text('Choose an action'),
+            //               content: Column(
+            //                 mainAxisSize: MainAxisSize.min,
+            //                 children: [
+            //                   ListTile(
+            //                     leading: const Icon(Icons.add),
+            //                     title: const Text('Create Task'),
+            //                     onTap: () {
+            //                       Navigator.pop(context);
+            //                       context.goNamed(AppPath.addTask);
+            //                     },
+            //                   ),
+            //                   ListTile(
+            //                     leading: const Icon(Icons.list),
+            //                     title: const Text('View Daily Logs'),
+            //                     onTap: () {
+            //                       Navigator.pop(context);
+            //                       context.goNamed(AppPath.dailyLogs);
+            //                     },
+            //                   ),
+            //                 ],
+            //               ),
+            //             );
+            //           },
+            //         );
+            // },
+            tooltip: "Daily Logs",
+            icon: const Icon(Icons.list_alt_rounded),
+            onPressed: () => context.goNamed(AppPath.dailyLogs),
           ),
         ],
       ),
+      floatingActionButton: role == 'developer' || role == 'ui-ux designer'
+          ? null
+          : FloatingActionButton(
+              onPressed: () => context.goNamed(AppPath.addTask),
+              tooltip: 'Create Task',
+              child: const Icon(Icons.add),
+            ),
       body: BlocConsumer<TaskBloc, TaskState>(
         listener: (context, state) {
           if (state is TaskActionSuccess) {
