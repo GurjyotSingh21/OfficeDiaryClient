@@ -3,7 +3,7 @@ import 'package:oms/model/task_model.dart';
 
 class TaskDetailScreen extends StatelessWidget {
   // This screen expects a list of tasks.
-  final List<Task> tasks;
+  final List<TaskModel> tasks;
 
   const TaskDetailScreen({super.key, required this.tasks});
 
@@ -18,9 +18,9 @@ class TaskDetailScreen extends StatelessWidget {
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: ListTile(
-              leading: CircleAvatar(child: Text(task.taskId.toString())),
-              title: Text(task.taskName),
-              subtitle: Text(task.taskDesc),
+              leading: CircleAvatar(child: Text(task.id.toString())),
+              title: Text(task.title),
+              subtitle: Text(task.description),
             ),
           );
         },

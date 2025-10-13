@@ -463,7 +463,7 @@ class AppGoRouter {
                     path: AppPath.taskDetail,
                     name: PathName.taskDetail,
                     builder: (context, state) {
-                      final tasks = state.extra as List<Task>?;
+                      final tasks = state.extra as List<TaskModel>?;
                       if (tasks != null) {
                         return TaskDetailScreen(tasks: tasks);
                       } else {
