@@ -98,17 +98,18 @@ class _EmployeeFilterSheetState extends State<EmployeeFilterSheet> {
                           setModalState(() => tempSortOption = newValue);
                         }
                       },
-                      items: <String>[
-                        'Newest to Oldest (Newest First)',
-                        'Alphabetical (A → Z)',
-                        'Alphabetical (Z → A)',
-                        'Role wise',
-                      ].map<DropdownMenuItem<String>>((String value) {
-                        return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
-                        );
-                      }).toList(),
+                      items:
+                          <String>[
+                            'Newest to Oldest (Newest First)',
+                            'Alphabetical (A → Z)',
+                            'Alphabetical (Z → A)',
+                            'Role wise',
+                          ].map<DropdownMenuItem<String>>((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
                     ),
                   ),
                 ),
@@ -187,14 +188,17 @@ class _EmployeeFilterSheetState extends State<EmployeeFilterSheet> {
                             );
                           }
                         },
-                        items: ['All', 'Blocked Employees', 'Unblocked Employees']
-                            .map<DropdownMenuItem<String>>((String value) {
+                        items:
+                            [
+                              'All',
+                              'Blocked Employees',
+                              'Unblocked Employees',
+                            ].map<DropdownMenuItem<String>>((String value) {
                               return DropdownMenuItem<String>(
                                 value: value,
                                 child: Text(value),
                               );
-                            })
-                            .toList(),
+                            }).toList(),
                       ),
                     ),
                   ),

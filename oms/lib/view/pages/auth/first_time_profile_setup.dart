@@ -89,7 +89,7 @@ class _FirstTimeProfileSetupScreenState
     final picked = await showDatePicker(
       context: context,
       firstDate: DateTime(1950),
-      initialDate: DateTime(1995),
+      initialDate: DateTime(2000),
       lastDate: DateTime(2015),
     );
     if (picked != null) setState(() => _selectedDate = picked);

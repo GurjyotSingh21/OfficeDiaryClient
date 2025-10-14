@@ -243,7 +243,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
           setState(() {
             _activeSortOption = 'Newest to Oldest (Newest First)';
             _activeRoleFilter = 'All';
-            _blockedStatusFilter = role == 'admin' ? 'All' : 'Unblocked Employees';
+            _blockedStatusFilter = role == 'admin'
+                ? 'All'
+                : 'Unblocked Employees';
             query = "";
             _searchController.clear();
           });
@@ -266,8 +268,10 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
           (emp.role.toLowerCase() == _activeRoleFilter.toLowerCase());
       final matchesBlockedStatus = role == 'admin'
           ? (_blockedStatusFilter == "All") ||
-              (_blockedStatusFilter == "Blocked Employees" && emp.isBlocked) ||
-              (_blockedStatusFilter == "Unblocked Employees" && !emp.isBlocked)
+                (_blockedStatusFilter == "Blocked Employees" &&
+                    emp.isBlocked) ||
+                (_blockedStatusFilter == "Unblocked Employees" &&
+                    !emp.isBlocked)
           : !emp.isBlocked; // Non-admins only see unblocked employees
 
       return matchesSearch && matchesRole && matchesBlockedStatus;
@@ -511,27 +515,54 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                                                   onPressed: () => Navigator.of(
                                                     context,
                                                   ).pop(false),
-                                                  child: const Text('Cancel'),
+                                                  child: Text(
+                                                    'Cancel',
+                                                    style: TextStyle(
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .onSurface,
+                                                    ),
+                                                  ),
                                                 ),
                                                 TextButton(
                                                   onPressed: () => Navigator.of(
                                                     context,
                                                   ).pop(true),
+                                                  style: ButtonStyle(
+                                                    padding:
+                                                        WidgetStateProperty.all(
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 16,
+                                                            vertical: 8,
+                                                          ),
+                                                        ),
+                                                    shape: WidgetStateProperty.all(
+                                                      RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              20,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                    backgroundColor:
+                                                        WidgetStateProperty.all(
+                                                          value == 'delete'
+                                                              ? Colors.red
+                                                              : emp.isBlocked
+                                                              ? Colors.green
+                                                              : Colors.orange,
+                                                        ),
+                                                  ),
                                                   child: Text(
                                                     actionLabel,
-                                                    style: TextStyle(
-                                                      color: value == 'delete'
-                                                          ? Colors.red
-                                                          : emp.isBlocked
-                                                          ? Colors.green
-                                                          : Colors.orange,
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
                                                     ),
                                                   ),
                                                 ),
                                               ],
                                             ),
                                           );
-
                                           if (confirmed == true) {
                                             if (value == 'delete') {
                                               deleteEmployee(emp.id);

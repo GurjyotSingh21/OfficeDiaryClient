@@ -78,27 +78,31 @@ class _AccountScreenState extends State<AccountScreen> {
                                         color: theme.colorScheme.primary,
                                       ),
                                     ),
-                                    errorWidget: (context, url, error) => Container(
-                                      width: 128,
-                                      height: 128,
-                                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                                      alignment: Alignment.center,
-                                      child: Text(
-                                        displayName.isNotEmpty
-                                            ? displayName[0].toUpperCase()
-                                            : '?',
-                                        style: TextStyle(
-                                          fontSize: 48,
-                                          fontWeight: FontWeight.bold,
-                                          color: theme.colorScheme.primary,
+                                    errorWidget: (context, url, error) =>
+                                        Container(
+                                          width: 128,
+                                          height: 128,
+                                          color: theme.colorScheme.primary
+                                              .withValues(alpha: 0.1),
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            displayName.isNotEmpty
+                                                ? displayName[0].toUpperCase()
+                                                : '?',
+                                            style: TextStyle(
+                                              fontSize: 48,
+                                              fontWeight: FontWeight.bold,
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
                                   )
                                 : Container(
                                     width: 128,
                                     height: 128,
-                                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                                    color: theme.colorScheme.primary.withValues(
+                                      alpha: 0.1,
+                                    ),
                                     alignment: Alignment.center,
                                     child: Text(
                                       displayName.isNotEmpty

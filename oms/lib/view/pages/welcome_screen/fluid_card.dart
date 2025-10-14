@@ -31,7 +31,6 @@ class FluidCard extends StatelessWidget {
         alignment: Alignment.center,
         fit: StackFit.expand,
         children: [
-
           Image.asset('images/Bg-${color}.png', fit: BoxFit.cover),
           Column(
             children: [
