@@ -55,6 +55,7 @@ class AttendanceDetailBloc
       print("ClockOutRequested received");
       emit(ClockOutSuccess());
     } catch (e) {
+      print("ClockOutRequested failed");
       emit(ClockOutFailure(e.toString()));
     }
   }

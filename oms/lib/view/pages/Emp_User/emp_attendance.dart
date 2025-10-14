@@ -5,145 +5,184 @@ import 'package:oms/view/widgets/threeBar_loading.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
 import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
 
-class EmployeeAttendanceScreen extends StatelessWidget {
+class EmployeeAttendanceScreen extends StatefulWidget {
   const EmployeeAttendanceScreen({super.key});
 
+  @override
+  State<EmployeeAttendanceScreen> createState() =>
+      _EmployeeAttendanceScreenState();
+}
+
+class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<AttendanceDetailBloc>().add(LoadAttendanceStatus());
+  }
+
   Future<void> _showConfirmClockOut(
-    BuildContext context,
+    BuildContext parentContext,
     String timeToday,
   ) async {
-    final mediaQuery = MediaQuery.of(context);
+    final mediaQuery = MediaQuery.of(parentContext);
     final maxHeight =
         mediaQuery.size.height -
         mediaQuery.padding.top -
         mediaQuery.padding.bottom -
         80;
 
+    final attendanceDetailBloc = parentContext.read<AttendanceDetailBloc>();
+
     await showModalBottomSheet(
-      context: context,
+      context: parentContext,
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) {
-        return SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxHeight),
-              child: Container(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 36,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(32),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.10),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      "Confirm Clock-Out",
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF23213A),
+      builder: (modalContext) {
+        return BlocProvider.value(
+          value: attendanceDetailBloc,
+          child: Builder(
+            builder: (innerContext) {
+              return SafeArea(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: maxHeight),
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 20,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 36,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Theme.of(innerContext).cardColor,
+                        borderRadius: BorderRadius.circular(32),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.10),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            "Confirm Clock-Out",
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF23213A),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          const Text(
+                            "Once you clock out, you won't be able to edit this time.\nPlease double-check your hours before proceeding.",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Color(0xFF757299),
+                              fontSize: 16,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildTimeDialogCard(
+                                  "Today",
+                                  timeToday,
+                                  const Color(0xFF7F60FB),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildTimeDialogCard(
+                                  "Overtime",
+                                  "00H:00M",
+                                  const Color(0xFF7F60FB),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 30),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                print("ClockOut button tapped");
+                                try {
+                                  // Use the parent context — not innerContext
+                                  parentContext
+                                      .read<AttendanceDetailBloc>()
+                                      .add(ClockOutRequested());
+                                  print(
+                                    "Success dispatching ClockOutRequested",
+                                  );
+                                } catch (e) {
+                                  print(
+                                    "Error dispatching ClockOutRequested: $e",
+                                  );
+                                }
+                                Navigator.pop(innerContext);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF7F60FB),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: const Text(
+                                "Yes, Clock out",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(innerContext),
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(
+                                  color: Color(0xFF7F60FB),
+                                  width: 1.5,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: const Text(
+                                "No, Let me check",
+                                style: TextStyle(
+                                  color: Color(0xFF7F60FB),
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      "Once you clock out, you won't be able to edit this time.\nPlease double-check your hours before proceeding.",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF757299), fontSize: 16),
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTimeDialogCard(
-                            "Today",
-                            timeToday,
-                            const Color(0xFF7F60FB),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _buildTimeDialogCard(
-                            "Overtime",
-                            "00H:00M",
-                            const Color(0xFF7F60FB),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 30),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          context.read<AttendanceDetailBloc>().add(
-                            ClockOutRequested(),
-                          );
-                          Navigator.pop(context); // Close after dispatch
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF7F60FB),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: const Text(
-                          "Yes, Clock out",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(
-                            color: Color(0xFF7F60FB),
-                            width: 1.5,
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          "No, Let me check",
-                          style: TextStyle(
-                            color: Color(0xFF7F60FB),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         );
       },
@@ -184,266 +223,259 @@ class EmployeeAttendanceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AttendanceDetailBloc>(
-      create: (context) =>
-          AttendanceDetailBloc(service: AttendanceService())
-            ..add(LoadAttendanceStatus()),
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                _buildHeader(context),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: BlocConsumer<AttendanceDetailBloc, AttendanceDetailState>(
-                    listener: (context, state) {
-                      if (state is ClockOutSuccess) {
-                        _showResultSheet(
-                          context,
-                          isSuccess: true,
-                          title: "Clock-Out Successful!",
-                          message:
-                              "Your clock-out was successful. See you tomorrow.",
-                        );
-                        context.read<AttendanceDetailBloc>().add(
-                          LoadAttendanceStatus(),
-                        );
-                      } else if (state is ClockOutFailure) {
-                        _showResultSheet(
-                          context,
-                          isSuccess: false,
-                          title: "Error",
-                          message: state.message.contains("Already")
-                              ? "You have already clocked out for today. Your work has been recorded."
-                              : "Something went wrong. Please try again later.",
-                        );
-                      } else if (state is ClockInSuccess) {
-                        _showResultSheet(
-                          context,
-                          isSuccess: true,
-                          title: "Clock-In Successful!",
-                          message: "You have been Clocked-In.",
-                        );
-                        context.read<AttendanceDetailBloc>().add(
-                          LoadAttendanceStatus(),
-                        );
-                      } else if (state is ClockInFailure) {
-                        _showResultSheet(
-                          context,
-                          isSuccess: false,
-                          title: "Error",
-                          message:
-                              "Something went wrong. Please try again later.",
-                        );
-                      }
-                    },
-                    builder: (context, state) {
-                      if (state is AttendanceDetailLoading) {
-                        return const Center(child: CircularProgressIndicator());
-                      } else if (state is AttendanceDetailError) {
-                        return Center(child: Text(state.message));
-                      } else if (state is AttendanceDetailLoaded) {
-                        return SingleChildScrollView(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0,
-                            ),
-                            child: Column(
-                              children: [
-                                const SizedBox(height: 190),
-                                ...state.records.map((record) {
-                                  final date = record['date'];
-                                  final totalHours = record['totalHours'];
-                                  final checkin = record['checkin'];
-                                  final checkout = record['checkout'];
-
-                                  final timeRange = "$checkin - $checkout";
-
-                                  return Column(
-                                    children: [
-                                      _buildHistoryCard(
-                                        context,
-                                        date,
-                                        totalHours,
-                                        timeRange,
-                                      ),
-                                      const SizedBox(height: 12),
-                                    ],
-                                  );
-                                }).toList(),
-                                const SizedBox(height: 20),
-                              ],
-                            ),
-                          ),
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    },
-                  ),
-                ),
-              ],
-            ),
-            Positioned(
-              top: 160,
-              left: 16,
-              right: 16,
-              child: BlocBuilder<AttendanceDetailBloc, AttendanceDetailState>(
-                builder: (context, state) {
-                  String todayTime = "00H:00M";
-                  String weekTime = "00H:00M";
-                  bool isLoading = false;
-                  bool isClockedIn = false;
-                  bool isClockedOut = false;
-
-                  if (state is AttendanceDetailLoading) {
-                    isLoading = true;
-                  } else if (state is AttendanceDetailLoaded) {
-                    final workedHours = state.workedHours;
-                    if (workedHours['running'] == true) {
-                      final hours = workedHours['hours'].toString().padLeft(
-                        2,
-                        '0',
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              _buildHeader(context),
+              const SizedBox(height: 16),
+              Expanded(
+                child: BlocConsumer<AttendanceDetailBloc, AttendanceDetailState>(
+                  listener: (context, state) {
+                    if (state is ClockOutSuccess) {
+                      _showResultSheet(
+                        context,
+                        isSuccess: true,
+                        title: "Clock-Out Successful!",
+                        message:
+                            "Your clock-out was successful. See you tomorrow.",
                       );
-                      final minutes = workedHours['minutes'].toString().padLeft(
-                        2,
-                        '0',
+                      context.read<AttendanceDetailBloc>().add(
+                        LoadAttendanceStatus(),
                       );
-                      todayTime = "${hours}H:${minutes}M";
-                      weekTime = workedHours['weekly'];
-                    } else if (workedHours['running'] == false &&
-                        state.isClockedOut) {
-                      todayTime = workedHours['lastSession'];
-                      weekTime = workedHours['weekly'];
-                    } else {
-                      todayTime = "--H:--M";
-                      weekTime = workedHours['weekly'];
+                    } else if (state is ClockOutFailure) {
+                      _showResultSheet(
+                        context,
+                        isSuccess: false,
+                        title: "Error",
+                        message: state.message.contains("Already")
+                            ? "You have already clocked out for today. Your work has been recorded."
+                            : "Something went wrong. Please try again later.",
+                      );
+                    } else if (state is ClockInSuccess) {
+                      _showResultSheet(
+                        context,
+                        isSuccess: true,
+                        title: "Clock-In Successful!",
+                        message: "You have been Clocked-In.",
+                      );
+                      context.read<AttendanceDetailBloc>().add(
+                        LoadAttendanceStatus(),
+                      );
+                    } else if (state is ClockInFailure) {
+                      _showResultSheet(
+                        context,
+                        isSuccess: false,
+                        title: "Error",
+                        message:
+                            "Something went wrong. Please try again later.",
+                      );
                     }
-                    isClockedIn = state.isClockedIn;
-                    isClockedOut = state.isClockedOut;
-                  }
+                  },
+                  builder: (context, state) {
+                    if (state is AttendanceDetailLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    } else if (state is AttendanceDetailError) {
+                      return Center(child: Text(state.message));
+                    } else if (state is AttendanceDetailLoaded) {
+                      return SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Column(
+                            children: [
+                              const SizedBox(height: 190),
+                              ...state.records.map((record) {
+                                final date = record['date'];
+                                final totalHours = record['totalHours'];
+                                final checkin = record['checkin'];
+                                final checkout = record['checkout'];
 
-                  return Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.grey.shade300),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          spreadRadius: 2,
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Total Working Hour",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _buildTimeInfo(
-                              context,
-                              Icons.today,
-                              "Today",
-                              todayTime,
-                            ),
-                            _buildTimeInfo(
-                              context,
-                              Icons.calendar_today,
-                              "This week Period",
-                              weekTime,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: isLoading
-                                ? null
-                                : !isClockedIn
-                                ? () {
-                                    context.read<AttendanceDetailBloc>().add(
-                                      ClockInRequested(),
-                                    );
-                                  }
-                                : isClockedIn && !isClockedOut
-                                ? () {
-                                    _showConfirmClockOut(context, todayTime);
-                                  }
-                                : null,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF4838D1),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: isLoading
-                                ? Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                Theme.of(
-                                                  context,
-                                                ).colorScheme.onSurface,
-                                              ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        "Processing...",
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : Text(
-                                    !isClockedIn
-                                        ? "Let's Clock In"
-                                        : isClockedIn && !isClockedOut
-                                        ? "Let's Clock Out"
-                                        : "You've Already Clocked Out",
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600,
+                                final timeRange = "$checkin - $checkout";
+
+                                return Column(
+                                  children: [
+                                    _buildHistoryCard(
+                                      context,
+                                      date,
+                                      totalHours,
+                                      timeRange,
                                     ),
-                                  ),
+                                    const SizedBox(height: 12),
+                                  ],
+                                );
+                              }).toList(),
+                              const SizedBox(height: 20),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  );
-                },
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
               ),
+            ],
+          ),
+          Positioned(
+            top: 160,
+            left: 16,
+            right: 16,
+            child: BlocBuilder<AttendanceDetailBloc, AttendanceDetailState>(
+              builder: (context, state) {
+                String todayTime = "00H:00M";
+                String weekTime = "00H:00M";
+                bool isLoading = false;
+                bool isClockedIn = false;
+                bool isClockedOut = false;
+
+                if (state is AttendanceDetailLoading) {
+                  isLoading = true;
+                } else if (state is AttendanceDetailLoaded) {
+                  final workedHours = state.workedHours;
+                  if (workedHours['running'] == true) {
+                    final hours = workedHours['hours'].toString().padLeft(
+                      2,
+                      '0',
+                    );
+                    final minutes = workedHours['minutes'].toString().padLeft(
+                      2,
+                      '0',
+                    );
+                    todayTime = "${hours}H:${minutes}M";
+                    weekTime = workedHours['weekly'];
+                  } else if (workedHours['running'] == false &&
+                      state.isClockedOut) {
+                    todayTime = workedHours['lastSession'];
+                    weekTime = workedHours['weekly'];
+                  } else {
+                    todayTime = "--H:--M";
+                    weekTime = workedHours['weekly'];
+                  }
+                  isClockedIn = state.isClockedIn;
+                  isClockedOut = state.isClockedOut;
+                }
+
+                return Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.grey.shade300),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        spreadRadius: 2,
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Total Working Hour",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _buildTimeInfo(
+                            context,
+                            Icons.today,
+                            "Today",
+                            todayTime,
+                          ),
+                          _buildTimeInfo(
+                            context,
+                            Icons.calendar_today,
+                            "This week Period",
+                            weekTime,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: isLoading
+                              ? null
+                              : !isClockedIn
+                              ? () {
+                                  context.read<AttendanceDetailBloc>().add(
+                                    ClockInRequested(),
+                                  );
+                                }
+                              : isClockedIn && !isClockedOut
+                              ? () {
+                                  _showConfirmClockOut(context, todayTime);
+                                }
+                              : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF4838D1),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: isLoading
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              Theme.of(
+                                                context,
+                                              ).colorScheme.onSurface,
+                                            ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text(
+                                      "Processing...",
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Text(
+                                  !isClockedIn
+                                      ? "Let's Clock In"
+                                      : isClockedIn && !isClockedOut
+                                      ? "Let's Clock Out"
+                                      : "You've Already Clocked Out",
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

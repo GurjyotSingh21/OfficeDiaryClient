@@ -243,7 +243,9 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
           setState(() {
             _activeSortOption = 'Newest to Oldest (Newest First)';
             _activeRoleFilter = 'All';
-            _blockedStatusFilter = role == 'admin' ? 'All' : 'Unblocked Employees';
+            _blockedStatusFilter = role == 'admin'
+                ? 'All'
+                : 'Unblocked Employees';
             query = "";
             _searchController.clear();
           });
@@ -266,8 +268,10 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
           (emp.role.toLowerCase() == _activeRoleFilter.toLowerCase());
       final matchesBlockedStatus = role == 'admin'
           ? (_blockedStatusFilter == "All") ||
-              (_blockedStatusFilter == "Blocked Employees" && emp.isBlocked) ||
-              (_blockedStatusFilter == "Unblocked Employees" && !emp.isBlocked)
+                (_blockedStatusFilter == "Blocked Employees" &&
+                    emp.isBlocked) ||
+                (_blockedStatusFilter == "Unblocked Employees" &&
+                    !emp.isBlocked)
           : !emp.isBlocked; // Non-admins only see unblocked employees
 
       return matchesSearch && matchesRole && matchesBlockedStatus;
@@ -319,7 +323,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                 }
               },
               tooltip: 'Add Employee',
-              child: const Icon(Icons.add),
+              child: const Icon(Icons.add, color: Colors.white),
             )
           : null,
       body: isLoading

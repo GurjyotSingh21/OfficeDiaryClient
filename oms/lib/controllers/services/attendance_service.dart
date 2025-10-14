@@ -105,25 +105,30 @@ class AttendanceService {
       final token = await _storage.read(key: 'jwt_token');
       print("Using token: $token");
 
+      final url = "$baseUrl/api/attendance/check-out";
+      final timestamp = DateTime.now().toLocal().toIso8601String();
+      print("Calling clock-out endpoint: $url");
+      print("Payload: {timestamp: $timestamp}");
+
       final response = await http.post(
-        Uri.parse("$baseUrl/api/attendance/check-out"),
+        Uri.parse(url),
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer $token",
         },
-        body: json.encode({
-          "timestamp": DateTime.now().toLocal().toIso8601String(),
-        }),
+        body: json.encode({"timestamp": timestamp}),
       );
+
+      print("Clock-out response status: ${response.statusCode}");
+      print("Clock-out response body: ${response.body}");
 
       if (response.statusCode == 200) {
         return json.decode(response.body);
       } else {
-        // print("Status: ${response.statusCode}");
-        // print("Body: ${response.body}");
         throw Exception("Failed: ${response.body}");
       }
     } catch (e) {
+      print("Exception in clockOut(): $e");
       throw Exception("Error during clock-out: $e");
     }
   }
