@@ -189,6 +189,31 @@ class _FirstTimeProfileSetupScreenState
     );
   }
 
+  // Widget for read-only fields
+  Widget _buildReadOnlyField({
+    required String label,
+    required String value,
+    IconData? prefixIcon,
+    IconData? suffixIcon,
+    VoidCallback? onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: GestureDetector(
+        onTap: onTap,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
+            suffixIcon: suffixIcon != null ? Icon(suffixIcon) : null,
+            border: const OutlineInputBorder(),
+          ),
+          child: Text(value.isEmpty ? '' : value),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -283,49 +308,32 @@ class _FirstTimeProfileSetupScreenState
                     ),
                     const SizedBox(height: 30),
 
-                    TextFormField(
-                      controller: _nameController,
-                      decoration: const InputDecoration(
-                        labelText: "Name",
-                        prefixIcon: Icon(Icons.person_outline),
-                      ),
-                      readOnly: true,
+                    // Read-only fields
+                    _buildReadOnlyField(
+                      label: "Name",
+                      value: _nameController.text,
+                      prefixIcon: Icons.person_outline,
                     ),
-                    const SizedBox(height: 15),
-                    TextFormField(
-                      controller: _roleController,
-                      decoration: const InputDecoration(
-                        labelText: "Role",
-                        prefixIcon: Icon(Icons.work_outline),
-                      ),
-                      readOnly: true,
+                    _buildReadOnlyField(
+                      label: "Role",
+                      value: _roleController.text,
+                      prefixIcon: Icons.work_outline,
                     ),
-                    const SizedBox(height: 15),
-                    TextFormField(
-                      controller: _emailController,
-                      decoration: const InputDecoration(
-                        labelText: "Email",
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
-                      readOnly: true,
+                    _buildReadOnlyField(
+                      label: "Email",
+                      value: _emailController.text,
+                      prefixIcon: Icons.email_outlined,
                     ),
-                    const SizedBox(height: 15),
 
                     // DOB
-                    GestureDetector(
+                    _buildReadOnlyField(
+                      label: "Date Of Birth",
+                      value: _selectedDate == null
+                          ? ''
+                          : "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}",
+                      suffixIcon: Icons.calendar_today,
                       onTap: () => _pickDOB(context),
-                      child: AbsorbPointer(
-                        child: TextField(
-                          decoration: InputDecoration(
-                            labelText: _selectedDate == null
-                                ? "Date Of Birth"
-                                : "${_selectedDate!.year}-${_selectedDate!.month}-${_selectedDate!.day}",
-                            suffixIcon: const Icon(Icons.calendar_today),
-                          ),
-                        ),
-                      ),
                     ),
-                    const SizedBox(height: 15),
 
                     // Phone + OTP
                     Row(
@@ -470,21 +478,12 @@ class _FirstTimeProfileSetupScreenState
                     const SizedBox(height: 15),
 
                     // ID Proof
-                    GestureDetector(
+                    _buildReadOnlyField(
+                      label: "ID Proof",
+                      value: _profilePhoto2Name ?? '',
+                      prefixIcon: Icons.insert_drive_file_outlined,
+                      suffixIcon: Icons.upload_file,
                       onTap: _pickFileForProfile2,
-                      child: AbsorbPointer(
-                        child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: "ID Proof",
-                            prefixIcon: Icon(Icons.insert_drive_file_outlined),
-                            suffixIcon: Icon(Icons.upload_file),
-                          ),
-                          controller: TextEditingController(
-                            text: _profilePhoto2Name ?? "",
-                          ),
-                          readOnly: true,
-                        ),
-                      ),
                     ),
                     const SizedBox(height: 30),
 
