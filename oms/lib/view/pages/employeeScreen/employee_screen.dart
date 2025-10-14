@@ -323,7 +323,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                 }
               },
               tooltip: 'Add Employee',
-              child: const Icon(Icons.add),
+              child: const Icon(Icons.add, color: Colors.white),
             )
           : null,
       body: isLoading

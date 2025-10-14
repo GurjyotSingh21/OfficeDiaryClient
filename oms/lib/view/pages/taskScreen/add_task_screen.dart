@@ -320,10 +320,18 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final FocusNode _titleFocusNode = FocusNode();
   final FocusNode _descFocusNode = FocusNode();
 
+  Employee? _selectedEmployee;
+  String? _selectedPriority;
+  DateTime? _selectedDeadline;
+
   @override
   void initState() {
     super.initState();
     context.read<TaskFormBloc>().add(LoadEmployeesEvent());
+
+    _selectedEmployee = null;
+    _selectedPriority = null;
+    _selectedDeadline = null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _titleFocusNode.unfocus();
       _descFocusNode.unfocus();
@@ -340,6 +348,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     );
     if (picked != null) {
       context.read<TaskFormBloc>().add(UpdateDeadlineEvent(picked));
+      _selectedDeadline = picked;
     }
   }
 
@@ -361,6 +370,11 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         _titleController.clear();
         _descController.clear();
         context.read<TaskFormBloc>().add(LoadEmployeesEvent());
+      });
+      setState(() {
+        _selectedEmployee = null;
+        _selectedPriority = null;
+        _selectedDeadline = null;
       });
     }
   }
@@ -449,12 +463,10 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     child: AbsorbPointer(
                       child: TextField(
                         decoration: InputDecoration(
-                          labelText: state.deadline == null
+                          labelText: _selectedDeadline == null
                               ? "Deadline"
-                              : "${state.deadline!.day}/${state.deadline!.month}/${state.deadline!.year}",
-                          hintText: state.deadline == null
-                              ? "Select Date"
-                              : "${state.deadline!.day}/${state.deadline!.month}/${state.deadline!.year}",
+                              : "${_selectedDeadline!.day}/${_selectedDeadline!.month}/${_selectedDeadline!.year}",
+                          hintText: "Select Date",
                           suffixIcon: const Icon(Icons.calendar_today),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -463,11 +475,12 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 16),
 
                   DropdownSearch<Employee>(
                     items: (f, p) => state.employees,
-                    selectedItem: state.employee,
+                    selectedItem: _selectedEmployee,
                     itemAsString: (e) => e.name,
                     compareFn: (a, b) => a.id == b.id,
                     popupProps: const PopupProps.menu(
@@ -487,15 +500,19 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         ),
                       ),
                     ),
-                    onChanged: (val) => context.read<TaskFormBloc>().add(
-                      UpdateEmployeeEvent(val!),
-                    ),
+                    onChanged: (val) {
+                      setState(() => _selectedEmployee = val);
+                      context.read<TaskFormBloc>().add(
+                        UpdateEmployeeEvent(val!),
+                      );
+                    },
                   ),
+
                   const SizedBox(height: 16),
 
                   DropdownSearch<String>(
                     items: (f, p) => ["High", "Medium", "Low"],
-                    selectedItem: state.priority,
+                    selectedItem: _selectedPriority,
                     popupProps: const PopupProps.menu(fit: FlexFit.loose),
                     decoratorProps: DropDownDecoratorProps(
                       decoration: InputDecoration(
@@ -505,10 +522,14 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         ),
                       ),
                     ),
-                    onChanged: (val) => context.read<TaskFormBloc>().add(
-                      UpdatePriorityEvent(val!),
-                    ),
+                    onChanged: (val) {
+                      setState(() => _selectedPriority = val);
+                      context.read<TaskFormBloc>().add(
+                        UpdatePriorityEvent(val!),
+                      );
+                    },
                   ),
+
                   const SizedBox(height: 24),
 
                   Row(

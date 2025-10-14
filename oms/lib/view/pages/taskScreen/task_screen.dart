@@ -185,7 +185,7 @@ class _TaskScreenState extends State<TaskScreen> {
           : FloatingActionButton(
               onPressed: () => context.goNamed(AppPath.addTask),
               tooltip: 'Create Task',
-              child: const Icon(Icons.add),
+              child: const Icon(Icons.add, color: Colors.white),
             ),
       body: BlocConsumer<TaskBloc, TaskState>(
         listener: (context, state) {
@@ -681,7 +681,12 @@ class _TaskScreenState extends State<TaskScreen> {
                                             ),
                                             onPressed: () =>
                                                 Navigator.pop(context, true),
-                                            child: const Text("Delete"),
+                                            child: const Text(
+                                              "Delete",
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                              ),
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -689,7 +694,9 @@ class _TaskScreenState extends State<TaskScreen> {
 
                                     if (confirm == true) {
                                       context.read<TaskBloc>().add(
-                                        DeleteTaskEvent(taskId: taskId),
+                                        DeleteTaskEvent(
+                                          taskId: taskId.toString(),
+                                        ),
                                       );
                                     }
                                   } else {
