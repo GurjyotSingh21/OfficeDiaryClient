@@ -87,6 +87,52 @@ class AuthService {
     }
   }
 
+  ///Forgot password Send OTP
+  static Future<Map<String, dynamic>> sendOtp(String identifier) async {
+    final url = Uri.parse("$baseUrl/api/auth/send-forgot-otp");
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'identifier': identifier}),
+    );
+    final data = jsonDecode(response.body);
+    print("Data response: $data");
+    return {'status': response.statusCode, 'data': data};
+  }
+
+  /// Forgot Password Verify OTP
+  static Future<Map<String, dynamic>> verifyOtp(
+    String identifier,
+    String otp,
+  ) async {
+    final url = Uri.parse("$baseUrl/api/auth/verify-forgot-otp");
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'identifier': identifier, 'otp': otp}),
+    );
+
+    final data = jsonDecode(response.body);
+    return {'status': response.statusCode, 'data': data};
+  }
+
+  /// Forgot Password Reset Password
+  static Future<Map<String, dynamic>> resetPassword(
+    String identifier,
+    String newPassword,
+  ) async {
+    final url = Uri.parse("$baseUrl/api/auth/reset-password");
+    final response = await http.patch(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'identifier': identifier, 'newPassword': newPassword}),
+    );
+
+    final data = jsonDecode(response.body);
+    print("Reset-pass Response: $data");
+    return {'status': response.statusCode, 'data': data};
+  }
+
   Future<String?> changePassword({
     required String oldPassword,
     required String newPassword,

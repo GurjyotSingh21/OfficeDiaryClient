@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/theme/theme_bloc.dart';
 import 'package:oms/blocs/attendance/attendance_bloc.dart';
@@ -9,6 +10,8 @@ import 'package:oms/blocs/leave/leave_bloc.dart';
 import 'package:oms/blocs/profile_setup/profile_setup_bloc.dart';
 import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
 import 'package:oms/blocs/task/task_bloc.dart';
+import 'blocs/employee/employee_bloc.dart';
+import 'blocs/create_employee/create_employee_bloc.dart';
 import 'package:oms/blocs/task_form/task_form_bloc.dart';
 import 'package:oms/blocs/employee_name_cache/employee_name_cache_bloc.dart';
 import 'package:oms/controllers/services/employee_list_service.dart';
@@ -59,6 +62,14 @@ class MyApp extends StatelessWidget {
         ),
         BlocProvider<TaskFormBloc>(
           create: (context) => TaskFormBloc()..add(LoadEmployeesEvent()),
+        ),
+        BlocProvider<EmployeeBloc>(
+          create: (context) =>
+              EmployeeBloc(employeeService: EmployeeListService()),
+        ),
+        BlocProvider<CreateEmployeeBloc>(
+          create: (context) =>
+              CreateEmployeeBloc(storage: const FlutterSecureStorage()),
         ),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(

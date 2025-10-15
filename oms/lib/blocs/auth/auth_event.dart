@@ -1,6 +1,10 @@
 part of 'auth_bloc.dart';
 
-abstract class AuthEvent {}
+abstract class AuthEvent extends Equatable {
+  const AuthEvent();
+  @override
+  List<Object?> get props => [];
+}
 
 class AuthInit extends AuthEvent {}
 
@@ -47,4 +51,24 @@ class ResetRequiredDetected extends AuthEvent {
 
   @override
   List<Object?> get props => [email, currentPassword];
+}
+
+class ForgotPasswordIdentifierSubmitted extends AuthEvent {
+  final String identifier;
+  ForgotPasswordIdentifierSubmitted(this.identifier);
+}
+
+class ForgotPasswordOtpSubmitted extends AuthEvent {
+  final String identifier;
+  final String otp;
+  ForgotPasswordOtpSubmitted(this.identifier, this.otp);
+}
+
+class ForgotPasswordNewPasswordSubmitted extends AuthEvent {
+  final String identifier;
+  final String newPassword;
+  ForgotPasswordNewPasswordSubmitted({
+    required this.identifier,
+    required this.newPassword,
+  });
 }
