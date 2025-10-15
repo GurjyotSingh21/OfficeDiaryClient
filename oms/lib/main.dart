@@ -23,8 +23,15 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  dynamic _router;
 
   @override
   Widget build(BuildContext context) {
@@ -61,22 +68,26 @@ class MyApp extends StatelessWidget {
           create: (context) => TaskFormBloc()..add(LoadEmployeesEvent()),
         ),
       ],
-      child: BlocBuilder<ThemeBloc, ThemeState>(
-        builder: (context, themeState) {
-          final authBloc = context.read<AuthBloc>();
+      child: Builder(
+        builder: (context) {
+          _router ??= AppGoRouter.getRouter(context.read<AuthBloc>());
 
-          ThemeMode themeMode = ThemeMode.system;
-          if (themeState is ThemeLoaded) {
-            themeMode = themeState.themeMode;
-          }
+          return BlocBuilder<ThemeBloc, ThemeState>(
+            builder: (context, themeState) {
+              ThemeMode themeMode = ThemeMode.system;
+              if (themeState is ThemeLoaded) {
+                themeMode = themeState.themeMode;
+              }
 
-          return MaterialApp.router(
-            title: 'OMS',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: themeMode,
-            routerConfig: AppGoRouter.getRouter(authBloc),
+              return MaterialApp.router(
+                title: 'OMS',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: themeMode,
+                routerConfig: _router,
+              );
+            },
           );
         },
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/theme/theme_bloc.dart';
 
 class ThemeSelectorPage extends StatefulWidget {
   final String currentThemeName;
@@ -24,7 +25,7 @@ class _ThemeSelectorPageState extends State<ThemeSelectorPage> {
 
   void _selectTheme(ThemeMode mode) {
     setState(() => _selectedThemeMode = mode);
-    context.pop(mode); // send back selected theme
+    context.read<ThemeBloc>().add(ChangeTheme(themeMode: mode));
   }
 
   @override
