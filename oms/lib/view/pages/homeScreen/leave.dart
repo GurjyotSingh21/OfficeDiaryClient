@@ -7,8 +7,15 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:oms/controllers/services/leave_service.dart';
 
-class LeavePage extends StatelessWidget {
+class LeavePage extends StatefulWidget {
   const LeavePage({super.key});
+
+  @override
+  State<LeavePage> createState() => _LeavePageState();
+}
+
+class _LeavePageState extends State<LeavePage> {
+  String _selectedStatus = 'All'; // Default filter value
 
   @override
   Widget build(BuildContext context) {
@@ -26,8 +33,15 @@ class LeavePage extends StatelessWidget {
         title: BlocBuilder<LeaveBloc, LeaveState>(
           builder: (context, state) {
             if (state is LeaveLoaded) {
+              final filteredLeaves = state.leaves
+                  .where(
+                    (leave) =>
+                        _selectedStatus == 'All' ||
+                        leave.status == _selectedStatus,
+                  )
+                  .toList();
               return Text(
-                "Leave (${state.leaves.length})",
+                "Leave (${filteredLeaves.length})",
                 style: const TextStyle(fontWeight: FontWeight.w600),
               );
             }
@@ -35,13 +49,58 @@ class LeavePage extends StatelessWidget {
           },
         ),
         centerTitle: true,
+        actions: [
+          Stack(
+            children: [
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.filter_list),
+                onSelected: (value) {
+                  setState(() {
+                    _selectedStatus = value;
+                  });
+                },
+                itemBuilder: (context) => [
+                  const PopupMenuItem(value: 'All', child: Text('All')),
+                  const PopupMenuItem(value: 'pending', child: Text('Pending')),
+                  const PopupMenuItem(
+                    value: 'approved',
+                    child: Text('Approved'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'rejected',
+                    child: Text('Rejected'),
+                  ),
+                ],
+              ),
+              if (_selectedStatus != 'All')
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
       body: BlocBuilder<LeaveBloc, LeaveState>(
         builder: (context, state) {
           if (state is LeaveLoading) {
             return const Center(child: CircularProgressIndicator());
           } else if (state is LeaveLoaded) {
-            final leaves = state.leaves;
+            final leaves = state.leaves
+                .where(
+                  (leave) =>
+                      _selectedStatus == 'All' ||
+                      leave.status == _selectedStatus,
+                )
+                .toList();
 
             if (leaves.isEmpty) {
               return const Center(child: Text("No leave requests available"));
