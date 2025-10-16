@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/controllers/services/profile_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,8 +35,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         ),
       );
     });
+    // Forgot Password Events
+    on<ForgotPasswordIdentifierSubmitted>(_onForgotPasswordIdentifierSubmitted);
+    on<ForgotPasswordOtpSubmitted>(_onForgotPasswordOtpSubmitted);
+    on<ForgotPasswordNewPasswordSubmitted>(
+      _onForgotPasswordNewPasswordSubmitted,
+    );
 
-    // Trigger init
+    // Initialize Auth State
     add(AuthInit());
   }
 
@@ -108,6 +116,74 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } catch (e) {
       emit(AuthError(message: e.toString()));
+    }
+  }
+
+  // FORGOT PASSWORD - STEP 1: Send OTP
+  Future<void> _onForgotPasswordIdentifierSubmitted(
+    ForgotPasswordIdentifierSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(ForgotPasswordLoading());
+    try {
+      final result = await AuthService.sendOtp(event.identifier);
+      final status = result['status'];
+      final data = result['data'];
+
+      if (status == 200) {
+        emit(ForgotPasswordIdentifierSent());
+      } else {
+        emit(ForgotPasswordFailure(data['message'] ?? 'Failed to send OTP'));
+      }
+    } catch (e) {
+      emit(ForgotPasswordFailure('Error: $e'));
+    }
+  }
+
+  // FORGOT PASSWORD - STEP 2: Verify OTP
+  Future<void> _onForgotPasswordOtpSubmitted(
+    ForgotPasswordOtpSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(ForgotPasswordLoading());
+    try {
+      final result = await AuthService.verifyOtp(event.identifier, event.otp);
+      final status = result['status'];
+      final data = result['data'];
+
+      if (status == 200) {
+        emit(ForgotPasswordOtpVerified());
+      } else {
+        emit(ForgotPasswordFailure(data['message'] ?? 'Invalid OTP'));
+      }
+    } catch (e) {
+      emit(ForgotPasswordFailure('Error: $e'));
+    }
+  }
+
+  // FORGOT PASSWORD - STEP 3: Reset Password
+  Future<void> _onForgotPasswordNewPasswordSubmitted(
+    ForgotPasswordNewPasswordSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(ForgotPasswordLoading());
+    try {
+      final result = await AuthService.resetPassword(
+        event.identifier,
+        event.newPassword,
+      );
+      final status = result['status'];
+      final data = result['data'];
+
+      if (status == 200) {
+        emit(ForgotPasswordResetSuccess());
+      } else {
+        emit(
+          ForgotPasswordFailure(data['message'] ?? 'Failed to reset password'),
+        );
+      }
+    } catch (e) {
+      emit(ForgotPasswordFailure('Error: $e'));
     }
   }
 

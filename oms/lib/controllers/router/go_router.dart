@@ -18,6 +18,7 @@ import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
 import 'package:oms/view/pages/auth/first_password_reset_page.dart';
 import 'package:oms/view/pages/auth/first_time_profile_setup.dart';
+import 'package:oms/view/pages/auth/forgot_password_screen.dart';
 import 'package:oms/view/pages/employeeScreen/create_employee_screen.dart';
 import 'package:oms/view/pages/homeScreen/break.dart';
 import 'package:oms/view/pages/homeScreen/clockOut.dart';
@@ -295,7 +296,8 @@ class AppGoRouter {
       }
 
       if (authState is Unauthenticated) {
-        return isOnLogin ? null : AppPath.auth;
+        final isOnForgotPassword = currentPath == AppPath.forgotPassword;
+        return (isOnLogin || isOnForgotPassword) ? null : AppPath.auth;
       }
 
       if (authState is Authenticated) {
@@ -345,6 +347,12 @@ class AppGoRouter {
         name: PathName.auth,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AuthInstance(),
+      ),
+      GoRoute(
+        path: AppPath.forgotPassword,
+        name: PathName.forgotPassword,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ForgotPasswordScreen(),
       ),
 
       GoRoute(

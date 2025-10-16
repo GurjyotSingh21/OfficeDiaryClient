@@ -1,6 +1,6 @@
 part of 'auth_bloc.dart';
 
-abstract class AuthState {
+abstract class AuthState extends Equatable {
   bool get isLoggedIn => this is Authenticated;
 
   String? get userRole =>
@@ -11,6 +11,9 @@ abstract class AuthState {
 
   bool get isProfileSetupDone =>
       this is Authenticated ? (this as Authenticated).isProfileSetupDone : true;
+
+  @override
+  List<Object?> get props => [];
 }
 
 class AuthInitial extends AuthState {}
@@ -52,3 +55,16 @@ class PasswordResetRequired extends AuthState {
   @override
   List<Object?> get props => [email, currentPassword];
 }
+
+class ForgotPasswordLoading extends AuthState {}
+
+class ForgotPasswordFailure extends AuthState {
+  final String message;
+  ForgotPasswordFailure(this.message);
+}
+
+class ForgotPasswordIdentifierSent extends AuthState {}
+
+class ForgotPasswordOtpVerified extends AuthState {}
+
+class ForgotPasswordResetSuccess extends AuthState {}

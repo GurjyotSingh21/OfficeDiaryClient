@@ -102,7 +102,13 @@ class _LeaveSummaryViewState extends State<LeaveSummaryView> {
                     padding: const EdgeInsets.only(top: 8.0),
                     child: GestureDetector(
                       onTap: () {
-                        context.goNamed(AppPath.empApplyLeaveForm);
+                        widget.availableLeave > 0
+                            ? context.goNamed(AppPath.empApplyLeaveForm)
+                            : ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("No Available leaves left"),
+                                ),
+                              );
                       },
                       child: const Tooltip(
                         message: 'Apply for Leave',
@@ -171,7 +177,7 @@ class _LeaveSummaryViewState extends State<LeaveSummaryView> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "Period 1 Jan 2025 - 30 Dec 2025",
+                    "Period January 1st - December 31st",
                     style: TextStyle(
                       fontSize: 12,
                       color: Theme.of(context).textTheme.bodyMedium!.color,
