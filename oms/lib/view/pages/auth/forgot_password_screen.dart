@@ -17,6 +17,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _otpController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _identifierFocusNode = FocusNode();
+  final _otpFocusNode = FocusNode();
+  final _passFocusNode = FocusNode();
+  final _confirmPassFocusNode = FocusNode();
 
   bool _identifierVerified = false;
   bool _otpVerified = false;
@@ -46,6 +50,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     _otpController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _identifierFocusNode.dispose();
+    _otpFocusNode.dispose();
+    _confirmPassFocusNode.dispose();
+    _passFocusNode.dispose();
     super.dispose();
   }
 
@@ -113,12 +121,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: TextField(
+                        child: TextFormField(
                           controller: _identifierController,
+                          focusNode: _identifierFocusNode,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                           decoration: const InputDecoration(
                             labelText: 'Enter Email or Phone Number',
                             border: OutlineInputBorder(),
                           ),
+                          readOnly: _otpVerified,
+                          onTapOutside: (_) => FocusScope.of(context).unfocus(),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -148,7 +160,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ),
                         ),
                         child: Text(
-                          _secondsRemaining > 0
+                          _otpVerified
+                              ? "✅ Verified"
+                              : _secondsRemaining > 0
                               ? "Resend in $_secondsRemaining s"
                               : "Get OTP",
                         ),
@@ -158,16 +172,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   const SizedBox(height: 16),
 
                   // OTP + Validate
-                  if (_identifierVerified) ...[
+                  if (!_otpVerified && _identifierVerified) ...[
                     Row(
                       children: [
                         Expanded(
-                          child: TextField(
+                          child: TextFormField(
                             controller: _otpController,
+                            focusNode: _otpFocusNode,
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
                             decoration: const InputDecoration(
                               labelText: 'Enter OTP',
                               border: OutlineInputBorder(),
                             ),
+                            onTapOutside: (_) =>
+                                FocusScope.of(context).unfocus(),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -206,8 +225,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
                   // New Password Fields
                   if (_otpVerified) ...[
-                    TextField(
+                    TextFormField(
                       controller: _passwordController,
+                      focusNode: _passFocusNode,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
                         labelText: "New Password",
@@ -223,26 +244,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _confirmPasswordController,
-                      obscureText: _obscureConfirmPassword,
-                      decoration: InputDecoration(
-                        labelText: "Confirm New Password",
-                        border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscureConfirmPassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                          onPressed: () => setState(
-                            () => _obscureConfirmPassword =
-                                !_obscureConfirmPassword,
-                          ),
-                        ),
-                      ),
+                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
                     ),
                     const SizedBox(height: 8),
 
@@ -264,6 +266,50 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         }
                       },
                     ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _confirmPasswordController,
+                      focusNode: _confirmPassFocusNode,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      obscureText: _obscureConfirmPassword,
+                      decoration: InputDecoration(
+                        labelText: "Confirm New Password",
+                        border: const OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureConfirmPassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                          ),
+                          onPressed: () => setState(
+                            () => _obscureConfirmPassword =
+                                !_obscureConfirmPassword,
+                          ),
+                        ),
+                      ),
+                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Password Match Indicator
+                    Builder(
+                      builder: (_) {
+                        final pass = _confirmPasswordController.text;
+                        if (pass.isEmpty) return const SizedBox();
+                        if (pass == _passwordController.text) {
+                          return const Text(
+                            "✅ Passwords Match",
+                            style: TextStyle(color: Colors.green),
+                          );
+                        } else {
+                          return const Text(
+                            "⚠️ Confirm New Password must be same as New Password",
+                            style: TextStyle(color: Colors.orange),
+                          );
+                        }
+                      },
+                    ),
+
                     const SizedBox(height: 24),
 
                     SizedBox(

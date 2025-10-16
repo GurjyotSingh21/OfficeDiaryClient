@@ -285,6 +285,21 @@ class _LoginFormState extends State<_LoginForm> {
                 ),
               ),
               const SizedBox(height: 10),
+              Row(
+                children: [
+                  Spacer(),
+                  Spacer(),
+                  GestureDetector(
+                    onTap: () {
+                      context.goNamed(PathName.forgotPassword);
+                    },
+                    child: Text(
+                      "Forgot Password?",
+                      style: TextStyle(color: Colors.blue),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

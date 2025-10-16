@@ -119,7 +119,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  /// 🔹 FORGOT PASSWORD - STEP 1: Send OTP
+  // FORGOT PASSWORD - STEP 1: Send OTP
   Future<void> _onForgotPasswordIdentifierSubmitted(
     ForgotPasswordIdentifierSubmitted event,
     Emitter<AuthState> emit,
@@ -140,7 +140,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  /// 🔹 FORGOT PASSWORD - STEP 2: Verify OTP
+  // FORGOT PASSWORD - STEP 2: Verify OTP
   Future<void> _onForgotPasswordOtpSubmitted(
     ForgotPasswordOtpSubmitted event,
     Emitter<AuthState> emit,
@@ -161,7 +161,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  /// 🔹 FORGOT PASSWORD - STEP 3: Reset Password
+  // FORGOT PASSWORD - STEP 3: Reset Password
   Future<void> _onForgotPasswordNewPasswordSubmitted(
     ForgotPasswordNewPasswordSubmitted event,
     Emitter<AuthState> emit,
