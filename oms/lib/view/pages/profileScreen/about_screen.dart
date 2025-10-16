@@ -50,7 +50,7 @@ class _AboutPrimeDeskScreenState extends State<AboutPrimeDeskScreen> {
             child: Image.asset(
               theme.brightness == Brightness.light
                   ? "assets/logos/about_primedesk_logo.png"
-                  : "assets/logos/primedesk_logo.png",
+                  : "assets/logos/officedairy_logo.png",
               width: 80,
               height: 80,
             ),

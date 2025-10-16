@@ -24,7 +24,7 @@ class UserEmployeeScreen extends StatelessWidget {
               leading: Padding(
                 padding: const EdgeInsets.only(left: 12),
                 child: Image.asset(
-                  "assets/logos/primedesk_logo.png",
+                  "assets/logos/officedairy_logo.png",
                   fit: BoxFit.contain,
                 ),
               ),
