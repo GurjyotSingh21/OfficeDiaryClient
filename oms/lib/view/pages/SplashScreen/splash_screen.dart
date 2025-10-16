@@ -56,7 +56,7 @@
 
 //                   // App name
 //                   Text(
-//                     "PrimeDesk",
+//                     "Office Dairy",
 //                     style: TextStyle(
 //                       fontSize: 22,
 //                       fontWeight: FontWeight.bold,
@@ -107,7 +107,7 @@ class SplashScreen extends StatelessWidget {
                   Image.asset('assets/logos/primedesk_logo.png', height: 90),
                   const SizedBox(height: 16),
                   const Text(
-                    "PrimeDesk",
+                    "Office Dairy",
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,

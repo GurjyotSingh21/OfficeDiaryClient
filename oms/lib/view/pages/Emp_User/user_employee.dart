@@ -29,7 +29,7 @@ class UserEmployeeScreen extends StatelessWidget {
                 ),
               ),
               title: const Text(
-                'PrimeDesk',
+                'Office Dairy',
                 style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
               ),
               centerTitle: true,

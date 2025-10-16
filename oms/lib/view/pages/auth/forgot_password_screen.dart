@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
+import 'package:oms/view/pages/auth/password_validator.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -13,374 +14,390 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  final _identifierController = TextEditingController();
-  final _otpController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-  final _identifierFocusNode = FocusNode();
-  final _otpFocusNode = FocusNode();
-  final _passFocusNode = FocusNode();
-  final _confirmPassFocusNode = FocusNode();
+  late final TextEditingController _identifierController;
+  late final TextEditingController _otpController;
+  late final TextEditingController _passwordController;
+  late final TextEditingController _confirmPasswordController;
+  late final FocusNode _identifierFocusNode;
+  late final FocusNode _otpFocusNode;
+  late final FocusNode _passFocusNode;
+  late final FocusNode _confirmPassFocusNode;
 
   bool _identifierVerified = false;
   bool _otpVerified = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-
-  // OTP Timer
   int _secondsRemaining = 0;
   Timer? _timer;
+  late final PasswordValidator _passwordValidator;
 
-  void _startResendTimer() {
-    setState(() => _secondsRemaining = 60);
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsRemaining > 0) {
-        setState(() => _secondsRemaining--);
-      } else {
-        _timer?.cancel();
-      }
-    });
+  static const _otpResendDuration = Duration(seconds: 60);
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeControllers();
+    _passwordValidator = PasswordValidator(
+      controller: _passwordController,
+      onValidationChanged: _onPasswordValidationChanged,
+    );
+  }
+
+  void _initializeControllers() {
+    _identifierController = TextEditingController();
+    _otpController = TextEditingController();
+    _passwordController = TextEditingController();
+    _confirmPasswordController = TextEditingController();
+    _identifierFocusNode = FocusNode();
+    _otpFocusNode = FocusNode();
+    _passFocusNode = FocusNode();
+    _confirmPassFocusNode = FocusNode();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _identifierController.dispose();
-    _otpController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    _identifierFocusNode.dispose();
-    _otpFocusNode.dispose();
-    _confirmPassFocusNode.dispose();
-    _passFocusNode.dispose();
+    _passwordValidator.dispose();
+    [_identifierController, _otpController, _passwordController, _confirmPasswordController]
+        .forEach((controller) => controller.dispose());
+    [_identifierFocusNode, _otpFocusNode, _passFocusNode, _confirmPassFocusNode]
+        .forEach((focusNode) => focusNode.dispose());
     super.dispose();
   }
 
-  bool _isPasswordStrong(String password) {
-    final regex = RegExp(r'^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$');
-    return regex.hasMatch(password);
+  void _startResendTimer() {
+    setState(() => _secondsRemaining = _otpResendDuration.inSeconds);
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_secondsRemaining > 0) {
+        setState(() => _secondsRemaining--);
+      } else {
+        timer.cancel();
+      }
+    });
+  }
+
+  void _onPasswordValidationChanged(PasswordValidationState state) {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  bool _isPasswordStrong() => _passwordValidator.isValid;
+
+  bool _canRequestOtp() => !_identifierVerified && _secondsRemaining == 0;
+
+  bool _canValidateOtp() => _identifierVerified && !_otpVerified;
+
+  String _getOtpButtonText() {
+    if (_otpVerified) return "Verified";
+    if (_secondsRemaining > 0) return "Resend in $_secondsRemaining s";
+    return "Get OTP";
+  }
+
+  void _handleIdentifierSubmit() {
+    final identifier = _identifierController.text.trim();
+    if (identifier.isEmpty) {
+      _showErrorSnackBar("Please enter email or phone");
+      return;
+    }
+    context.read<AuthBloc>().add(ForgotPasswordIdentifierSubmitted(identifier));
+  }
+
+  void _handleOtpSubmit() {
+    final otp = _otpController.text.trim();
+    final identifier = _identifierController.text.trim();
+
+    if (otp.isEmpty) {
+      _showErrorSnackBar("Please enter OTP");
+      return;
+    }
+
+    context.read<AuthBloc>().add(ForgotPasswordOtpSubmitted(identifier, otp));
+  }
+
+  void _handlePasswordReset() {
+    final newPass = _passwordController.text.trim();
+    final confirmPass = _confirmPasswordController.text.trim();
+    final identifier = _identifierController.text.trim();
+
+    if (newPass.isEmpty || confirmPass.isEmpty) {
+      _showErrorSnackBar("Please fill all fields");
+      return;
+    }
+
+    if (newPass != confirmPass) {
+      _showErrorSnackBar("Passwords do not match");
+      return;
+    }
+
+    if (!_isPasswordStrong()) {
+      _showErrorSnackBar("Password does not meet requirements");
+      return;
+    }
+
+    context.read<AuthBloc>().add(
+          ForgotPasswordNewPasswordSubmitted(identifier: identifier, newPassword: newPass),
+        );
+  }
+
+  void _showErrorSnackBar(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AuthBloc, AuthState>(
-      listener: (context, state) {
-        if (state is ForgotPasswordFailure) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
-        }
+      listener: _handleStateChanges,
+      builder: (context, state) => Scaffold(
+        appBar: AppBar(
+          title: const Text("Forgot Password"),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => context.goNamed(PathName.auth),
+          ),
+        ),
+        body: _buildBody(state),
+      ),
+    );
+  }
 
-        if (state is ForgotPasswordIdentifierSent) {
-          setState(() => _identifierVerified = true);
-          _startResendTimer();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("OTP sent successfully")),
-          );
-        }
+  void _handleStateChanges(BuildContext context, AuthState state) {
+    final messenger = ScaffoldMessenger.of(context);
 
-        if (state is ForgotPasswordOtpVerified) {
-          setState(() => _otpVerified = true);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("OTP verified successfully")),
-          );
-        }
+    switch (state.runtimeType) {
+      case ForgotPasswordFailure:
+        messenger.showSnackBar(SnackBar(content: Text((state as ForgotPasswordFailure).message)));
+        break;
+      case ForgotPasswordIdentifierSent:
+        setState(() => _identifierVerified = true);
+        _startResendTimer();
+        messenger.showSnackBar(const SnackBar(content: Text("OTP sent successfully")));
+        break;
+      case ForgotPasswordOtpVerified:
+        setState(() => _otpVerified = true);
+        messenger.showSnackBar(const SnackBar(content: Text("OTP verified successfully")));
+        break;
+      case ForgotPasswordResetSuccess:
+        messenger.showSnackBar(const SnackBar(content: Text("Password reset successful")));
+        context.goNamed(PathName.auth);
+        break;
+    }
+  }
 
-        if (state is ForgotPasswordResetSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Password reset successful")),
-          );
-          context.goNamed(PathName.auth);
-        }
-      },
-      builder: (context, state) {
-        final isLoading = state is ForgotPasswordLoading;
+  Widget _buildBody(AuthState state) {
+    final isLoading = state is ForgotPasswordLoading;
 
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text("Forgot Password"),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => context.goNamed(PathName.auth),
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Reset your password",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 24),
+            _buildIdentifierSection(isLoading),
+            const SizedBox(height: 16),
+            if (_canValidateOtp()) _buildOtpSection(isLoading),
+            if (_otpVerified) ...[
+              const SizedBox(height: 16),
+              _buildPasswordSection(isLoading),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIdentifierSection(bool isLoading) {
+    return Row(
+      children: [
+        Expanded(
+          child: TextFormField(
+            controller: _identifierController,
+            focusNode: _identifierFocusNode,
+            enabled: !_otpVerified,
+            decoration: const InputDecoration(
+              labelText: 'Enter Email or Phone Number',
+              border: OutlineInputBorder(),
+            ),
+            onTapOutside: (_) => FocusScope.of(context).unfocus(),
+          ),
+        ),
+        const SizedBox(width: 10),
+        ElevatedButton(
+          onPressed: isLoading || !_canRequestOtp() ? null : _handleIdentifierSubmit,
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          ),
+          child: Text(_getOtpButtonText()),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOtpSection(bool isLoading) {
+    return Row(
+      children: [
+        Expanded(
+          child: TextFormField(
+            controller: _otpController,
+            focusNode: _otpFocusNode,
+            decoration: const InputDecoration(
+              labelText: 'Enter OTP',
+              border: OutlineInputBorder(),
+            ),
+            onTapOutside: (_) => FocusScope.of(context).unfocus(),
+          ),
+        ),
+        const SizedBox(width: 10),
+        ElevatedButton(
+          onPressed: isLoading ? null : _handleOtpSubmit,
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          ),
+          child: const Text('Validate'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPasswordSection(bool isLoading) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildPasswordField(),
+        const SizedBox(height: 8),
+        _buildPasswordValidationChecklist(),
+        const SizedBox(height: 16),
+        _buildConfirmPasswordField(),
+        const SizedBox(height: 8),
+        _buildPasswordMatchIndicator(),
+        const SizedBox(height: 24),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: isLoading ? null : _handlePasswordReset,
+            child: isLoading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text(
+                    "Update Password",
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPasswordField() {
+    return TextFormField(
+      controller: _passwordController,
+      focusNode: _passFocusNode,
+      obscureText: _obscurePassword,
+      decoration: InputDecoration(
+        labelText: "New Password",
+        border: const OutlineInputBorder(),
+        suffixIcon: IconButton(
+          icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+        ),
+      ),
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+    );
+  }
+
+  Widget _buildPasswordValidationChecklist() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildValidationItem("At least 8 characters", _passwordValidator.hasMinLength),
+        _buildValidationItem("Contains uppercase letter", _passwordValidator.hasUppercase),
+        _buildValidationItem("Contains lowercase letter", _passwordValidator.hasLowercase),
+        _buildValidationItem("Contains a number", _passwordValidator.hasDigit),
+        _buildValidationItem("Contains a special character (@\$!%*?&)", _passwordValidator.hasSpecialChar),
+      ],
+    );
+  }
+
+  Widget _buildConfirmPasswordField() {
+    return TextFormField(
+      controller: _confirmPasswordController,
+      focusNode: _confirmPassFocusNode,
+      obscureText: _obscureConfirmPassword,
+      decoration: InputDecoration(
+        labelText: "Confirm New Password",
+        border: const OutlineInputBorder(),
+        suffixIcon: IconButton(
+          icon: Icon(_obscureConfirmPassword ? Icons.visibility_off : Icons.visibility),
+          onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+        ),
+      ),
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+    );
+  }
+
+  Widget _buildPasswordMatchIndicator() {
+    final confirmPass = _confirmPasswordController.text;
+    if (confirmPass.isEmpty) return const SizedBox();
+
+    final passwordsMatch = confirmPass == _passwordController.text;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Icon(
+            passwordsMatch ? Icons.check_circle : Icons.cancel,
+            color: passwordsMatch ? Colors.green : Colors.red,
+            size: 16,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            passwordsMatch ? "Passwords Match" : "Passwords do not match",
+            style: TextStyle(
+              color: passwordsMatch ? Colors.green : Colors.red,
+              fontSize: 14,
             ),
           ),
-          body: Padding(
-            padding: const EdgeInsets.all(24),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "Reset your password",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
 
-                  // Email + Get OTP
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _identifierController,
-                          focusNode: _identifierFocusNode,
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                          decoration: const InputDecoration(
-                            labelText: 'Enter Email or Phone Number',
-                            border: OutlineInputBorder(),
-                          ),
-                          readOnly: _otpVerified,
-                          onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      ElevatedButton(
-                        onPressed: isLoading || _secondsRemaining > 0
-                            ? null
-                            : () {
-                                final id = _identifierController.text.trim();
-                                if (id.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        "Please enter email or phone",
-                                      ),
-                                    ),
-                                  );
-                                  return;
-                                }
-                                context.read<AuthBloc>().add(
-                                  ForgotPasswordIdentifierSubmitted(id),
-                                );
-                              },
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 16,
-                          ),
-                        ),
-                        child: Text(
-                          _otpVerified
-                              ? "✅ Verified"
-                              : _secondsRemaining > 0
-                              ? "Resend in $_secondsRemaining s"
-                              : "Get OTP",
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // OTP + Validate
-                  if (!_otpVerified && _identifierVerified) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _otpController,
-                            focusNode: _otpFocusNode,
-                            autovalidateMode:
-                                AutovalidateMode.onUserInteraction,
-                            decoration: const InputDecoration(
-                              labelText: 'Enter OTP',
-                              border: OutlineInputBorder(),
-                            ),
-                            onTapOutside: (_) =>
-                                FocusScope.of(context).unfocus(),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        ElevatedButton(
-                          onPressed: isLoading
-                              ? null
-                              : () {
-                                  final otp = _otpController.text.trim();
-                                  final id = _identifierController.text.trim();
-
-                                  if (otp.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Please enter OTP"),
-                                      ),
-                                    );
-                                    return;
-                                  }
-
-                                  context.read<AuthBloc>().add(
-                                    ForgotPasswordOtpSubmitted(id, otp),
-                                  );
-                                },
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 16,
-                            ),
-                          ),
-                          child: const Text('Validate'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-
-                  // New Password Fields
-                  if (_otpVerified) ...[
-                    TextFormField(
-                      controller: _passwordController,
-                      focusNode: _passFocusNode,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      obscureText: _obscurePassword,
-                      decoration: InputDecoration(
-                        labelText: "New Password",
-                        border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
-                        ),
-                      ),
-                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Password Strength Indicator
-                    Builder(
-                      builder: (_) {
-                        final pass = _passwordController.text;
-                        if (pass.isEmpty) return const SizedBox();
-                        if (_isPasswordStrong(pass)) {
-                          return const Text(
-                            "✅ Strong password",
-                            style: TextStyle(color: Colors.green),
-                          );
-                        } else {
-                          return const Text(
-                            "⚠️ Must be 8+ chars, include uppercase, number & symbol",
-                            style: TextStyle(color: Colors.orange),
-                          );
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _confirmPasswordController,
-                      focusNode: _confirmPassFocusNode,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      obscureText: _obscureConfirmPassword,
-                      decoration: InputDecoration(
-                        labelText: "Confirm New Password",
-                        border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscureConfirmPassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                          onPressed: () => setState(
-                            () => _obscureConfirmPassword =
-                                !_obscureConfirmPassword,
-                          ),
-                        ),
-                      ),
-                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Password Match Indicator
-                    Builder(
-                      builder: (_) {
-                        final pass = _confirmPasswordController.text;
-                        if (pass.isEmpty) return const SizedBox();
-                        if (pass == _passwordController.text) {
-                          return const Text(
-                            "✅ Passwords Match",
-                            style: TextStyle(color: Colors.green),
-                          );
-                        } else {
-                          return const Text(
-                            "⚠️ Confirm New Password must be same as New Password",
-                            style: TextStyle(color: Colors.orange),
-                          );
-                        }
-                      },
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: isLoading
-                            ? null
-                            : () {
-                                final newPass = _passwordController.text.trim();
-                                final confirm = _confirmPasswordController.text
-                                    .trim();
-                                final id = _identifierController.text.trim();
-
-                                if (newPass.isEmpty || confirm.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text("Please fill all fields"),
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                if (newPass != confirm) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text("Passwords do not match"),
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                if (!_isPasswordStrong(newPass)) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        "Password too weak! Include uppercase, number, symbol",
-                                      ),
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                context.read<AuthBloc>().add(
-                                  ForgotPasswordNewPasswordSubmitted(
-                                    identifier: id,
-                                    newPassword: newPass,
-                                  ),
-                                );
-                              },
-                        child: isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text(
-                                "Update Password",
-                                style: TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+  Widget _buildValidationItem(String text, bool isValid) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Icon(
+            isValid ? Icons.check_circle : Icons.cancel,
+            color: isValid ? Colors.green : Colors.red,
+            size: 16,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: TextStyle(
+              color: isValid ? Colors.green : Colors.red,
+              fontSize: 14,
             ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
