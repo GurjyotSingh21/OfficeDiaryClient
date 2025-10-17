@@ -37,7 +37,17 @@ class _ClockOutPageState extends State<ClockOutPage> {
       appBar: AppBar(
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
-        title: const Text("Clock Out"),
+        title: BlocBuilder<AttendanceBloc, AttendanceState>(
+          builder: (context, state) {
+            if (state is AttendanceLoaded) {
+              return Text(
+                "Clock Out (${state.clockedOut.length})",
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              );
+            }
+            return const Text("Clock Out");
+          },
+        ),
         centerTitle: true,
         actions: [
           IconButton(
