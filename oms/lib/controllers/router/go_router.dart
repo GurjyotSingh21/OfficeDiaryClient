@@ -62,6 +62,7 @@ class AuthNotifier extends ChangeNotifier {
   bool get isLoggedIn => _isLoggedIn;
   String? get userRole => _userRole;
   Map<String, dynamic>? get user => _user;
+  String? get userId => _user?["id"]?.toString();
 
   AuthNotifier() {
     WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -11,6 +11,12 @@ abstract class AuthState extends Equatable {
 
   bool get isProfileSetupDone =>
       this is Authenticated ? (this as Authenticated).isProfileSetupDone : true;
+  String? get userId {
+    if (this case Authenticated(:final user)) {
+      return user?["id"]?.toString();
+    }
+    return null;
+  }
 
   @override
   List<Object?> get props => [];

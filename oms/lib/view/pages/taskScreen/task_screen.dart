@@ -7,6 +7,7 @@ import 'package:oms/blocs/employee_name_cache/employee_name_cache_bloc.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/view/widgets/task_status_card.dart';
 import 'package:oms/view/widgets/task_item_card.dart';
+import 'package:oms/view/widgets/daily_logs.dart';
 
 class TaskScreen extends StatefulWidget {
   const TaskScreen({super.key});
@@ -395,280 +396,324 @@ class _TaskScreenState extends State<TaskScreen> {
                         itemCount: taskList.length,
                         itemBuilder: (context, index) {
                           final task = taskList[index];
-
-                          return BlocBuilder<
-                            EmployeeNameCacheBloc,
-                            EmployeeNameCacheState
-                          >(
-                            builder: (context, empState) {
-                              final assignedById =
-                                  task['assigned_by'] ??
-                                  int.tryParse('${task['assigned_by']}') ??
-                                  0;
-                              final assignedToId =
-                                  task['assigned_to'] ??
-                                  int.tryParse('${task['assigned_to']}') ??
-                                  0;
-
-                              // Try to fetch from cache
-                              final assignedByName =
-                                  empState.names[assignedById];
-                              final assignedToName =
-                                  empState.names[assignedToId];
-
-                              // If any name missing → trigger background fetch
-                              if (assignedByName == null ||
-                                  assignedToName == null) {
-                                context.read<EmployeeNameCacheBloc>().add(
-                                  LoadEmployeeNames([
-                                    assignedById,
-                                    assignedToId,
-                                  ]),
+                          return TaskItemCard(
+                            title: task["title"] ?? "Untitled",
+                            description:
+                                task["description"] ?? task["desc"] ?? "",
+                            assignedById: task["assigned_by"],
+                            assignedBy: task["assigned_by_name"],
+                            assignedTo: task["assigned_to_name"],
+                            priority: task["priority"] ?? "N/A",
+                            dueDate: DateTime.tryParse(
+                              task["due_date"] ?? task["date"] ?? "",
+                            ),
+                            completedAt: DateTime.tryParse(
+                              task["completed_at"] ?? task["date"] ?? "",
+                            ),
+                            onMenuTap: () async {
+                              final role = authState.userRole;
+                              final taskId = task["id"] ?? task["taskId"];
+                              if (taskId == null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Task ID not found."),
+                                  ),
                                 );
+                                return;
                               }
 
-                              return TaskItemCard(
-                                title: task["title"] ?? "Untitled",
-                                description:
-                                    task["description"] ?? task["desc"] ?? "",
-                                assignedBy: assignedByName ?? "Loading...",
-                                assignedTo: assignedToName ?? "Loading...",
-                                priority: task["priority"] ?? "N/A",
-                                dueDate: DateTime.tryParse(
-                                  task["due_date"] ?? task["date"] ?? "",
-                                ),
-                                completedAt: DateTime.tryParse(
-                                  task["completed_at"] ?? task["date"] ?? "",
-                                ),
-                                onMenuTap: () async {
-                                  final role = authState.userRole;
-                                  final taskId = task["id"] ?? task["taskId"];
-                                  if (taskId == null) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Task ID not found."),
-                                      ),
-                                    );
-                                    return;
-                                  }
-
-                                  if (role != "admin" &&
-                                      task["status"] == "In-Progress") {
-                                    final action =
-                                        await showModalBottomSheet<String>(
-                                          context: context,
-                                          builder: (context) {
-                                            return SafeArea(
-                                              child: Wrap(
-                                                children: [
-                                                  ListTile(
-                                                    leading: const Icon(
-                                                      Icons.note_add,
-                                                    ),
-                                                    title: const Text(
-                                                      "Submit Daily Log",
-                                                    ),
-                                                    onTap: () => Navigator.pop(
-                                                      context,
-                                                      "log",
-                                                    ),
-                                                  ),
-                                                  ListTile(
-                                                    leading: const Icon(
-                                                      Icons.edit,
-                                                    ),
-                                                    title: const Text(
-                                                      "Update Task Status",
-                                                    ),
-                                                    onTap: () => Navigator.pop(
-                                                      context,
-                                                      "status",
-                                                    ),
-                                                  ),
-                                                  ListTile(
-                                                    leading: const Icon(
-                                                      Icons.close,
-                                                    ),
-                                                    title: const Text("Cancel"),
-                                                    onTap: () => Navigator.pop(
-                                                      context,
-                                                      null,
-                                                    ),
-                                                  ),
-                                                ],
+                              if (role != "admin" &&
+                                  task["status"] == "In-Progress") {
+                                final action =
+                                    await showModalBottomSheet<String>(
+                                      context: context,
+                                      builder: (context) {
+                                        return SafeArea(
+                                          child: Wrap(
+                                            children: [
+                                              ListTile(
+                                                leading: const Icon(
+                                                  Icons.note_add,
+                                                ),
+                                                title: const Text(
+                                                  "Submit Daily Log",
+                                                ),
+                                                onTap: () => Navigator.pop(
+                                                  context,
+                                                  "log",
+                                                ),
                                               ),
-                                            );
-                                          },
-                                        );
-
-                                    if (action == "log") {
-                                      final logController =
-                                          TextEditingController();
-                                      final logText = await showDialog<String>(
-                                        context: context,
-                                        builder: (context) {
-                                          return AlertDialog(
-                                            title: const Text(
-                                              "Submit Daily Log",
-                                            ),
-                                            content: TextField(
-                                              controller: logController,
-                                              maxLines: 3,
-                                              decoration: const InputDecoration(
-                                                hintText:
-                                                    "Enter what you worked on today...",
-                                                border: OutlineInputBorder(),
+                                              ListTile(
+                                                leading: const Icon(Icons.edit),
+                                                title: const Text(
+                                                  "Update Task Status",
+                                                ),
+                                                onTap: () => Navigator.pop(
+                                                  context,
+                                                  "status",
+                                                ),
                                               ),
-                                            ),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () => Navigator.pop(
+                                              ListTile(
+                                                leading: const Icon(
+                                                  Icons.close,
+                                                ),
+                                                title: const Text("Cancel"),
+                                                onTap: () => Navigator.pop(
                                                   context,
                                                   null,
                                                 ),
-                                                child: const Text("Cancel"),
-                                              ),
-                                              ElevatedButton(
-                                                onPressed: () => Navigator.pop(
-                                                  context,
-                                                  logController.text.trim(),
-                                                ),
-                                                child: const Text("Submit"),
                                               ),
                                             ],
-                                          );
-                                        },
-                                      );
-
-                                      if (logText != null &&
-                                          logText.isNotEmpty) {
-                                        context.read<TaskBloc>().add(
-                                          SubmitDailyLogEvent(
-                                            taskId: taskId.toString(),
-                                            log: logText,
                                           ),
                                         );
-                                      }
-                                    } else if (action == "status") {
-                                      const Map<String, String>
-                                      uiToBackendStatus = {
+                                      },
+                                    );
+
+                                if (action == "log") {
+                                  final logController = TextEditingController();
+
+                                  Map<String, dynamic>? result;
+
+                                  await showDialog<void>(
+                                    context: context,
+                                    builder: (context) {
+                                      return AlertDialog(
+                                        title: const Text("Submit Daily Log"),
+                                        content: LogDialogContent(
+                                          logController: logController,
+                                          onSubmit: (hours, taggedImages) {
+                                            Navigator.pop(
+                                              context,
+                                            ); // Close the dialog
+                                            result = {
+                                              "log": logController.text.trim(),
+                                              "hoursWorked": hours,
+                                              "images": taggedImages,
+                                            };
+                                          },
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context),
+                                            child: const Text("Cancel"),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  );
+
+                                  if (result != null &&
+                                      result!["log"].isNotEmpty) {
+                                    context.read<TaskBloc>().add(
+                                      SubmitDailyLogEvent(
+                                        taskId: taskId.toString(),
+                                        log: result!["log"],
+                                        hoursWorked: result!["hoursWorked"],
+                                        images: result!["images"],
+                                      ),
+                                    );
+                                  }
+                                } else if (action == "status") {
+                                  const Map<String, String> uiToBackendStatus =
+                                      {
                                         "To Do": "To-Do",
                                         "In Progress": "In-Progress",
                                         "Completed": "Completed",
                                       };
-                                      final currentBackendStatus =
-                                          uiToBackendStatus[status] ?? status;
-                                      final statuses = [
-                                        "To-Do",
-                                        "In-Progress",
-                                        "Completed",
-                                      ];
+                                  final currentBackendStatus =
+                                      uiToBackendStatus[status] ?? status;
+                                  final statuses = [
+                                    "To-Do",
+                                    "In-Progress",
+                                    "Completed",
+                                  ];
 
-                                      final newStatus =
-                                          await showDialog<String>(
-                                            context: context,
-                                            builder: (context) {
-                                              return SimpleDialog(
-                                                title: const Text(
-                                                  "Move task to",
+                                  final newStatus = await showDialog<String>(
+                                    context: context,
+                                    builder: (context) {
+                                      return SimpleDialog(
+                                        title: const Text("Move task to"),
+                                        children: statuses.map((s) {
+                                          final isCurrent =
+                                              s == currentBackendStatus;
+                                          return SimpleDialogOption(
+                                            onPressed: isCurrent
+                                                ? null
+                                                : () =>
+                                                      Navigator.pop(context, s),
+                                            child: Row(
+                                              children: [
+                                                Text(
+                                                  s,
+                                                  style: TextStyle(
+                                                    color: isCurrent
+                                                        ? Colors.grey
+                                                        : null,
+                                                    fontStyle: isCurrent
+                                                        ? FontStyle.italic
+                                                        : FontStyle.normal,
+                                                  ),
                                                 ),
-                                                children: statuses.map((s) {
-                                                  final isCurrent =
-                                                      s == currentBackendStatus;
-                                                  return SimpleDialogOption(
-                                                    onPressed: isCurrent
-                                                        ? null
-                                                        : () => Navigator.pop(
-                                                            context,
-                                                            s,
-                                                          ),
-                                                    child: Row(
-                                                      children: [
-                                                        Text(
-                                                          s,
-                                                          style: TextStyle(
-                                                            color: isCurrent
-                                                                ? Colors.grey
-                                                                : null,
-                                                            fontStyle: isCurrent
-                                                                ? FontStyle
-                                                                      .italic
-                                                                : FontStyle
-                                                                      .normal,
-                                                          ),
-                                                        ),
-                                                        if (isCurrent)
-                                                          const Padding(
-                                                            padding:
-                                                                EdgeInsets.only(
-                                                                  left: 8,
-                                                                ),
-                                                            child: Icon(
-                                                              Icons.check,
-                                                              size: 16,
-                                                              color:
-                                                                  Colors.grey,
-                                                            ),
-                                                          ),
-                                                      ],
+                                                if (isCurrent)
+                                                  const Padding(
+                                                    padding: EdgeInsets.only(
+                                                      left: 8,
                                                     ),
-                                                  );
-                                                }).toList(),
-                                              );
-                                            },
-                                          );
-
-                                      if (newStatus != null &&
-                                          newStatus != currentBackendStatus) {
-                                        if (newStatus == "Completed") {
-                                          final confirm = await showDialog<bool>(
-                                            context: context,
-                                            builder: (context) => AlertDialog(
-                                              title: const Text(
-                                                "Confirm Completion",
-                                              ),
-                                              content: const Text(
-                                                "Are you sure you want to mark this task as completed?",
-                                              ),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(
-                                                        context,
-                                                        false,
-                                                      ),
-                                                  child: const Text("Cancel"),
-                                                ),
-                                                ElevatedButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(
-                                                        context,
-                                                        true,
-                                                      ),
-                                                  child: const Text("Confirm"),
-                                                ),
+                                                    child: Icon(
+                                                      Icons.check,
+                                                      size: 16,
+                                                      color: Colors.grey,
+                                                    ),
+                                                  ),
                                               ],
                                             ),
                                           );
-                                          if (confirm != true) return;
-                                        }
+                                        }).toList(),
+                                      );
+                                    },
+                                  );
 
-                                        context.read<TaskBloc>().add(
-                                          UpdateTaskStatusEvent(
-                                            taskId: taskId,
-                                            newStatus: newStatus,
+                                  if (newStatus != null &&
+                                      newStatus != currentBackendStatus) {
+                                    if (newStatus == "Completed") {
+                                      final confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text(
+                                            "Confirm Completion",
+                                          ),
+                                          content: const Text(
+                                            "Are you sure you want to mark this task as completed?",
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(context, false),
+                                              child: const Text("Cancel"),
+                                            ),
+                                            ElevatedButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(context, true),
+                                              child: const Text("Confirm"),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (confirm != true) return;
+                                    }
+
+                                    context.read<TaskBloc>().add(
+                                      UpdateTaskStatusEvent(
+                                        taskId: taskId,
+                                        newStatus: newStatus,
+                                      ),
+                                    );
+                                  }
+                                }
+                              } else if (role == "admin") {
+                                // admin delete flow + update
+                                final confirm = await showDialog<bool>(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: const Text("Delete Task"),
+                                    content: const Text(
+                                      "Are you sure you want to delete this task?",
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.pop(context, false),
+                                        child: const Text("Cancel"),
+                                      ),
+                                      ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.red,
+                                        ),
+                                        onPressed: () =>
+                                            Navigator.pop(context, true),
+                                        child: const Text(
+                                          "Delete",
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+
+                                if (confirm == true) {
+                                  context.read<TaskBloc>().add(
+                                    DeleteTaskEvent(taskId: taskId.toString()),
+                                  );
+                                }
+                              } else {
+                                // non-admin, not-in-progress branch (same status update)
+                                const Map<String, String> uiToBackendStatus = {
+                                  "To Do": "To-Do",
+                                  "In Progress": "In-Progress",
+                                  "Completed": "Completed",
+                                };
+                                final currentBackendStatus =
+                                    uiToBackendStatus[status] ?? status;
+                                final statuses = [
+                                  "To-Do",
+                                  "In-Progress",
+                                  "Completed",
+                                ];
+
+                                final newStatus = await showDialog<String>(
+                                  context: context,
+                                  builder: (context) {
+                                    return SimpleDialog(
+                                      title: const Text("Move task to"),
+                                      children: statuses.map((s) {
+                                        final isCurrent =
+                                            s == currentBackendStatus;
+                                        return SimpleDialogOption(
+                                          onPressed: isCurrent
+                                              ? null
+                                              : () => Navigator.pop(context, s),
+                                          child: Row(
+                                            children: [
+                                              Text(
+                                                s,
+                                                style: TextStyle(
+                                                  color: isCurrent
+                                                      ? Colors.grey
+                                                      : null,
+                                                  fontStyle: isCurrent
+                                                      ? FontStyle.italic
+                                                      : FontStyle.normal,
+                                                ),
+                                              ),
+                                              if (isCurrent)
+                                                const Padding(
+                                                  padding: EdgeInsets.only(
+                                                    left: 8,
+                                                  ),
+                                                  child: Icon(
+                                                    Icons.check,
+                                                    size: 16,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                            ],
                                           ),
                                         );
-                                      }
-                                    }
-                                  } else if (role == "admin") {
-                                    // admin delete flow + update
+                                      }).toList(),
+                                    );
+                                  },
+                                );
+
+                                if (newStatus != null &&
+                                    newStatus != currentBackendStatus) {
+                                  if (newStatus == "Completed") {
                                     final confirm = await showDialog<bool>(
                                       context: context,
                                       builder: (context) => AlertDialog(
-                                        title: const Text("Delete Task"),
+                                        title: const Text("Confirm Completion"),
                                         content: const Text(
-                                          "Are you sure you want to delete this task?",
+                                          "Are you sure you want to mark this task as completed?",
                                         ),
                                         actions: [
                                           TextButton(
@@ -677,134 +722,23 @@ class _TaskScreenState extends State<TaskScreen> {
                                             child: const Text("Cancel"),
                                           ),
                                           ElevatedButton(
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Colors.red,
-                                            ),
                                             onPressed: () =>
                                                 Navigator.pop(context, true),
-                                            child: const Text(
-                                              "Delete",
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                              ),
-                                            ),
+                                            child: const Text("Confirm"),
                                           ),
                                         ],
                                       ),
                                     );
-
-                                    if (confirm == true) {
-                                      context.read<TaskBloc>().add(
-                                        DeleteTaskEvent(
-                                          taskId: taskId.toString(),
-                                        ),
-                                      );
-                                    }
-                                  } else {
-                                    // non-admin, not-in-progress branch (same status update)
-                                    const Map<String, String>
-                                    uiToBackendStatus = {
-                                      "To Do": "To-Do",
-                                      "In Progress": "In-Progress",
-                                      "Completed": "Completed",
-                                    };
-                                    final currentBackendStatus =
-                                        uiToBackendStatus[status] ?? status;
-                                    final statuses = [
-                                      "To-Do",
-                                      "In-Progress",
-                                      "Completed",
-                                    ];
-
-                                    final newStatus = await showDialog<String>(
-                                      context: context,
-                                      builder: (context) {
-                                        return SimpleDialog(
-                                          title: const Text("Move task to"),
-                                          children: statuses.map((s) {
-                                            final isCurrent =
-                                                s == currentBackendStatus;
-                                            return SimpleDialogOption(
-                                              onPressed: isCurrent
-                                                  ? null
-                                                  : () => Navigator.pop(
-                                                      context,
-                                                      s,
-                                                    ),
-                                              child: Row(
-                                                children: [
-                                                  Text(
-                                                    s,
-                                                    style: TextStyle(
-                                                      color: isCurrent
-                                                          ? Colors.grey
-                                                          : null,
-                                                      fontStyle: isCurrent
-                                                          ? FontStyle.italic
-                                                          : FontStyle.normal,
-                                                    ),
-                                                  ),
-                                                  if (isCurrent)
-                                                    const Padding(
-                                                      padding: EdgeInsets.only(
-                                                        left: 8,
-                                                      ),
-                                                      child: Icon(
-                                                        Icons.check,
-                                                        size: 16,
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                ],
-                                              ),
-                                            );
-                                          }).toList(),
-                                        );
-                                      },
-                                    );
-
-                                    if (newStatus != null &&
-                                        newStatus != currentBackendStatus) {
-                                      if (newStatus == "Completed") {
-                                        final confirm = await showDialog<bool>(
-                                          context: context,
-                                          builder: (context) => AlertDialog(
-                                            title: const Text(
-                                              "Confirm Completion",
-                                            ),
-                                            content: const Text(
-                                              "Are you sure you want to mark this task as completed?",
-                                            ),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () => Navigator.pop(
-                                                  context,
-                                                  false,
-                                                ),
-                                                child: const Text("Cancel"),
-                                              ),
-                                              ElevatedButton(
-                                                onPressed: () => Navigator.pop(
-                                                  context,
-                                                  true,
-                                                ),
-                                                child: const Text("Confirm"),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                        if (confirm != true) return;
-                                      }
-                                      context.read<TaskBloc>().add(
-                                        UpdateTaskStatusEvent(
-                                          taskId: taskId,
-                                          newStatus: newStatus,
-                                        ),
-                                      );
-                                    }
+                                    if (confirm != true) return;
                                   }
-                                },
-                              );
+                                  context.read<TaskBloc>().add(
+                                    UpdateTaskStatusEvent(
+                                      taskId: taskId,
+                                      newStatus: newStatus,
+                                    ),
+                                  );
+                                }
+                              }
                             },
                           );
                         },

@@ -145,12 +145,19 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     Emitter<TaskState> emit,
   ) async {
     emit(TaskActionInProgress());
+
     try {
-      final resp = await TaskService.submitDailyLog(event.taskId, event.log);
-      // resp should contain message etc.
+      final resp = await TaskService.submitDailyLog(
+        taskId: event.taskId.toString(),
+        log: event.log,
+        hoursWorked: event.hoursWorked,
+        imagesWithGPS: event.images ?? [],
+      );
+      print("Logs submit message: ${resp["message"]}");
       add(FetchTasksEvent());
       emit(TaskActionSuccess(resp["message"] ?? "Log submitted"));
     } catch (e) {
+      print("Failed log submition");
       add(FetchTasksEvent());
       emit(TaskError("Failed to submit log: $e"));
     }
