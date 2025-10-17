@@ -18,6 +18,39 @@ class _LeavePageState extends State<LeavePage> {
   String _selectedStatus = 'All'; // Default filter value
 
   @override
+  void initState() {
+    super.initState();
+    // Fetch leave data when the page is initialized
+    final authState = context.read<AuthBloc>().state;
+    String userId = '';
+    String email = '';
+
+    if (authState is Authenticated) {
+      final user = authState.user;
+      userId = user?['id'].toString() ?? '';
+      email = user?['email'] ?? '';
+    }
+
+    context.read<LeaveBloc>().add(FetchLeaveData(userId: userId, email: email));
+  }
+
+  // Handle pull-to-refresh
+  Future<void> _onRefresh(BuildContext context) async {
+    final authState = context.read<AuthBloc>().state;
+    String userId = '';
+    String email = '';
+
+    if (authState is Authenticated) {
+      final user = authState.user;
+      userId = user?['id'].toString() ?? '';
+      email = user?['email'] ?? '';
+    }
+
+    // Trigger FetchLeaveData event to refresh the leave data
+    context.read<LeaveBloc>().add(FetchLeaveData(userId: userId, email: email));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
@@ -106,54 +139,57 @@ class _LeavePageState extends State<LeavePage> {
               return const Center(child: Text("No leave requests available"));
             }
 
-            return ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: leaves.length,
-              itemBuilder: (context, index) {
-                final leave = leaves[index];
+            return RefreshIndicator(
+              onRefresh: () => _onRefresh(context),
+              child: ListView.builder(
+                padding: const EdgeInsets.all(12),
+                itemCount: leaves.length,
+                itemBuilder: (context, index) {
+                  final leave = leaves[index];
 
-                String formatDate(String? isoDate) {
-                  if (isoDate == null) return "-";
-                  try {
-                    final dt = DateTime.parse(isoDate).toLocal();
-                    return DateFormat('dd MMM yyyy').format(dt);
-                  } catch (_) {
-                    return isoDate;
-                  }
-                }
-
-                return LeaveCard(
-                  leaveId: leave.id,
-                  name: leave.userName,
-                  role: leave.role,
-                  profileImage: leave.profileImage,
-                  firstName: leave.userName.isNotEmpty
-                      ? leave.userName[0].toUpperCase()
-                      : "U",
-                  attachment: leave.documentPath,
-                  note: leave.reason,
-                  leaveType: leave.leaveType,
-                  status: leave.status,
-                  startDate: formatDate(leave.startDate),
-                  endDate: formatDate(leave.endDate),
-                  onActionCompleted: () {
-                    final authState = context.read<AuthBloc>().state;
-                    String userId = '';
-                    String email = '';
-
-                    if (authState is Authenticated) {
-                      final user = authState.user;
-                      userId = user?['id'].toString() ?? '';
-                      email = user?['email'] ?? '';
+                  String formatDate(String? isoDate) {
+                    if (isoDate == null) return "-";
+                    try {
+                      final dt = DateTime.parse(isoDate).toLocal();
+                      return DateFormat('dd MMM yyyy').format(dt);
+                    } catch (_) {
+                      return isoDate;
                     }
+                  }
 
-                    // 🔹 Refresh data via Bloc after action
-                    context.read<LeaveBloc>().add(
-                      FetchLeaveData(userId: userId, email: email),
-                    );
-                  },
-                );
-              },
+                  return LeaveCard(
+                    leaveId: leave.id,
+                    name: leave.userName,
+                    role: leave.role,
+                    profileImage: leave.profileImage,
+                    firstName: leave.userName.isNotEmpty
+                        ? leave.userName[0].toUpperCase()
+                        : "U",
+                    attachment: leave.documentPath,
+                    note: leave.reason,
+                    leaveType: leave.leaveType,
+                    status: leave.status,
+                    startDate: formatDate(leave.startDate),
+                    endDate: formatDate(leave.endDate),
+                    onActionCompleted: () {
+                      final authState = context.read<AuthBloc>().state;
+                      String userId = '';
+                      String email = '';
+
+                      if (authState is Authenticated) {
+                        final user = authState.user;
+                        userId = user?['id'].toString() ?? '';
+                        email = user?['email'] ?? '';
+                      }
+
+                      // Refresh data via Bloc after action
+                      context.read<LeaveBloc>().add(
+                        FetchLeaveData(userId: userId, email: email),
+                      );
+                    },
+                  );
+                },
+              ),
             );
           } else if (state is LeaveError) {
             return Center(child: Text("Error: ${state.message}"));
@@ -253,27 +289,59 @@ class LeaveCard extends StatelessWidget {
   }
 
   Future<void> _deleteLeave(BuildContext context) async {
-    try {
-      final authState = context.read<AuthBloc>().state;
-      String userId = '';
-      String email = '';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Leave'),
+          content: Text(
+            'Are you sure you want to delete the leave request for $name?',
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop(false);
+              },
+            ),
+            TextButton(
+              style: TextButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text(
+                'Confirm',
+                style: TextStyle(color: Colors.white),
+              ),
+              onPressed: () {
+                Navigator.of(context).pop(true);
+              },
+            ),
+          ],
+        );
+      },
+    );
 
-      if (authState is Authenticated) {
-        final user = authState.user;
-        userId = user?['id'].toString() ?? '';
-        email = user?['email'] ?? '';
+    if (confirmed ?? false) {
+      try {
+        final authState = context.read<AuthBloc>().state;
+        String userId = '';
+        String email = '';
+
+        if (authState is Authenticated) {
+          final user = authState.user;
+          userId = user?['id'].toString() ?? '';
+          email = user?['email'] ?? '';
+        }
+
+        await LeaveService(userId: userId, email: email).deleteLeave(leaveId);
+
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Leave deleted")));
+        onActionCompleted();
+      } catch (e) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Error deleting leave: $e")));
       }
-
-      await LeaveService(userId: userId, email: email).deleteLeave(leaveId);
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Leave deleted")));
-      onActionCompleted();
-    } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Error deleting leave: $e")));
     }
   }
 
