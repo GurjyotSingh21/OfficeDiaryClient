@@ -143,7 +143,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
           authState.user?['permanentAddress'] ?? "no-PermanentAddress";
 
       return Scaffold(
-        appBar: AppBar(title: const Text("Edit Profile")),
+        appBar: AppBar(centerTitle: true, title: const Text("Edit Profile")),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Form(

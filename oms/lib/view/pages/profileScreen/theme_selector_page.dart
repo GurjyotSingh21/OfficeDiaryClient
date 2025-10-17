@@ -31,7 +31,7 @@ class _ThemeSelectorPageState extends State<ThemeSelectorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Theme Settings")),
+      appBar: AppBar(centerTitle: true, title: const Text("Theme Settings")),
       body: Container(
         padding: const EdgeInsets.all(20.0),
         child: Column(

@@ -50,7 +50,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Daily Logs')),
+      appBar: AppBar(centerTitle: true, title: const Text('Daily Logs')),
       body: _logsFuture == null
           ? const Center(
               child: CircularProgressIndicator(),

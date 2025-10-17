@@ -43,11 +43,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
                   ListTile(
+                    leading: const Icon(Icons.lock_outline),
                     title: const Text("Change Password"),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.pushNamed(PathName.resetPassword),
                   ),
                   ListTile(
+                    leading: const Icon(Icons.palette_outlined),
                     title: const Text("Theme"),
                     subtitle: Text(
                       _selectedThemeMode == ThemeMode.light
@@ -74,6 +76,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     },
                   ),
                   ListTile(
+                    leading: const Icon(Icons.notifications_outlined),
                     title: const Text("Notification"),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.pushNamed(PathName.notification),

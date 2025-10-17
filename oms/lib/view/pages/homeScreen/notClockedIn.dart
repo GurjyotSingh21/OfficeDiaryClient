@@ -34,6 +34,7 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
 
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: BlocBuilder<AttendanceBloc, AttendanceState>(
           builder: (context, state) {
             if (state is AttendanceLoaded) {

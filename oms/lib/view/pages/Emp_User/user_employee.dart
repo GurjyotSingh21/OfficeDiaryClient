@@ -20,6 +20,7 @@ class UserEmployeeScreen extends StatelessWidget {
 
           return Scaffold(
             appBar: AppBar(
+              centerTitle: true,
               leadingWidth: 35,
               leading: Padding(
                 padding: const EdgeInsets.only(left: 12),
@@ -32,7 +33,6 @@ class UserEmployeeScreen extends StatelessWidget {
                 'Office Dairy',
                 style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
               ),
-              centerTitle: true,
               actions: [
                 IconButton(
                   tooltip: "Notifications",

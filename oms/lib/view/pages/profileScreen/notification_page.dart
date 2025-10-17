@@ -18,7 +18,10 @@ class _NotificationPreferencesScreenState
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Notifications"), elevation: 0),
+      appBar: AppBar(
+        centerTitle: true,
+        title: const Text("Notifications"),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: ListView(

@@ -42,6 +42,7 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
       },
       child: Scaffold(
         appBar: AppBar(
+          centerTitle: true,
           title: const Text("Change Password"),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
