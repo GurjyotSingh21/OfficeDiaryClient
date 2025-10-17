@@ -726,7 +726,7 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
     return BlocProvider(
       create: (_) => CreateEmployeeBloc(storage: const FlutterSecureStorage()),
       child: Scaffold(
-        appBar: AppBar(title: const Text("Create Employee")),
+        appBar: AppBar(centerTitle: true, title: const Text("Create Employee")),
         body: BlocConsumer<CreateEmployeeBloc, CreateEmployeeState>(
           listener: (context, state) async {
             if (state is CreateEmployeeFailure) {

@@ -35,7 +35,7 @@ class LoginScreen extends StatelessWidget {
                       children: [
                         const Spacer(),
                         Text(
-                          'Welcome to PrimeDesk',
+                          'Welcome to Office Dairy',
                           style: theme.textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: theme.colorScheme.onSurface,

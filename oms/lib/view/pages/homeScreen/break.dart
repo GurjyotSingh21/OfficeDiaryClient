@@ -53,7 +53,17 @@ class _BreakPageState extends State<BreakPage> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text("Break"),
+        title: BlocBuilder<BreakBloc, BreakState>(
+          builder: (context, state) {
+            if (state is BreakLoaded) {
+              return Text(
+                "Break (${state.breaks.length})",
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              );
+            }
+            return const Text("Break");
+          },
+        ),
         centerTitle: true,
         actions: [
           IconButton(

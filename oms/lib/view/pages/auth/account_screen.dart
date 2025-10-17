@@ -175,7 +175,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   _buildMenuItem(
                     context,
                     icon: Icons.info_outline,
-                    title: "About PrimeDesk",
+                    title: "About",
                     onTap: () => context.goNamed(PathName.about),
                   ),
                   _divider(),

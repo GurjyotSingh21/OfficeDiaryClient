@@ -37,7 +37,17 @@ class _ClockInPageState extends State<ClockInPage> {
       appBar: AppBar(
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
-        title: const Text("Clock In"),
+        title: BlocBuilder<AttendanceBloc, AttendanceState>(
+          builder: (context, state) {
+            if (state is AttendanceLoaded) {
+              return Text(
+                "Clock In (${state.clockedIn.length})",
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              );
+            }
+            return const Text("Clock In");
+          },
+        ),
         centerTitle: true,
         actions: [
           IconButton(

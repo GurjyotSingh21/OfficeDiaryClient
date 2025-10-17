@@ -396,6 +396,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       builder: (context, state) {
         return Scaffold(
           appBar: AppBar(
+            centerTitle: true,
             title: const Text("Add New Task"),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),

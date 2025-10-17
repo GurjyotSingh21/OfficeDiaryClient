@@ -747,7 +747,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     final role = authState.userRole;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Employees")),
+      appBar: AppBar(centerTitle: true, title: const Text("Employees")),
       floatingActionButton: role == 'admin'
           ? FloatingActionButton(
               onPressed: () async {

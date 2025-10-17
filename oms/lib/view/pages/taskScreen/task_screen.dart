@@ -164,6 +164,7 @@ class _TaskScreenState extends State<TaskScreen> {
         ),
       ),
       appBar: AppBar(
+        centerTitle: true,
         title: const Text("Tasks"),
         leading: Builder(
           builder: (context) {

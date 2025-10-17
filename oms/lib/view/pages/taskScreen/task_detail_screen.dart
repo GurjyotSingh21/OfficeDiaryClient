@@ -10,7 +10,10 @@ class TaskDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Received Task List")),
+      appBar: AppBar(
+        centerTitle: true,
+        title: const Text("Received Task List"),
+      ),
       body: ListView.builder(
         itemCount: tasks.length,
         itemBuilder: (context, index) {

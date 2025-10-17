@@ -41,12 +41,12 @@ class HomeScreen extends StatelessWidget {
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
           child: Image.asset(
-            "assets/logos/primedesk_logo.png",
+            "assets/logos/officedairy_logo.png",
             fit: BoxFit.contain,
           ),
         ),
         title: const Text(
-          'PrimeDesk',
+          'Office Dairy',
           style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
         ),
         centerTitle: true,

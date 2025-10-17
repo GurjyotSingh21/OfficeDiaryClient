@@ -7,8 +7,48 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:oms/controllers/services/leave_service.dart';
 
-class LeavePage extends StatelessWidget {
+class LeavePage extends StatefulWidget {
   const LeavePage({super.key});
+
+  @override
+  State<LeavePage> createState() => _LeavePageState();
+}
+
+class _LeavePageState extends State<LeavePage> {
+  String _selectedStatus = 'All'; // Default filter value
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch leave data when the page is initialized
+    final authState = context.read<AuthBloc>().state;
+    String userId = '';
+    String email = '';
+
+    if (authState is Authenticated) {
+      final user = authState.user;
+      userId = user?['id'].toString() ?? '';
+      email = user?['email'] ?? '';
+    }
+
+    context.read<LeaveBloc>().add(FetchLeaveData(userId: userId, email: email));
+  }
+
+  // Handle pull-to-refresh
+  Future<void> _onRefresh(BuildContext context) async {
+    final authState = context.read<AuthBloc>().state;
+    String userId = '';
+    String email = '';
+
+    if (authState is Authenticated) {
+      final user = authState.user;
+      userId = user?['id'].toString() ?? '';
+      email = user?['email'] ?? '';
+    }
+
+    // Trigger FetchLeaveData event to refresh the leave data
+    context.read<LeaveBloc>().add(FetchLeaveData(userId: userId, email: email));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,8 +66,15 @@ class LeavePage extends StatelessWidget {
         title: BlocBuilder<LeaveBloc, LeaveState>(
           builder: (context, state) {
             if (state is LeaveLoaded) {
+              final filteredLeaves = state.leaves
+                  .where(
+                    (leave) =>
+                        _selectedStatus == 'All' ||
+                        leave.status == _selectedStatus,
+                  )
+                  .toList();
               return Text(
-                "Leave (${state.leaves.length})",
+                "Leave (${filteredLeaves.length})",
                 style: const TextStyle(fontWeight: FontWeight.w600),
               );
             }
@@ -35,66 +82,138 @@ class LeavePage extends StatelessWidget {
           },
         ),
         centerTitle: true,
+        actions: [
+          Stack(
+            children: [
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.filter_list),
+                onSelected: (value) {
+                  setState(() {
+                    _selectedStatus = value;
+                  });
+                },
+                itemBuilder: (context) => [
+                  const PopupMenuItem(value: 'All', child: Text('All')),
+                  const PopupMenuItem(value: 'pending', child: Text('Pending')),
+                  const PopupMenuItem(
+                    value: 'approved',
+                    child: Text('Approved'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'rejected',
+                    child: Text('Rejected'),
+                  ),
+                ],
+              ),
+              if (_selectedStatus != 'All')
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
       body: BlocBuilder<LeaveBloc, LeaveState>(
         builder: (context, state) {
           if (state is LeaveLoading) {
             return const Center(child: CircularProgressIndicator());
           } else if (state is LeaveLoaded) {
-            final leaves = state.leaves;
+            final leaves =
+                state.leaves
+                    .where(
+                      (leave) =>
+                          _selectedStatus == 'All' ||
+                          leave.status == _selectedStatus,
+                    )
+                    .toList()
+                  ..sort((a, b) {
+                    // Prioritize pending status
+                    if (a.status == 'pending' && b.status != 'pending') {
+                      return -1;
+                    } else if (a.status != 'pending' && b.status == 'pending') {
+                      return 1;
+                    }
+                    // For same status, sort by createdAt (FIFO, ascending)
+                    final dateA = a.createdAt != null
+                        ? DateTime.tryParse(a.createdAt!)
+                        : a.startDate != null
+                        ? DateTime.tryParse(a.startDate!)
+                        : null;
+                    final dateB = b.createdAt != null
+                        ? DateTime.tryParse(b.createdAt!)
+                        : b.startDate != null
+                        ? DateTime.tryParse(b.startDate!)
+                        : null;
+                    if (dateA == null && dateB == null) return 0;
+                    if (dateA == null) return 1;
+                    if (dateB == null) return -1;
+                    return dateA.compareTo(dateB);
+                  });
 
             if (leaves.isEmpty) {
               return const Center(child: Text("No leave requests available"));
             }
 
-            return ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: leaves.length,
-              itemBuilder: (context, index) {
-                final leave = leaves[index];
+            return RefreshIndicator(
+              onRefresh: () => _onRefresh(context),
+              child: ListView.builder(
+                padding: const EdgeInsets.all(12),
+                itemCount: leaves.length,
+                itemBuilder: (context, index) {
+                  final leave = leaves[index];
 
-                String formatDate(String? isoDate) {
-                  if (isoDate == null) return "-";
-                  try {
-                    final dt = DateTime.parse(isoDate).toLocal();
-                    return DateFormat('dd MMM yyyy').format(dt);
-                  } catch (_) {
-                    return isoDate;
-                  }
-                }
-
-                return LeaveCard(
-                  leaveId: leave.id,
-                  name: leave.userName,
-                  role: leave.role,
-                  profileImage: leave.profileImage,
-                  firstName: leave.userName.isNotEmpty
-                      ? leave.userName[0].toUpperCase()
-                      : "U",
-                  attachment: leave.documentPath,
-                  note: leave.reason,
-                  leaveType: leave.leaveType,
-                  status: leave.status,
-                  startDate: formatDate(leave.startDate),
-                  endDate: formatDate(leave.endDate),
-                  onActionCompleted: () {
-                    final authState = context.read<AuthBloc>().state;
-                    String userId = '';
-                    String email = '';
-
-                    if (authState is Authenticated) {
-                      final user = authState.user;
-                      userId = user?['id'].toString() ?? '';
-                      email = user?['email'] ?? '';
+                  String formatDate(String? isoDate) {
+                    if (isoDate == null) return "-";
+                    try {
+                      final dt = DateTime.parse(isoDate).toLocal();
+                      return DateFormat('dd MMM yyyy').format(dt);
+                    } catch (_) {
+                      return isoDate;
                     }
+                  }
 
-                    // 🔹 Refresh data via Bloc after action
-                    context.read<LeaveBloc>().add(
-                      FetchLeaveData(userId: userId, email: email),
-                    );
-                  },
-                );
-              },
+                  return LeaveCard(
+                    leaveId: leave.id,
+                    name: leave.userName,
+                    role: leave.role,
+                    profileImage: leave.profileImage,
+                    firstName: leave.userName.isNotEmpty
+                        ? leave.userName[0].toUpperCase()
+                        : "U",
+                    attachment: leave.documentPath,
+                    note: leave.reason,
+                    leaveType: leave.leaveType,
+                    status: leave.status,
+                    startDate: formatDate(leave.startDate),
+                    endDate: formatDate(leave.endDate),
+                    onActionCompleted: () {
+                      final authState = context.read<AuthBloc>().state;
+                      String userId = '';
+                      String email = '';
+
+                      if (authState is Authenticated) {
+                        final user = authState.user;
+                        userId = user?['id'].toString() ?? '';
+                        email = user?['email'] ?? '';
+                      }
+
+                      // Refresh data via Bloc after action
+                      context.read<LeaveBloc>().add(
+                        FetchLeaveData(userId: userId, email: email),
+                      );
+                    },
+                  );
+                },
+              ),
             );
           } else if (state is LeaveError) {
             return Center(child: Text("Error: ${state.message}"));
@@ -194,27 +313,59 @@ class LeaveCard extends StatelessWidget {
   }
 
   Future<void> _deleteLeave(BuildContext context) async {
-    try {
-      final authState = context.read<AuthBloc>().state;
-      String userId = '';
-      String email = '';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Leave'),
+          content: Text(
+            'Are you sure you want to delete the leave request for $name?',
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop(false);
+              },
+            ),
+            TextButton(
+              style: TextButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text(
+                'Confirm',
+                style: TextStyle(color: Colors.white),
+              ),
+              onPressed: () {
+                Navigator.of(context).pop(true);
+              },
+            ),
+          ],
+        );
+      },
+    );
 
-      if (authState is Authenticated) {
-        final user = authState.user;
-        userId = user?['id'].toString() ?? '';
-        email = user?['email'] ?? '';
+    if (confirmed ?? false) {
+      try {
+        final authState = context.read<AuthBloc>().state;
+        String userId = '';
+        String email = '';
+
+        if (authState is Authenticated) {
+          final user = authState.user;
+          userId = user?['id'].toString() ?? '';
+          email = user?['email'] ?? '';
+        }
+
+        await LeaveService(userId: userId, email: email).deleteLeave(leaveId);
+
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Leave deleted")));
+        onActionCompleted();
+      } catch (e) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Error deleting leave: $e")));
       }
-
-      await LeaveService(userId: userId, email: email).deleteLeave(leaveId);
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Leave deleted")));
-      onActionCompleted();
-    } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Error deleting leave: $e")));
     }
   }
 
@@ -224,6 +375,33 @@ class LeaveCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final width = MediaQuery.of(context).size.width;
+
+    // Define status colors and icons
+    final Map<String, Map<String, dynamic>> statusConfig = {
+      'approved': {
+        'color': Colors.green.shade600,
+        'background': Colors.green.shade100,
+        'icon': Icons.check_circle,
+      },
+      'rejected': {
+        'color': Colors.red.shade600,
+        'background': Colors.red.shade100,
+        'icon': Icons.cancel,
+      },
+      'pending': {
+        'color': Colors.orange.shade600,
+        'background': Colors.orange.shade100,
+        'icon': Icons.hourglass_empty,
+      },
+    };
+
+    final currentStatus = status?.toLowerCase() ?? 'pending';
+    final statusColor =
+        statusConfig[currentStatus]?['color'] ?? Colors.orange.shade600;
+    final statusBackground =
+        statusConfig[currentStatus]?['background'] ?? Colors.orange.shade100;
+    final statusIcon =
+        statusConfig[currentStatus]?['icon'] ?? Icons.hourglass_empty;
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -289,24 +467,22 @@ class LeaveCard extends StatelessWidget {
                     vertical: width * 0.01,
                   ),
                   decoration: BoxDecoration(
-                    color: status == "approved"
-                        ? Colors.green.shade100
-                        : status == "rejected"
-                        ? Colors.red.shade100
-                        : Colors.orange.shade100,
+                    color: statusBackground,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(
-                    status ?? "",
-                    style: TextStyle(
-                      fontSize: width * 0.03,
-                      fontWeight: FontWeight.w600,
-                      color: status == "approved"
-                          ? Colors.green
-                          : status == "rejected"
-                          ? Colors.red
-                          : Colors.orange,
-                    ),
+                  child: Row(
+                    children: [
+                      Icon(statusIcon, size: width * 0.04, color: statusColor),
+                      SizedBox(width: width * 0.015),
+                      Text(
+                        status?.toUpperCase() ?? "",
+                        style: TextStyle(
+                          fontSize: width * 0.03,
+                          fontWeight: FontWeight.w600,
+                          color: statusColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -314,7 +490,7 @@ class LeaveCard extends StatelessWidget {
             SizedBox(height: width * 0.03),
             if (startDate != null && endDate != null)
               Text(
-                "Duration: $startDate → $endDate",
+                "Duration: $startDate - $endDate",
                 style: TextStyle(
                   fontSize: width * 0.03,
                   fontWeight: FontWeight.w500,
@@ -425,51 +601,54 @@ class LeaveCard extends StatelessWidget {
             ],
             SizedBox(height: width * 0.04),
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 if (status == "pending") ...[
-                  ElevatedButton.icon(
-                    onPressed: () => _approveLeave(context),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () => _approveLeave(context),
+                      style: ElevatedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        backgroundColor: Colors.green.shade600,
+                        foregroundColor: Colors.white,
+                        padding: EdgeInsets.symmetric(vertical: width * 0.03),
                       ),
-                      backgroundColor: Theme.of(
-                        context,
-                      ).buttonTheme.colorScheme?.primary,
-                      foregroundColor: Theme.of(
-                        context,
-                      ).buttonTheme.colorScheme?.onPrimary,
-                    ),
-                    icon: const Icon(Icons.check),
-                    label: const Text("Approve"),
-                  ),
-                  const SizedBox(width: 18),
-                  ElevatedButton.icon(
-                    onPressed: () => _rejectLeave(context),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                      icon: const Icon(Icons.check_circle, size: 20),
+                      label: const Text(
+                        "Approve",
+                        style: TextStyle(fontWeight: FontWeight.w600),
                       ),
-                      backgroundColor: Theme.of(
-                        context,
-                      ).buttonTheme.colorScheme?.error,
-                      foregroundColor: Theme.of(
-                        context,
-                      ).buttonTheme.colorScheme?.onError,
                     ),
-                    icon: const Icon(Icons.close),
-                    label: const Text("Reject"),
                   ),
+                  SizedBox(width: width * 0.03),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () => _rejectLeave(context),
+                      style: ElevatedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        backgroundColor: Colors.red.shade600,
+                        foregroundColor: Colors.white,
+                        padding: EdgeInsets.symmetric(vertical: width * 0.03),
+                      ),
+                      icon: const Icon(Icons.cancel, size: 20),
+                      label: const Text(
+                        "Reject",
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  if (status != "pending") ...[
+                    IconButton(
+                      onPressed: () => _deleteLeave(context),
+                      icon: Icon(Icons.delete, color: Colors.red.shade600),
+                    ),
+                  ],
                 ],
-                const Spacer(),
-                IconButton(
-                  onPressed: () => _deleteLeave(context),
-                  icon: Icon(
-                    Icons.delete,
-                    color: Theme.of(context).iconButtonTheme.style?.iconColor
-                        ?.resolve({WidgetState.hovered}),
-                  ),
-                ),
               ],
             ),
           ],

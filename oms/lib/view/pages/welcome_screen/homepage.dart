@@ -21,7 +21,7 @@ class _ShowcaseState extends State<Showcase> {
             step: 1,
             color: 'Red',
             altColor: Color(0xFF4259B2),
-            title: "Welcome to \n PrimeDesk!",
+            title: "Welcome to \n Office Dairy!",
             subtitle:
                 "Make Smart Decisions! Set clear timelines\nfor projects & celebrate your achievements!",
           ),

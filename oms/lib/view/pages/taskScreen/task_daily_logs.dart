@@ -99,12 +99,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Daily Logs'),
-        centerTitle: true,
-        elevation: 2,
-        backgroundColor: theme.colorScheme.primaryContainer,
-      ),
+      appBar: AppBar(centerTitle: true, title: const Text('Daily Logs')),
       body: _logsFuture == null
           ? const Center(child: CircularProgressIndicator())
           : FutureBuilder<List<Map<String, dynamic>>>(

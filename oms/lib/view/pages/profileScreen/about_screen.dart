@@ -38,7 +38,7 @@ class _AboutPrimeDeskScreenState extends State<AboutPrimeDeskScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("About PrimeDesk"),
+        title: const Text("About"),
         centerTitle: true,
         elevation: 0,
       ),
@@ -50,7 +50,7 @@ class _AboutPrimeDeskScreenState extends State<AboutPrimeDeskScreen> {
             child: Image.asset(
               theme.brightness == Brightness.light
                   ? "assets/logos/about_primedesk_logo.png"
-                  : "assets/logos/primedesk_logo.png",
+                  : "assets/logos/officedairy_logo.png",
               width: 80,
               height: 80,
             ),
@@ -59,21 +59,21 @@ class _AboutPrimeDeskScreenState extends State<AboutPrimeDeskScreen> {
 
           // --- Text Content ---
           Text(
-            "PrimeDesk — A Quick Overview",
+            "A Quick Overview",
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            "PrimeDesk is a community-driven workspace marketplace that makes it easy for businesses to find fully serviced, flexible office spaces. Their mission is to connect companies with inspiring and ready-to-move-in environments that support productivity—like desks, high-speed internet, and a polished workspace—without the hassle of traditional long-term leases.",
+            "Office Dairy is a community-driven workspace marketplace that makes it easy for businesses to find fully serviced, flexible office spaces. Their mission is to connect companies with inspiring and ready-to-move-in environments that support productivity—like desks, high-speed internet, and a polished workspace—without the hassle of traditional long-term leases.",
             style: theme.textTheme.bodyMedium,
           ),
 
           const SizedBox(height: 24),
 
           Text(
-            "PrimeDesk — Video Walkthrough",
+            "Video Walkthrough",
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),

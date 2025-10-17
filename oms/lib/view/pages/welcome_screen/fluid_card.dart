@@ -40,7 +40,10 @@ class FluidCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Image.asset('assets/logos/primedesk_logo.png', height: 40),
+                    Image.asset(
+                      'assets/logos/officedairy_logo.png',
+                      height: 20,
+                    ),
                     if (!login)
                       TextButton(
                         onPressed: () async {
@@ -77,8 +80,8 @@ class FluidCard extends StatelessWidget {
                         margin: EdgeInsets.zero,
                         shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(69),
-                            topRight: Radius.circular(69),
+                            topLeft: Radius.circular(24),
+                            topRight: Radius.circular(24),
                           ),
                         ),
                         child: Padding(

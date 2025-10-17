@@ -62,7 +62,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
     print("Employee id: $empId and Employee Name: $employee");
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Task Details")),
+      appBar: AppBar(centerTitle: true, title: const Text("Task Details")),
       body: FutureBuilder<String>(
         future: getEmployeeById(empId),
         builder: (context, snapshot) {

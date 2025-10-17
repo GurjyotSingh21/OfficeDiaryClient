@@ -34,7 +34,18 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Not Clock In"),
+        centerTitle: true,
+        title: BlocBuilder<AttendanceBloc, AttendanceState>(
+          builder: (context, state) {
+            if (state is AttendanceLoaded) {
+              return Text(
+                "Not Clocked In (${state.notClockedIn.length})",
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              );
+            }
+            return const Text("Not Clocked In");
+          },
+        ),
         backgroundColor: theme.appBarTheme.backgroundColor,
         actions: [
           IconButton(
