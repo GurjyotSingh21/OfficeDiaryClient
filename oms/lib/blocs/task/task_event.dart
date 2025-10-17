@@ -21,8 +21,15 @@ class UpdateTaskStatusEvent extends TaskEvent {
 class SubmitDailyLogEvent extends TaskEvent {
   final dynamic taskId;
   final String log;
+  final double hoursWorked;
+  final List<Map<String, dynamic>>? images; // ✅ updated type
 
-  SubmitDailyLogEvent({required this.taskId, required this.log});
+  SubmitDailyLogEvent({
+    required this.taskId,
+    required this.log,
+    required this.hoursWorked,
+    this.images,
+  });
 }
 
 class DeleteTaskEvent extends TaskEvent {

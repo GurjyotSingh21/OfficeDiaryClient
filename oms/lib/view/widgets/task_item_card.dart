@@ -5,6 +5,7 @@ import 'package:oms/controllers/router/go_router.dart';
 
 class TaskItemCard extends StatelessWidget {
   final String title;
+  final int assignedById;
   final String assignedBy;
   final String assignedTo;
   final String description;
@@ -17,6 +18,7 @@ class TaskItemCard extends StatelessWidget {
   const TaskItemCard({
     super.key,
     required this.title,
+    required this.assignedById,
     required this.assignedBy,
     required this.assignedTo,
     required this.description,
@@ -46,7 +48,7 @@ class TaskItemCard extends StatelessWidget {
     final color = _priorityColor(context);
     final authState = context.watch<AuthBloc>().state;
     final role = authState.userRole;
-
+    final userId = authState.userId;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -99,7 +101,7 @@ class TaskItemCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 InkWell(
                   onTap: onMenuTap,
-                  child: role == 'admin'
+                  child: role == 'admin' || assignedById.toString() == userId
                       ? Icon(Icons.delete_outline, size: 20, color: Colors.red)
                       : Icon(Icons.more_vert, size: 20),
                 ),

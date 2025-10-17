@@ -1,6 +1,9 @@
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'dart:convert';
-import 'package:oms/controllers/router/go_router.dart';
+import 'dart:io';
+import 'package:mime/mime.dart';
+import 'package:http_parser/http_parser.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TaskService {
@@ -8,12 +11,15 @@ class TaskService {
       'https://omsshopcarddserver-production-934b.up.railway.app';
 
   //Common headers with Bearer token
-  static Future<Map<String, String>> _getHeaders() async {
+  static Future<Map<String, String>> getHeaders({
+    bool isMultipart = false,
+  }) async {
     final FlutterSecureStorage storage = const FlutterSecureStorage();
     final token = await storage.read(key: 'jwt_token');
+
     return {
-      "Content-Type": "application/json",
       "Authorization": "Bearer $token",
+      if (!isMultipart) "Content-Type": "application/json",
     };
   }
 
@@ -21,7 +27,7 @@ class TaskService {
   static Future<Map<String, dynamic>> createTask(
     Map<String, dynamic> taskData,
   ) async {
-    final headers = await _getHeaders();
+    final headers = await getHeaders();
 
     final uri = Uri.parse("$baseUrl/api/tasks");
 
@@ -50,15 +56,15 @@ class TaskService {
 
   //Get My Tasks (Grouped) Api
   static Future<Map<String, dynamic>> getMyTasks() async {
-    final headers = await _getHeaders();
+    final headers = await getHeaders();
     final uri = Uri.parse("$baseUrl/api/tasks");
 
     try {
       final response = await http.get(uri, headers: headers);
       final responseBody = jsonDecode(response.body);
 
-      //print("My Task Status Code: ${response.statusCode}");
-      //print("My Task Response Body: $responseBody");
+      print("My Task Status Code: ${response.statusCode}");
+      print("My Task Response Body: $responseBody");
 
       if (response.statusCode == 200 && responseBody["success"] == true) {
         return responseBody["data"] as Map<String, dynamic>;
@@ -68,14 +74,14 @@ class TaskService {
         );
       }
     } catch (e) {
-      //print("Error fetching tasks: $e");
+      print("Error fetching tasks: $e");
       rethrow;
     }
   }
 
   //Admin: Get All Tasks Api
   static Future<Map<String, dynamic>> getAllTasks() async {
-    final headers = await _getHeaders();
+    final headers = await getHeaders();
     final response = await http.get(
       Uri.parse("$baseUrl/api/tasks/all"),
       headers: headers,
@@ -87,7 +93,7 @@ class TaskService {
   // Delete Task (By Admin)
   static Future<Map<String, dynamic>> deleteTask(String taskId) async {
     try {
-      final headers = await _getHeaders();
+      final headers = await getHeaders();
 
       final response = await http.delete(
         Uri.parse("$baseUrl/api/tasks/$taskId"),
@@ -113,37 +119,91 @@ class TaskService {
     }
   }
 
-  // Daily Log Submit by Employees
-  static Future<Map<String, dynamic>> submitDailyLog(
-    String taskId,
-    String log,
-  ) async {
-    final headers = await _getHeaders();
-    final response = await http.post(
-      Uri.parse("$baseUrl/api/tasks/log"),
-      headers: headers,
-      body: jsonEncode({"taskId": taskId, "log": log}),
-    );
+  // Upload image for logs
+  static Future<Map<String, dynamic>> uploadLogsImage(XFile file) async {
+    final headers = await getHeaders(isMultipart: true);
+    final uri = Uri.parse("$baseUrl/api/tasks/upload-image");
 
+    final mimeType = lookupMimeType(file.path);
+    final fileSize = await file.length();
+    if (mimeType != 'image/jpeg' &&
+        mimeType != 'image/png' &&
+        fileSize > 2 * 1024 * 1024) {
+      throw Exception('Only JPG and PNG files under 2MB are allowed');
+    }
+
+    final request = http.MultipartRequest("POST", uri)
+      ..headers.addAll(headers)
+      ..files.add(
+        await http.MultipartFile.fromPath(
+          'image',
+          file.path,
+          contentType: MediaType.parse(mimeType!),
+        ),
+      );
+
+    final response = await request.send();
+    final responseBody = await response.stream.bytesToString();
+
+    print("Log Image UPLOAD RESPONSE: ${response.statusCode}");
+    print("Log Image UPLOAD MESSAGE: $responseBody");
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(responseBody);
+      return {"url": data["imageUrl"]};
+    } else {
+      throw Exception("Failed to upload profile pic: $responseBody");
+    }
+  }
+
+  static Future<Map<String, dynamic>> submitDailyLog({
+    required String taskId,
+    required String log,
+    required double hoursWorked,
+    required List<Map<String, dynamic>> imagesWithGPS, // must include imageUrl
+  }) async {
+    final headers = await getHeaders(); // includes auth token
+    final uri = Uri.parse("$baseUrl/api/tasks/log");
+
+    final body = {
+      "taskId": taskId,
+      "log": log,
+      "hoursWorked": hoursWorked,
+      "photos": imagesWithGPS
+          .map(
+            (img) => {
+              "imageUrl": img["imageUrl"],
+              "latitude": img["latitude"],
+              "longitude": img["longitude"],
+              "capturedAt": img["capturedAt"],
+            },
+          )
+          .toList(),
+    };
+
+    final response = await http.post(
+      uri,
+      headers: {...headers, "Content-Type": "application/json"},
+      body: jsonEncode(body),
+    );
+    print("Log Submit Response Status Code: ${response.statusCode}");
+    print("Log Submit Response Body: ${response.body}");
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
-      //print(response.statusCode);
       switch (response.statusCode) {
         case 400:
-          throw Exception("taskId and log are required");
+          throw Exception("Missing required fields");
         case 401:
-          throw Exception("Missing or invalid token");
+          throw Exception("Unauthorized");
         case 403:
-          throw Exception("You are not allowed to submit logs for this task");
+          throw Exception("Forbidden");
         case 404:
           throw Exception("Task not found");
-        case 409:
-          throw Exception("Log already submitted today");
         case 500:
-          throw Exception("Internal server error");
+          throw Exception("Server error");
         default:
-          throw Exception("Failed to submit log: ${response.body}");
+          throw Exception("Failed: ${response.body}");
       }
     }
   }
@@ -155,24 +215,21 @@ class TaskService {
     final response = await http.get(
       url,
       headers: {
-        "Authorization": "Bearer $token",
-        "Content-Type": "application/json",
+        "Authorization": "Bearer $token", // ✅ Required header
       },
     );
 
+    print('Log response: ${response.body}');
+
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      //print('Log response: ${response.body}');
 
-      if (data["success"] == true && data["logs"] != null) {
+      if (data["success"] == true && data["logs"] is List) {
         return List<Map<String, dynamic>>.from(data["logs"]);
       } else {
-        throw Exception("No logs found.");
+        throw Exception("Unexpected response format or no logs found.");
       }
     } else {
-      /*print(
-        'Failed to fetch logs. Status: ${response.statusCode}, Body: ${response.body}',
-      );*/
       throw Exception(
         "Failed to fetch logs. Status: ${response.statusCode}, Body: ${response.body}",
       );
@@ -184,7 +241,7 @@ class TaskService {
     int taskId,
     String status,
   ) async {
-    final headers = await _getHeaders();
+    final headers = await getHeaders();
     final uri = Uri.parse("$baseUrl/api/tasks/status");
 
     try {
