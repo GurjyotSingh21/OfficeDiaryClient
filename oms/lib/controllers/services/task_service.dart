@@ -86,7 +86,7 @@ class TaskService {
       Uri.parse("$baseUrl/api/tasks/all"),
       headers: headers,
     );
-    //print("All Task ${response.body}");
+    print("All Task ${response.body}");
     return jsonDecode(response.body);
   }
 
