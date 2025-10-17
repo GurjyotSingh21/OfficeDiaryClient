@@ -133,7 +133,22 @@ class _LeavePageState extends State<LeavePage> {
                       _selectedStatus == 'All' ||
                       leave.status == _selectedStatus,
                 )
-                .toList();
+                .toList()
+              ..sort((a, b) {
+                // Prioritize pending status
+                if (a.status == 'pending' && b.status != 'pending') {
+                  return -1;
+                } else if (a.status != 'pending' && b.status == 'pending') {
+                  return 1;
+                }
+                // For same status, sort by createdAt (FIFO, ascending)
+                final dateA = a.createdAt != null ? DateTime.tryParse(a.createdAt!) : a.startDate != null ? DateTime.tryParse(a.startDate!) : null;
+                final dateB = b.createdAt != null ? DateTime.tryParse(b.createdAt!) : b.startDate != null ? DateTime.tryParse(b.startDate!) : null;
+                if (dateA == null && dateB == null) return 0;
+                if (dateA == null) return 1;
+                if (dateB == null) return -1;
+                return dateA.compareTo(dateB);
+              });
 
             if (leaves.isEmpty) {
               return const Center(child: Text("No leave requests available"));

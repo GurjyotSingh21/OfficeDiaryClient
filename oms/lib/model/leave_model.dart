@@ -10,6 +10,7 @@ class LeaveModel {
   final String? startDate;
   final String? endDate;
   final String? documentPath;
+  final String? createdAt;
 
   LeaveModel({
     required this.id,
@@ -23,6 +24,7 @@ class LeaveModel {
     this.startDate,
     this.endDate,
     this.documentPath,
+    this.createdAt,
   });
 
   factory LeaveModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,7 @@ class LeaveModel {
       startDate: json['start_date'],
       endDate: json['end_date'],
       documentPath: json['document_path'],
+      createdAt: json['created_at'],
     );
   }
 
@@ -54,6 +57,7 @@ class LeaveModel {
       'start_date': startDate,
       'end_date': endDate,
       'document_path': documentPath,
+      'created_at': createdAt,
     };
   }
 }
