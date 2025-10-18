@@ -95,6 +95,9 @@ class HomeScreen extends StatelessWidget {
                         userNames: attendanceState.notClockedIn
                             .map((e) => e["name"].toString())
                             .toList(),
+                        userProfile: attendanceState.notClockedIn
+                            .map((e) => e["profilepic"].toString())
+                            .toList(),
                       ),
                       StatusCardData(
                         title: 'Clock In',
@@ -102,6 +105,9 @@ class HomeScreen extends StatelessWidget {
                         color: statusColors.clockIn,
                         userNames: attendanceState.clockedIn
                             .map((e) => e["name"].toString())
+                            .toList(),
+                        userProfile: attendanceState.clockedIn
+                            .map((e) => e["profilepic"].toString())
                             .toList(),
                       ),
                       StatusCardData(
@@ -111,6 +117,9 @@ class HomeScreen extends StatelessWidget {
                         userNames: leaveState.leaves
                             .map((e) => e.userName)
                             .toList(),
+                        userProfile: leaveState.leaves
+                            .map((e) => e.profileImage.toString())
+                            .toList(),
                       ),
                       StatusCardData(
                         title: 'Break',
@@ -119,12 +128,16 @@ class HomeScreen extends StatelessWidget {
                         userNames: breakState.breaks
                             .map((e) => e["name"].toString())
                             .toList(),
+                        userProfile: breakState.breaks
+                            .map((e) => e["profilepic"].toString())
+                            .toList(),
                       ),
                       StatusCardData(
                         title: 'After Break',
                         count: 0,
                         color: statusColors.afterBreak,
                         userNames: [],
+                        userProfile: [],
                       ),
                       StatusCardData(
                         title: 'Clock Out',
@@ -133,18 +146,23 @@ class HomeScreen extends StatelessWidget {
                         userNames: attendanceState.clockedOut
                             .map((e) => e["name"].toString())
                             .toList(),
+                        userProfile: attendanceState.clockedOut
+                            .map((e) => e["profilepic"].toString())
+                            .toList(),
                       ),
                       StatusCardData(
                         title: 'Overtime In',
                         count: 0,
                         color: statusColors.overtimeIn,
                         userNames: [],
+                        userProfile: [],
                       ),
                       StatusCardData(
                         title: 'Overtime Out',
                         count: 0,
                         color: statusColors.overtimeOut,
                         userNames: [],
+                        userProfile: [],
                       ),
                     ];
 
@@ -203,6 +221,7 @@ class HomeScreen extends StatelessWidget {
                                   count: cardData.count,
                                   color: cardData.color,
                                   userNames: cardData.userNames,
+                                  userProfile: cardData.userProfile,
                                 ),
                               );
                             },

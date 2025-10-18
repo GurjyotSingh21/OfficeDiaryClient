@@ -180,10 +180,10 @@ class _ClockInPageState extends State<ClockInPage> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  employee["clockintime"] != null
+                                  employee["clockInTime"] != null
                                       ? DateFormat('hh:mm:ss a').format(
                                           DateTime.parse(
-                                            employee["clockintime"],
+                                            employee["clockInTime"],
                                           ),
                                         )
                                       : "--",

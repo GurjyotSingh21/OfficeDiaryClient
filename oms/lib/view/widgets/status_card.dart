@@ -5,6 +5,7 @@ class StatusCard extends StatelessWidget {
   final int count;
   final Color color;
   final List<String> userNames;
+  final List<String> userProfile;
 
   const StatusCard({
     super.key,
@@ -12,6 +13,7 @@ class StatusCard extends StatelessWidget {
     required this.count,
     required this.color,
     required this.userNames,
+    required this.userProfile,
   });
 
   @override
@@ -95,9 +97,7 @@ class StatusCard extends StatelessWidget {
                   child: Stack(
                     children: [
                       ...List.generate(
-                        userNames.length > 5
-                            ? 5
-                            : userNames.length, // Limit to 5 user avatars
+                        userNames.length > 5 ? 5 : userNames.length,
                         (index) {
                           final name = userNames[index];
                           final initial = name.isNotEmpty
@@ -109,8 +109,13 @@ class StatusCard extends StatelessWidget {
                             child: CircleAvatar(
                               radius: 18,
                               backgroundColor: color,
+                              backgroundImage:
+                                  (userProfile[index] != "null" &&
+                                      userProfile[index].trim().isNotEmpty)
+                                  ? NetworkImage(userProfile[index])
+                                  : null,
                               child: Text(
-                                initial,
+                                (userProfile[index] == "null") ? initial : '',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
