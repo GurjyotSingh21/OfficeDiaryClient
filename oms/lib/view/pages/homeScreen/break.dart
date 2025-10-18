@@ -167,17 +167,17 @@ class _BreakPageState extends State<BreakPage> {
                             leading: CircleAvatar(
                               radius: 24,
                               backgroundImage:
-                                  (employee["profilePic"] != null &&
-                                      employee["profilePic"]
+                                  (employee["profilepic"] != null &&
+                                      employee["profilepic"]
                                           .toString()
                                           .isNotEmpty)
                                   ? CachedNetworkImageProvider(
-                                      employee["profilePic"],
+                                      employee["profilepic"],
                                     )
                                   : null,
                               child:
-                                  (employee["profilePic"] == null ||
-                                      employee["profilePic"].isEmpty)
+                                  (employee["profilepic"] == null ||
+                                      employee["profilepic"].isEmpty)
                                   ? Text(
                                       employee["name"]
                                           .toString()

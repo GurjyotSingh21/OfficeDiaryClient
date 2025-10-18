@@ -10,11 +10,13 @@ class AttendanceLoaded extends AttendanceState {
   final List<Map<String, dynamic>> clockedIn;
   final List<Map<String, dynamic>> clockedOut;
   final List<Map<String, dynamic>> notClockedIn;
+  final List<Map<String, dynamic>> offlineTime;
 
   AttendanceLoaded({
     required this.clockedIn,
     required this.clockedOut,
     required this.notClockedIn,
+    required this.offlineTime,
   });
 }
 

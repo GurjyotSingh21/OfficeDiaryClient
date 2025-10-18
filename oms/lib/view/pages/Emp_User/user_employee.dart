@@ -2,11 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
+import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-class UserEmployeeScreen extends StatelessWidget {
+class UserEmployeeScreen extends StatefulWidget {
   const UserEmployeeScreen({super.key});
+
+  @override
+  State<UserEmployeeScreen> createState() => _UserEmployeeScreenState();
+}
+
+class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<AttendanceDetailBloc>().add(LoadAttendanceStatus());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +29,14 @@ class UserEmployeeScreen extends StatelessWidget {
           final displayName = user?['name'] ?? "User";
           final profilePic = user?['profilePic'] ?? "";
           final role = state.role.toUpperCase();
+          final isClockedIn = context.select<AttendanceDetailBloc, bool>((
+            bloc,
+          ) {
+            final state = bloc.state;
+            return state is AttendanceDetailLoaded &&
+                state.isClockedIn == true &&
+                state.isClockedOut != true;
+          });
 
           return Scaffold(
             appBar: AppBar(
@@ -102,7 +122,20 @@ class UserEmployeeScreen extends StatelessWidget {
                         'Break',
                         Colors.orange,
                         Colors.orange,
-                        onTap: () => context.pushNamed(PathName.breakInOut),
+                        onTap: () {
+                          if (isClockedIn) {
+                            context.pushNamed(PathName.breakInOut);
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  "You must be Clocked In to take a break.",
+                                ),
+                                backgroundColor: Colors.redAccent,
+                              ),
+                            );
+                          }
+                        },
                       ),
                       _buildActionButton(
                         context,
@@ -116,13 +149,7 @@ class UserEmployeeScreen extends StatelessWidget {
                         'Overtime',
                         Colors.purple,
                         Colors.purple,
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Page not implemented yet"),
-                            ),
-                          );
-                        },
+                        onTap: () => context.pushNamed(AppPath.empOvertime),
                       ),
                     ],
                   ),

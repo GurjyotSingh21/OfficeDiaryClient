@@ -441,16 +441,24 @@ class _TaskScreenState extends State<TaskScreen> {
                     itemBuilder: (context, index) {
                       final status = boardTabs[index];
                       final taskList = groupedTasks[status] ?? [];
+                      final sortedTasks = taskList.toList()
+                        ..sort((a, b) {
+                          final aPriority =
+                              priorityOrder[a['priority']?.toLowerCase()] ?? 3;
+                          final bPriority =
+                              priorityOrder[b['priority']?.toLowerCase()] ?? 3;
+                          return aPriority.compareTo(bPriority);
+                        });
 
-                      if (taskList.isEmpty) {
+                      if (sortedTasks.isEmpty) {
                         return Center(child: Text("No $status tasks"));
                       }
 
                       return ListView.builder(
                         padding: const EdgeInsets.only(top: 8),
-                        itemCount: taskList.length,
+                        itemCount: sortedTasks.length,
                         itemBuilder: (context, index) {
-                          final task = taskList[index];
+                          final task = sortedTasks[index];
                           return TaskItemCard(
                             title: task["title"] ?? "Untitled",
                             description:
@@ -903,4 +911,6 @@ class _TaskScreenState extends State<TaskScreen> {
       ),
     );
   }
+
+  static const priorityOrder = {'high': 0, 'medium': 1, 'low': 2};
 }

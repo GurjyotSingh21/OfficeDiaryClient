@@ -182,10 +182,10 @@ class _ClockOutPageState extends State<ClockOutPage> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  employee["clockouttime"] != null
+                                  employee["clockOutTime"] != null
                                       ? DateFormat('hh:mm:ss a').format(
                                           DateTime.parse(
-                                            employee["clockouttime"],
+                                            employee["clockOutTime"],
                                           ),
                                         )
                                       : "--",
