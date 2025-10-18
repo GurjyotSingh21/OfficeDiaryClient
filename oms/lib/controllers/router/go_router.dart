@@ -13,7 +13,8 @@ import 'package:oms/view/pages/Emp_User/breakInOut.dart';
 import 'package:oms/view/pages/Emp_User/emp_attendance.dart';
 import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
 import 'package:oms/view/pages/Emp_User/emp_leaveScreen.dart';
-import 'package:oms/view/pages/Emp_User/user_employee.dart' hide Task;
+import 'package:oms/view/pages/Emp_User/emp_overtime.dart';
+import 'package:oms/view/pages/Emp_User/user_employee.dart';
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
 import 'package:oms/view/pages/auth/first_password_reset_page.dart';
@@ -26,6 +27,7 @@ import 'package:oms/view/pages/homeScreen/home_screen.dart';
 import 'package:oms/view/pages/homeScreen/clockIn.dart';
 import 'package:oms/view/pages/homeScreen/notClockedIn.dart';
 import 'package:oms/view/pages/homeScreen/leave.dart';
+import 'package:oms/view/pages/homeScreen/offlineTime.dart';
 import 'package:oms/view/pages/homeScreen/overtime.dart';
 import 'package:oms/view/pages/homeScreen/welcome.dart';
 import 'package:oms/view/pages/profileScreen/about_screen.dart';
@@ -42,7 +44,6 @@ import 'package:oms/view/pages/taskScreen/task_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
 import 'package:oms/view/pages/employeeScreen/employee_screen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 
 class AuthNotifier extends ChangeNotifier {
@@ -416,6 +417,11 @@ class AppGoRouter {
                     builder: (context, state) => const BreakPage(),
                   ),
                   GoRoute(
+                    path: AppPath.offlineTime,
+                    name: PathName.offlineTime,
+                    builder: (context, state) => const OfflineTimePage(),
+                  ),
+                  GoRoute(
                     path: AppPath.overtime,
                     name: PathName.overtime,
                     builder: (context, state) => const OvertimePage(),
@@ -438,6 +444,11 @@ class AppGoRouter {
                     path: AppPath.empClockOut,
                     name: PathName.empClockOut,
                     builder: (context, state) => const EmployeeClockOutScreen(),
+                  ),
+                  GoRoute(
+                    path: AppPath.empOvertime,
+                    name: PathName.empOvertime,
+                    builder: (context, state) => const EmployeeOvertimeScreen(),
                   ),
                   GoRoute(
                     path: AppPath.breakInOut,

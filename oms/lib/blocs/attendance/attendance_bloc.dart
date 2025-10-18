@@ -22,12 +22,16 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
       final clockedIn = await attendanceService.getClockedInEmployees();
       final clockedOut = await attendanceService.getClockedOutEmployees();
       final notClockedIn = await attendanceService.getNotClockedInEmployees();
+      final offlineTime = await attendanceService.getOfflineEmployees(
+        (event.period).toString(),
+      );
 
       emit(
         AttendanceLoaded(
           clockedIn: clockedIn,
           clockedOut: clockedOut,
           notClockedIn: notClockedIn,
+          offlineTime: offlineTime,
         ),
       );
     } catch (e) {

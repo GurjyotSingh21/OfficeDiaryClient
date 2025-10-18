@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class StatusCard extends StatelessWidget {
@@ -112,7 +113,9 @@ class StatusCard extends StatelessWidget {
                               backgroundImage:
                                   (userProfile[index] != "null" &&
                                       userProfile[index].trim().isNotEmpty)
-                                  ? NetworkImage(userProfile[index])
+                                  ? CachedNetworkImageProvider(
+                                      userProfile[index],
+                                    )
                                   : null,
                               child: Text(
                                 (userProfile[index] == "null") ? initial : '',

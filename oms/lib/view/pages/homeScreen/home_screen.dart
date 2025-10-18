@@ -12,11 +12,16 @@ import 'package:oms/view/pages/homeScreen/hoursWorkedCard.dart';
 import 'package:oms/view/widgets/status_card.dart';
 import 'package:oms/themes/theme.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
   void _dispatchInitialEvents(BuildContext context) {
-    context.read<AttendanceBloc>().add(FetchAttendanceData());
+    context.read<AttendanceBloc>().add(FetchAttendanceData(period: "today"));
     context.read<BreakBloc>().add(FetchBreakData());
 
     final authState = context.read<AuthBloc>().state;
@@ -133,11 +138,15 @@ class HomeScreen extends StatelessWidget {
                             .toList(),
                       ),
                       StatusCardData(
-                        title: 'After Break',
-                        count: 0,
+                        title: 'Offline Time',
+                        count: attendanceState.offlineTime.length,
                         color: statusColors.afterBreak,
-                        userNames: [],
-                        userProfile: [],
+                        userNames: attendanceState.offlineTime
+                            .map((e) => e["name"].toString())
+                            .toList(),
+                        userProfile: attendanceState.offlineTime
+                            .map((e) => e["profilepic"].toString())
+                            .toList(),
                       ),
                       StatusCardData(
                         title: 'Clock Out',
@@ -203,6 +212,9 @@ class HomeScreen extends StatelessWidget {
                                       break;
                                     case "Overtime In":
                                       context.goNamed(AppPath.overtime);
+                                      break;
+                                    case "Offline Time":
+                                      context.goNamed(AppPath.offlineTime);
                                       break;
                                     default:
                                       ScaffoldMessenger.of(
