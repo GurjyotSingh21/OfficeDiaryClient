@@ -22,7 +22,7 @@ class SplashScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(
-                    'assets/logos/officedairy_logo.png',
+                    'assets/logos/officediary_logo.png',
                     height: MediaQuery.of(context).size.height * 0.2,
                   ),
                 ],

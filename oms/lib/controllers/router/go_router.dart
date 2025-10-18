@@ -558,7 +558,7 @@ class AppGoRouter {
                   GoRoute(
                     path: AppPath.about,
                     name: PathName.about,
-                    builder: (context, state) => const AboutPrimeDeskScreen(),
+                    builder: (context, state) => const AboutOfficeDiaryScreen(),
                   ),
                 ],
               ),

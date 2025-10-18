@@ -41,7 +41,7 @@ class FluidCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Image.asset(
-                      'assets/logos/officedairy_logo.png',
+                      'assets/logos/officediary_logo.png',
                       height: 20,
                     ),
                     if (!login)

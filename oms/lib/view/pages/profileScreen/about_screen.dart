@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
-class AboutPrimeDeskScreen extends StatefulWidget {
-  const AboutPrimeDeskScreen({super.key});
+class AboutOfficeDiaryScreen extends StatefulWidget {
+  const AboutOfficeDiaryScreen({super.key});
 
   @override
-  State<AboutPrimeDeskScreen> createState() => _AboutPrimeDeskScreenState();
+  State<AboutOfficeDiaryScreen> createState() => _AboutOfficeDiaryScreenState();
 }
 
-class _AboutPrimeDeskScreenState extends State<AboutPrimeDeskScreen> {
+class _AboutOfficeDiaryScreenState extends State<AboutOfficeDiaryScreen> {
   late YoutubePlayerController _ytController;
 
   @override
@@ -49,8 +49,8 @@ class _AboutPrimeDeskScreenState extends State<AboutPrimeDeskScreen> {
           Center(
             child: Image.asset(
               theme.brightness == Brightness.light
-                  ? "assets/logos/about_primedesk_logo.png"
-                  : "assets/logos/officedairy_logo.png",
+                  ? "assets/logos/about_officediary_logo.png"
+                  : "assets/logos/officediary_logo.png",
               width: 80,
               height: 80,
             ),
@@ -66,7 +66,7 @@ class _AboutPrimeDeskScreenState extends State<AboutPrimeDeskScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Office Dairy is a community-driven workspace marketplace that makes it easy for businesses to find fully serviced, flexible office spaces. Their mission is to connect companies with inspiring and ready-to-move-in environments that support productivity—like desks, high-speed internet, and a polished workspace—without the hassle of traditional long-term leases.",
+            "Office Diary is a community-driven workspace marketplace that makes it easy for businesses to find fully serviced, flexible office spaces. Their mission is to connect companies with inspiring and ready-to-move-in environments that support productivity—like desks, high-speed internet, and a polished workspace—without the hassle of traditional long-term leases.",
             style: theme.textTheme.bodyMedium,
           ),
 
