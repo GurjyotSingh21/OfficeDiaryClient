@@ -58,10 +58,22 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   void dispose() {
     _timer?.cancel();
     _passwordValidator.dispose();
-    [_identifierController, _otpController, _passwordController, _confirmPasswordController]
-        .forEach((controller) => controller.dispose());
-    [_identifierFocusNode, _otpFocusNode, _passFocusNode, _confirmPassFocusNode]
-        .forEach((focusNode) => focusNode.dispose());
+    for (var controller in [
+      _identifierController,
+      _otpController,
+      _passwordController,
+      _confirmPasswordController,
+    ]) {
+      controller.dispose();
+    }
+    for (var focusNode in [
+      _identifierFocusNode,
+      _otpFocusNode,
+      _passFocusNode,
+      _confirmPassFocusNode,
+    ]) {
+      focusNode.dispose();
+    }
     super.dispose();
   }
 
@@ -137,15 +149,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     }
 
     context.read<AuthBloc>().add(
-          ForgotPasswordNewPasswordSubmitted(identifier: identifier, newPassword: newPass),
-        );
+      ForgotPasswordNewPasswordSubmitted(
+        identifier: identifier,
+        newPassword: newPass,
+      ),
+    );
   }
 
   void _showErrorSnackBar(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -171,19 +186,27 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     switch (state.runtimeType) {
       case ForgotPasswordFailure:
-        messenger.showSnackBar(SnackBar(content: Text((state as ForgotPasswordFailure).message)));
+        messenger.showSnackBar(
+          SnackBar(content: Text((state as ForgotPasswordFailure).message)),
+        );
         break;
       case ForgotPasswordIdentifierSent:
         setState(() => _identifierVerified = true);
         _startResendTimer();
-        messenger.showSnackBar(const SnackBar(content: Text("OTP sent successfully")));
+        messenger.showSnackBar(
+          const SnackBar(content: Text("OTP sent successfully")),
+        );
         break;
       case ForgotPasswordOtpVerified:
         setState(() => _otpVerified = true);
-        messenger.showSnackBar(const SnackBar(content: Text("OTP verified successfully")));
+        messenger.showSnackBar(
+          const SnackBar(content: Text("OTP verified successfully")),
+        );
         break;
       case ForgotPasswordResetSuccess:
-        messenger.showSnackBar(const SnackBar(content: Text("Password reset successful")));
+        messenger.showSnackBar(
+          const SnackBar(content: Text("Password reset successful")),
+        );
         context.goNamed(PathName.auth);
         break;
     }
@@ -233,7 +256,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
         const SizedBox(width: 10),
         ElevatedButton(
-          onPressed: isLoading || !_canRequestOtp() ? null : _handleIdentifierSubmit,
+          onPressed: isLoading || !_canRequestOtp()
+              ? null
+              : _handleIdentifierSubmit,
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           ),
@@ -313,7 +338,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         labelText: "New Password",
         border: const OutlineInputBorder(),
         suffixIcon: IconButton(
-          icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+          icon: Icon(
+            _obscurePassword ? Icons.visibility_off : Icons.visibility,
+          ),
           onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
         ),
       ),
@@ -325,11 +352,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildValidationItem("At least 8 characters", _passwordValidator.hasMinLength),
-        _buildValidationItem("Contains uppercase letter", _passwordValidator.hasUppercase),
-        _buildValidationItem("Contains lowercase letter", _passwordValidator.hasLowercase),
+        _buildValidationItem(
+          "At least 8 characters",
+          _passwordValidator.hasMinLength,
+        ),
+        _buildValidationItem(
+          "Contains uppercase letter",
+          _passwordValidator.hasUppercase,
+        ),
+        _buildValidationItem(
+          "Contains lowercase letter",
+          _passwordValidator.hasLowercase,
+        ),
         _buildValidationItem("Contains a number", _passwordValidator.hasDigit),
-        _buildValidationItem("Contains a special character (@\$!%*?&)", _passwordValidator.hasSpecialChar),
+        _buildValidationItem(
+          "Contains a special character (@\$!%*?&)",
+          _passwordValidator.hasSpecialChar,
+        ),
       ],
     );
   }
@@ -343,8 +382,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         labelText: "Confirm New Password",
         border: const OutlineInputBorder(),
         suffixIcon: IconButton(
-          icon: Icon(_obscureConfirmPassword ? Icons.visibility_off : Icons.visibility),
-          onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+          icon: Icon(
+            _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
+          ),
+          onPressed: () => setState(
+            () => _obscureConfirmPassword = !_obscureConfirmPassword,
+          ),
         ),
       ),
       onTapOutside: (_) => FocusScope.of(context).unfocus(),

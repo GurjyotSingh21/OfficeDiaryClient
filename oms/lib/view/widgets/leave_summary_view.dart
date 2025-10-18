@@ -226,7 +226,7 @@ class _LeaveSummaryViewState extends State<LeaveSummaryView> {
           height: 38,
           margin: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: selected ? color.withOpacity(0.1) : Colors.transparent,
+            color: selected ? color.withValues(alpha: 0.1) : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: selected ? color : Colors.grey.shade400),
           ),

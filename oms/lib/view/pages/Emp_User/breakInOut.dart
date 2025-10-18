@@ -72,7 +72,7 @@ class _BreakInOutScreenState extends State<BreakInOutScreen> {
     return clean.length <= 12 ? clean : clean.substring(0, 12);
   }
 
-  String _prefKey(String base) => '$_userKeyPrefix\_$base';
+  String _prefKey(String base) => '${_userKeyPrefix}_$base';
 
   Future<void> _loadBreakState() async {
     final prefs = await SharedPreferences.getInstance();

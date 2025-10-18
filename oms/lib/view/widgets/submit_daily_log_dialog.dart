@@ -1,9 +1,65 @@
 import 'package:flutter/material.dart';
-import 'dart:io';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:oms/controllers/services/task_service.dart';
+import 'package:oms/blocs/task/task_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:oms/controllers/services/task_service.dart';
+
+/// Shows the *Submit Daily Log* dialog for a given task.
+///
+/// Opens a dialog to collect log text, hours, and images, then dispatches
+/// [SubmitDailyLogEvent] on submission.
+///
+/// Returns `true` if a log was sent, `false` otherwise (e.g., cancelled).
+Future<bool> showSubmitDailyLogDialog({
+  required BuildContext context,
+  required String taskId,
+}) async {
+  // Gather log data (text, hours, images)
+  final logController = TextEditingController();
+  Map<String, dynamic>? result;
+
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text("Submit Daily Log"),
+      content: LogDialogContent(
+        logController: logController,
+        onSubmit: (hours, taggedImages) {
+          // User pressed "Submit" inside LogDialogContent
+          Navigator.pop(dialogContext); // Close the dialog
+          result = {
+            "log": logController.text.trim(),
+            "hoursWorked": hours,
+            "images": taggedImages,
+          };
+        },
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: const Text("Cancel"),
+        ),
+      ],
+    ),
+  );
+
+  // Dispatch the event if we got valid data
+  if (result != null && result!["log"].isNotEmpty) {
+    context.read<TaskBloc>().add(
+      SubmitDailyLogEvent(
+        taskId: taskId,
+        log: result!["log"],
+        hoursWorked: result!["hoursWorked"],
+        images: result!["images"],
+      ),
+    );
+    return true;
+  }
+
+  return false;
+}
 
 class LogDialogContent extends StatefulWidget {
   final TextEditingController logController;
@@ -52,7 +108,7 @@ class _LogDialogContentState extends State<LogDialogContent> {
     final picker = ImagePicker();
     final images = await picker.pickMultiImage();
 
-    if (images == null || images.isEmpty) return null;
+    if (images.isEmpty) return null;
 
     for (final image in images) {
       final gps = await getGPS();
@@ -94,7 +150,7 @@ class _LogDialogContentState extends State<LogDialogContent> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: theme.shadowColor.withOpacity(0.15),
+              color: theme.shadowColor.withValues(alpha: .15),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -119,7 +175,9 @@ class _LogDialogContentState extends State<LogDialogContent> {
               decoration: InputDecoration(
                 hintText: "Describe what you worked on today...",
                 filled: true,
-                fillColor: theme.colorScheme.surfaceVariant.withOpacity(0.3),
+                fillColor: theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.3,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -147,7 +205,9 @@ class _LogDialogContentState extends State<LogDialogContent> {
                 thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
                 overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
                 activeTrackColor: theme.colorScheme.primary,
-                inactiveTrackColor: theme.colorScheme.primary.withOpacity(0.3),
+                inactiveTrackColor: theme.colorScheme.primary.withValues(
+                  alpha: 0.3,
+                ),
                 thumbColor: theme.colorScheme.primary,
                 valueIndicatorColor: theme.colorScheme.primaryContainer,
               ),

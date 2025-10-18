@@ -61,16 +61,17 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
   @override
   void dispose() {
     _passwordValidator.dispose();
-    [
+    for (var controller in [
       _emailController,
       _currentPasswordController,
       _newPasswordController,
       _confirmPasswordController,
-    ].forEach((controller) => controller.dispose());
-    [
-      _newPasswordFocusNode,
-      _confirmPasswordFocusNode,
-    ].forEach((focusNode) => focusNode.dispose());
+    ]) {
+      controller.dispose();
+    }
+    for (var focusNode in [_newPasswordFocusNode, _confirmPasswordFocusNode]) {
+      focusNode.dispose();
+    }
     super.dispose();
   }
 
@@ -160,7 +161,9 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
             Text(
               "Set your new password",
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 20),
@@ -237,8 +240,9 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
       ),
       validator: (value) {
         if (value == null || value.isEmpty) return 'Please enter your password';
-        if (!_passwordValidator.isValid)
+        if (!_passwordValidator.isValid) {
           return 'Password does not meet requirements';
+        }
         return null;
       },
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
@@ -293,8 +297,9 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
       ),
       validator: (value) {
         if (value == null || value.isEmpty) return 'Please enter your password';
-        if (value != _newPasswordController.text)
+        if (value != _newPasswordController.text) {
           return 'Passwords do not match';
+        }
         return null;
       },
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
@@ -344,7 +349,8 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
             ),
           ),
           backgroundColor: WidgetStateProperty.resolveWith<Color>(
-            (states) => _isFormValid() ? primary : primary.withOpacity(0.5),
+            (states) =>
+                _isFormValid() ? primary : primary.withValues(alpha: 0.5),
           ),
         ),
         child: Text(
@@ -352,7 +358,7 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
           style: TextStyle(
             color: _isFormValid()
                 ? Colors.white
-                : Colors.white.withOpacity(0.6),
+                : Colors.white.withValues(alpha: 0.6),
           ),
         ),
       ),

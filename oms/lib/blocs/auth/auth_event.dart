@@ -12,7 +12,7 @@ class LoginRequested extends AuthEvent {
   final String token;
   final String role;
 
-  LoginRequested({required this.token, required this.role});
+  const LoginRequested({required this.token, required this.role});
 }
 
 class LogoutRequested extends AuthEvent {}
@@ -22,32 +22,35 @@ class FetchProfileRequested extends AuthEvent {}
 class UpdateUserRequested extends AuthEvent {
   final Map<String, dynamic> userData;
 
-  UpdateUserRequested({required this.userData});
+  const UpdateUserRequested({required this.userData});
 }
 
 class SetResetRequired extends AuthEvent {
   final bool value;
 
-  SetResetRequired({required this.value});
+  const SetResetRequired({required this.value});
 }
 
 class SetProfileSetupDone extends AuthEvent {
   final bool value;
 
-  SetProfileSetupDone({required this.value});
+  const SetProfileSetupDone({required this.value});
 }
 
 class LoginFailed extends AuthEvent {
   final String message;
 
-  LoginFailed({required this.message});
+  const LoginFailed({required this.message});
 }
 
 class ResetRequiredDetected extends AuthEvent {
   final String email;
   final String currentPassword;
 
-  ResetRequiredDetected({required this.email, required this.currentPassword});
+  const ResetRequiredDetected({
+    required this.email,
+    required this.currentPassword,
+  });
 
   @override
   List<Object?> get props => [email, currentPassword];
@@ -55,19 +58,19 @@ class ResetRequiredDetected extends AuthEvent {
 
 class ForgotPasswordIdentifierSubmitted extends AuthEvent {
   final String identifier;
-  ForgotPasswordIdentifierSubmitted(this.identifier);
+  const ForgotPasswordIdentifierSubmitted(this.identifier);
 }
 
 class ForgotPasswordOtpSubmitted extends AuthEvent {
   final String identifier;
   final String otp;
-  ForgotPasswordOtpSubmitted(this.identifier, this.otp);
+  const ForgotPasswordOtpSubmitted(this.identifier, this.otp);
 }
 
 class ForgotPasswordNewPasswordSubmitted extends AuthEvent {
   final String identifier;
   final String newPassword;
-  ForgotPasswordNewPasswordSubmitted({
+  const ForgotPasswordNewPasswordSubmitted({
     required this.identifier,
     required this.newPassword,
   });

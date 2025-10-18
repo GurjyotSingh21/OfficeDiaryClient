@@ -31,7 +31,7 @@ class FluidCard extends StatelessWidget {
         alignment: Alignment.center,
         fit: StackFit.expand,
         children: [
-          Image.asset('images/Bg-${color}.png', fit: BoxFit.cover),
+          Image.asset('images/Bg-$color.png', fit: BoxFit.cover),
           Column(
             children: [
               // Top section with logo and skip button
@@ -70,7 +70,7 @@ class FluidCard extends StatelessWidget {
                     Expanded(
                       flex: 3,
                       child: Image.asset(
-                        'images/Illustration-${color}.png',
+                        'images/Illustration-$color.png',
                         fit: BoxFit.contain,
                       ),
                     ),
@@ -140,7 +140,7 @@ class FluidCard extends StatelessWidget {
                                     SizedBox(
                                       height: 14,
                                       child: Image.asset(
-                                        'images/Slider-${color}.png',
+                                        'images/Slider-$color.png',
                                       ),
                                     ),
                                   ],

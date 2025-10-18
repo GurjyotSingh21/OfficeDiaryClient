@@ -786,8 +786,9 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
                         final emailRegex = RegExp(
                           r'^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+',
                         );
-                        if (!emailRegex.hasMatch(v))
+                        if (!emailRegex.hasMatch(v)) {
                           return 'Please enter a valid email';
+                        }
                         return null;
                       },
                       onTapOutside: (_) => FocusScope.of(context).unfocus(),

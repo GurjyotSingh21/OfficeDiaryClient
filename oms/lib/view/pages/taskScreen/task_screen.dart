@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
@@ -7,7 +8,7 @@ import 'package:oms/blocs/employee_name_cache/employee_name_cache_bloc.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/view/widgets/task_status_card.dart';
 import 'package:oms/view/widgets/task_item_card.dart';
-import 'package:oms/view/widgets/daily_logs.dart';
+import 'package:oms/view/widgets/submit_daily_log_dialog.dart';
 
 class TaskScreen extends StatefulWidget {
   const TaskScreen({super.key});
@@ -123,6 +124,60 @@ class _TaskScreenState extends State<TaskScreen> {
             PathName.task,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required BuildContext context,
+    required IconData icon,
+    required String label,
+    required Color color,
+    required bool isEnabled,
+    required VoidCallback? onTap,
+    bool isSelected = false,
+  }) {
+    return AnimatedOpacity(
+      opacity: isEnabled ? 1.0 : 0.5,
+      duration: const Duration(milliseconds: 200),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: isEnabled
+              ? () {
+                  HapticFeedback.lightImpact();
+                  onTap?.call();
+                }
+              : null,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            decoration: BoxDecoration(
+              color: color.withOpacity(isEnabled ? 0.1 : 0.05),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: color.withOpacity(isEnabled ? 0.3 : 0.1),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, color: color, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (isSelected)
+                  const Icon(Icons.check, color: Colors.grey, size: 20),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -427,93 +482,118 @@ class _TaskScreenState extends State<TaskScreen> {
                                 final action =
                                     await showModalBottomSheet<String>(
                                       context: context,
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(16),
+                                        ),
+                                      ),
+                                      backgroundColor:
+                                          theme.colorScheme.surface,
                                       builder: (context) {
                                         return SafeArea(
-                                          child: Wrap(
-                                            children: [
-                                              ListTile(
-                                                leading: const Icon(
-                                                  Icons.note_add,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(16),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                // Header
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Text(
+                                                      "Task Actions",
+                                                      style: theme
+                                                          .textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            color: theme
+                                                                .colorScheme
+                                                                .onSurface,
+                                                          ),
+                                                    ),
+                                                    IconButton(
+                                                      icon: const Icon(
+                                                        Icons.close,
+                                                      ),
+                                                      color: theme
+                                                          .colorScheme
+                                                          .onSurfaceVariant,
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                            context,
+                                                            null,
+                                                          ),
+                                                    ),
+                                                  ],
                                                 ),
-                                                title: const Text(
-                                                  "Submit Daily Log",
+                                                const Divider(height: 24),
+                                                // Actions
+                                                _buildActionButton(
+                                                  context: context,
+                                                  icon: Icons.note_add,
+                                                  label: "Submit Daily Log",
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                  isEnabled: true,
+                                                  onTap: () => Navigator.pop(
+                                                    context,
+                                                    "log",
+                                                  ),
                                                 ),
-                                                onTap: () => Navigator.pop(
-                                                  context,
-                                                  "log",
+                                                const SizedBox(height: 8),
+                                                _buildActionButton(
+                                                  context: context,
+                                                  icon: Icons.edit,
+                                                  label: "Update Task Status",
+                                                  color: theme
+                                                      .colorScheme
+                                                      .secondary,
+                                                  isEnabled: true,
+                                                  onTap: () => Navigator.pop(
+                                                    context,
+                                                    "status",
+                                                  ),
                                                 ),
-                                              ),
-                                              ListTile(
-                                                leading: const Icon(Icons.edit),
-                                                title: const Text(
-                                                  "Update Task Status",
+                                                const SizedBox(height: 8),
+                                                _buildActionButton(
+                                                  context: context,
+                                                  icon: Icons.close,
+                                                  label: "Cancel",
+                                                  color:
+                                                      theme.colorScheme.error,
+                                                  isEnabled: true,
+                                                  onTap: () => Navigator.pop(
+                                                    context,
+                                                    null,
+                                                  ),
                                                 ),
-                                                onTap: () => Navigator.pop(
-                                                  context,
-                                                  "status",
-                                                ),
-                                              ),
-                                              ListTile(
-                                                leading: const Icon(
-                                                  Icons.close,
-                                                ),
-                                                title: const Text("Cancel"),
-                                                onTap: () => Navigator.pop(
-                                                  context,
-                                                  null,
-                                                ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         );
                                       },
                                     );
 
                                 if (action == "log") {
-                                  final logController = TextEditingController();
-
-                                  Map<String, dynamic>? result;
-
-                                  await showDialog<void>(
-                                    context: context,
-                                    builder: (context) {
-                                      return AlertDialog(
-                                        title: const Text("Submit Daily Log"),
-                                        content: LogDialogContent(
-                                          logController: logController,
-                                          onSubmit: (hours, taggedImages) {
-                                            Navigator.pop(
-                                              context,
-                                            ); // Close the dialog
-                                            result = {
-                                              "log": logController.text.trim(),
-                                              "hoursWorked": hours,
-                                              "images": taggedImages,
-                                            };
-                                          },
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(context),
-                                            child: const Text("Cancel"),
-                                          ),
-                                        ],
-                                      );
-                                    },
-                                  );
-
-                                  if (result != null &&
-                                      result!["log"].isNotEmpty) {
-                                    context.read<TaskBloc>().add(
-                                      SubmitDailyLogEvent(
+                                  final bool submitted =
+                                      await showSubmitDailyLogDialog(
+                                        context: context,
                                         taskId: taskId.toString(),
-                                        log: result!["log"],
-                                        hoursWorked: result!["hoursWorked"],
-                                        images: result!["images"],
+                                      );
+                                  if (submitted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text("Daily log submitted"),
                                       ),
                                     );
                                   }
+                                  return;
                                 } else if (action == "status") {
                                   const Map<String, String> uiToBackendStatus =
                                       {
@@ -524,52 +604,88 @@ class _TaskScreenState extends State<TaskScreen> {
                                   final currentBackendStatus =
                                       uiToBackendStatus[status] ?? status;
                                   final statuses = [
-                                    "To-Do",
-                                    "In-Progress",
-                                    "Completed",
+                                    {
+                                      "label": "To-Do",
+                                      "icon": Icons.access_time,
+                                      "color": Colors.red,
+                                    },
+                                    {
+                                      "label": "In-Progress",
+                                      "icon": Icons.trending_up_sharp,
+                                      "color": Colors.orange,
+                                    },
+                                    {
+                                      "label": "Completed",
+                                      "icon": Icons.verified,
+                                      "color": Colors.green,
+                                    },
                                   ];
 
                                   final newStatus = await showDialog<String>(
                                     context: context,
                                     builder: (context) {
-                                      return SimpleDialog(
-                                        title: const Text("Move task to"),
-                                        children: statuses.map((s) {
-                                          final isCurrent =
-                                              s == currentBackendStatus;
-                                          return SimpleDialogOption(
-                                            onPressed: isCurrent
-                                                ? null
-                                                : () =>
-                                                      Navigator.pop(context, s),
-                                            child: Row(
-                                              children: [
-                                                Text(
-                                                  s,
-                                                  style: TextStyle(
-                                                    color: isCurrent
-                                                        ? Colors.grey
-                                                        : null,
-                                                    fontStyle: isCurrent
-                                                        ? FontStyle.italic
-                                                        : FontStyle.normal,
+                                      return AlertDialog(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                        backgroundColor:
+                                            theme.colorScheme.surface,
+                                        title: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              "Move Task To",
+                                              style: theme.textTheme.titleMedium
+                                                  ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: theme
+                                                        .colorScheme
+                                                        .onSurface,
                                                   ),
-                                                ),
-                                                if (isCurrent)
-                                                  const Padding(
-                                                    padding: EdgeInsets.only(
-                                                      left: 8,
-                                                    ),
-                                                    child: Icon(
-                                                      Icons.check,
-                                                      size: 16,
-                                                      color: Colors.grey,
-                                                    ),
-                                                  ),
-                                              ],
                                             ),
-                                          );
-                                        }).toList(),
+                                            IconButton(
+                                              icon: const Icon(Icons.close),
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                              onPressed: () =>
+                                                  Navigator.pop(context, null),
+                                            ),
+                                          ],
+                                        ),
+                                        content: SizedBox(
+                                          width: double.maxFinite,
+                                          child: ListView.separated(
+                                            shrinkWrap: true,
+                                            itemCount: statuses.length,
+                                            separatorBuilder:
+                                                (context, index) =>
+                                                    const SizedBox(height: 8),
+                                            itemBuilder: (context, index) {
+                                              final s = statuses[index];
+                                              final isCurrent =
+                                                  s["label"] ==
+                                                  currentBackendStatus;
+                                              return _buildActionButton(
+                                                context: context,
+                                                icon: s["icon"] as IconData,
+                                                label: s["label"] as String,
+                                                color: s["color"] as Color,
+                                                isEnabled: !isCurrent,
+                                                isSelected: isCurrent,
+                                                onTap: isCurrent
+                                                    ? null
+                                                    : () => Navigator.pop(
+                                                        context,
+                                                        s["label"],
+                                                      ),
+                                              );
+                                            },
+                                          ),
+                                        ),
                                       );
                                     },
                                   );
@@ -656,51 +772,85 @@ class _TaskScreenState extends State<TaskScreen> {
                                 final currentBackendStatus =
                                     uiToBackendStatus[status] ?? status;
                                 final statuses = [
-                                  "To-Do",
-                                  "In-Progress",
-                                  "Completed",
+                                  {
+                                    "label": "To-Do",
+                                    "icon": Icons.access_time,
+                                    "color": Colors.red,
+                                  },
+                                  {
+                                    "label": "In-Progress",
+                                    "icon": Icons.trending_up_sharp,
+                                    "color": Colors.orange,
+                                  },
+                                  {
+                                    "label": "Completed",
+                                    "icon": Icons.verified,
+                                    "color": Colors.green,
+                                  },
                                 ];
 
                                 final newStatus = await showDialog<String>(
                                   context: context,
                                   builder: (context) {
-                                    return SimpleDialog(
-                                      title: const Text("Move task to"),
-                                      children: statuses.map((s) {
-                                        final isCurrent =
-                                            s == currentBackendStatus;
-                                        return SimpleDialogOption(
-                                          onPressed: isCurrent
-                                              ? null
-                                              : () => Navigator.pop(context, s),
-                                          child: Row(
-                                            children: [
-                                              Text(
-                                                s,
-                                                style: TextStyle(
-                                                  color: isCurrent
-                                                      ? Colors.grey
-                                                      : null,
-                                                  fontStyle: isCurrent
-                                                      ? FontStyle.italic
-                                                      : FontStyle.normal,
+                                    return AlertDialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      backgroundColor:
+                                          theme.colorScheme.surface,
+                                      title: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            "Move Task To",
+                                            style: theme.textTheme.titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.bold,
+                                                  color: theme
+                                                      .colorScheme
+                                                      .onSurface,
                                                 ),
-                                              ),
-                                              if (isCurrent)
-                                                const Padding(
-                                                  padding: EdgeInsets.only(
-                                                    left: 8,
-                                                  ),
-                                                  child: Icon(
-                                                    Icons.check,
-                                                    size: 16,
-                                                    color: Colors.grey,
-                                                  ),
-                                                ),
-                                            ],
                                           ),
-                                        );
-                                      }).toList(),
+                                          IconButton(
+                                            icon: const Icon(Icons.close),
+                                            color: theme
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                            onPressed: () =>
+                                                Navigator.pop(context, null),
+                                          ),
+                                        ],
+                                      ),
+                                      content: SizedBox(
+                                        width: double.maxFinite,
+                                        child: ListView.separated(
+                                          shrinkWrap: true,
+                                          itemCount: statuses.length,
+                                          separatorBuilder: (context, index) =>
+                                              const SizedBox(height: 8),
+                                          itemBuilder: (context, index) {
+                                            final s = statuses[index];
+                                            final isCurrent =
+                                                s["label"] ==
+                                                currentBackendStatus;
+                                            return _buildActionButton(
+                                              context: context,
+                                              icon: s["icon"] as IconData,
+                                              label: s["label"] as String,
+                                              color: s["color"] as Color,
+                                              isEnabled: !isCurrent,
+                                              isSelected: isCurrent,
+                                              onTap: isCurrent
+                                                  ? null
+                                                  : () => Navigator.pop(
+                                                      context,
+                                                      s["label"],
+                                                    ),
+                                            );
+                                          },
+                                        ),
+                                      ),
                                     );
                                   },
                                 );
