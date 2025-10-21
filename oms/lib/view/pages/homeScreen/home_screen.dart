@@ -71,12 +71,12 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
         ),
         centerTitle: true,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.notifications_none_outlined, size: 27),
-            onPressed: () {},
-          ),
-        ],
+        // actions: [
+        //   IconButton(
+        //     icon: Icon(Icons.notifications_none_outlined, size: 27),
+        //     onPressed: () {},
+        //   ),
+        // ],
       ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: BlocBuilder<AttendanceBloc, AttendanceState>(
