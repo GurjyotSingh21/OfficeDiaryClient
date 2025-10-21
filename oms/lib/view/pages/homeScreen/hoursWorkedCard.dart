@@ -10,6 +10,13 @@ class HoursWorkedCard extends StatefulWidget {
   State<HoursWorkedCard> createState() => _HoursWorkedCardState();
 }
 
+String formatDecimalHours(double hours) {
+  final totalMinutes = (hours * 60).round();
+  final hh = (totalMinutes ~/ 60).toString().padLeft(2, '0');
+  final mm = (totalMinutes % 60).toString().padLeft(2, '0');
+  return "$hh:${mm}h";
+}
+
 class _HoursWorkedCardState extends State<HoursWorkedCard> {
   String _selectedOption = 'Today';
   bool _isLoading = false;
@@ -47,8 +54,7 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
             .map(
               (item) => HoursWorkedData(
                 employeeName: item['name'],
-                hoursWorked:
-                    double.tryParse(item['hours'].toString())?.toInt() ?? 0,
+                hoursWorked: double.tryParse(item['hours'].toString()) ?? 0,
               ),
             )
             .toList();
@@ -188,7 +194,7 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              '${data.hoursWorked}h',
+                              formatDecimalHours(data.hoursWorked),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w500,
                                 color: theme.textTheme.bodyMedium?.color
@@ -223,7 +229,7 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
 
 // Custom Progress Bar (No changes needed here)
 class CustomProgressBar extends StatelessWidget {
-  final int value;
+  final double value;
   final int maxValue;
 
   const CustomProgressBar({super.key, required this.value, this.maxValue = 40});

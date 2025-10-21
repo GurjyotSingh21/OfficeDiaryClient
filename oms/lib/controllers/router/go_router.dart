@@ -29,6 +29,8 @@ import 'package:oms/view/pages/homeScreen/notClockedIn.dart';
 import 'package:oms/view/pages/homeScreen/leave.dart';
 import 'package:oms/view/pages/homeScreen/offlineTime.dart';
 import 'package:oms/view/pages/homeScreen/overtime.dart';
+import 'package:oms/view/pages/homeScreen/overtimeIn.dart';
+import 'package:oms/view/pages/homeScreen/overtimeOut.dart';
 import 'package:oms/view/pages/homeScreen/welcome.dart';
 import 'package:oms/view/pages/profileScreen/about_screen.dart';
 import 'package:oms/view/pages/profileScreen/help_and_support_screen.dart';
@@ -422,9 +424,14 @@ class AppGoRouter {
                     builder: (context, state) => const OfflineTimePage(),
                   ),
                   GoRoute(
-                    path: AppPath.overtime,
-                    name: PathName.overtime,
-                    builder: (context, state) => const OvertimePage(),
+                    path: AppPath.overtimeIn,
+                    name: PathName.overtimeIn,
+                    builder: (context, state) => const OvertimeInPage(),
+                  ),
+                  GoRoute(
+                    path: AppPath.overtimeOut,
+                    name: PathName.overtimeOut,
+                    builder: (context, state) => const OvertimeOutPage(),
                   ),
                 ],
               ),

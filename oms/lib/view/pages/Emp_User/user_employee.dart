@@ -33,9 +33,19 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
             bloc,
           ) {
             final state = bloc.state;
-            return state is AttendanceDetailLoaded &&
-                state.isClockedIn == true &&
-                state.isClockedOut != true;
+            if (state is AttendanceDetailLoaded) {
+              return state.isClockedIn == true && state.isClockedOut != true;
+            }
+            return false;
+          });
+          final isClockedOut = context.select<AttendanceDetailBloc, bool>((
+            bloc,
+          ) {
+            final state = bloc.state;
+            if (state is AttendanceDetailLoaded) {
+              return state.isClockedIn == true && state.isClockedOut == true;
+            }
+            return false;
           });
 
           return Scaffold(
@@ -149,7 +159,20 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                         'Overtime',
                         Colors.purple,
                         Colors.purple,
-                        onTap: () => context.pushNamed(AppPath.empOvertime),
+                        onTap: () {
+                          if (isClockedOut) {
+                            context.pushNamed(PathName.empOvertime);
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  "You must be Clocked Out to work Overtime.",
+                                ),
+                                backgroundColor: Colors.redAccent,
+                              ),
+                            );
+                          }
+                        },
                       ),
                     ],
                   ),
