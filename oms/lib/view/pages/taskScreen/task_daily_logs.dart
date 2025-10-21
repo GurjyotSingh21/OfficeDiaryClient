@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
@@ -107,7 +106,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                   ),
                 );
               },
-              errorBuilder: (_, __, ___) => const Icon(
+              errorBuilder: (_, _, _) => const Icon(
                 Icons.broken_image_outlined,
                 size: 60,
                 color: Colors.grey,
@@ -139,7 +138,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
           ),
         ],
         elevation: 2,
-        shadowColor: theme.colorScheme.shadow.withOpacity(0.2),
+        shadowColor: theme.colorScheme.shadow.withValues(alpha: 0.2),
       ),
       body: _logsFuture == null
           ? const Center(child: CircularProgressIndicator())
@@ -174,6 +173,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                   child: Column(
                     children: [
                       // 🔍 Filter Section
+                      // 🔍 Filter Section
                       Container(
                         margin: const EdgeInsets.all(12),
                         padding: const EdgeInsets.symmetric(
@@ -181,22 +181,15 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                           vertical: 16,
                         ),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              theme.colorScheme.primaryContainer.withOpacity(
-                                isDark ? 0.3 : 0.6,
-                              ),
-                              theme.colorScheme.primaryContainer.withOpacity(
-                                isDark ? 0.5 : 0.9,
-                              ),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          color: isDark
+                              ? theme.colorScheme.surfaceContainer
+                              : theme.colorScheme.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: theme.colorScheme.shadow.withOpacity(0.15),
+                              color: theme.colorScheme.shadow.withValues(
+                                alpha: isDark ? 0.2 : 0.1,
+                              ),
                               blurRadius: 8,
                               offset: const Offset(0, 4),
                             ),
@@ -208,14 +201,12 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withOpacity(
-                                  0.1,
-                                ),
+                                color: theme.colorScheme.primaryContainer,
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
                                 Icons.filter_alt,
-                                color: theme.colorScheme.primary,
+                                color: Colors.white,
                                 size: 24,
                               ),
                             ),
@@ -225,7 +216,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                 "Filter Logs by Date",
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
-                                  color: theme.colorScheme.onPrimaryContainer,
+                                  color: theme.colorScheme.onSurface,
                                   fontSize: 16,
                                 ),
                               ),
@@ -258,7 +249,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                 ),
                                 elevation: 2,
                                 shadowColor: theme.colorScheme.shadow
-                                    .withOpacity(0.3),
+                                    .withValues(alpha: 0.3),
                               ),
                               onPressed: () async {
                                 final picked = await showDatePicker(
@@ -281,14 +272,16 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                           onSurface:
                                               theme.colorScheme.onSurface,
                                         ),
-                                        dialogBackgroundColor: isDark
-                                            ? Colors.grey[900]
-                                            : Colors.white,
                                         textButtonTheme: TextButtonThemeData(
                                           style: TextButton.styleFrom(
                                             foregroundColor:
                                                 theme.colorScheme.primary,
                                           ),
+                                        ),
+                                        dialogTheme: DialogThemeData(
+                                          backgroundColor: isDark
+                                              ? Colors.grey[900]
+                                              : Colors.white,
                                         ),
                                       ),
                                       child: child!,
@@ -307,10 +300,8 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                     vertical: 8,
                                   ),
                                   foregroundColor: theme.colorScheme.error,
-                                  backgroundColor: theme
-                                      .colorScheme
-                                      .errorContainer
-                                      .withOpacity(0.2),
+                                  backgroundColor:
+                                      theme.colorScheme.errorContainer,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -321,7 +312,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: theme.colorScheme.error,
+                                    color: theme.colorScheme.onError,
                                   ),
                                 ),
                               ),
@@ -366,7 +357,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                   return Card(
                                     elevation: 4,
                                     shadowColor: theme.colorScheme.shadow
-                                        .withOpacity(0.2),
+                                        .withValues(alpha: 0.2),
                                     margin: const EdgeInsets.symmetric(
                                       vertical: 8,
                                       horizontal: 4,
@@ -514,15 +505,13 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                               color: isDark
                                                   ? theme
                                                         .colorScheme
-                                                        .surfaceVariant
-                                                  : theme
-                                                        .colorScheme
-                                                        .background,
+                                                        .surfaceContainerHighest
+                                                  : theme.colorScheme.surface,
                                               borderRadius:
                                                   BorderRadius.circular(12),
                                               border: Border.all(
                                                 color: theme.colorScheme.outline
-                                                    .withOpacity(0.2),
+                                                    .withValues(alpha: 0.2),
                                               ),
                                             ),
                                             child: Text(
@@ -591,14 +580,15 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                                                 loadingProgress,
                                                               ) {
                                                                 if (loadingProgress ==
-                                                                    null)
+                                                                    null) {
                                                                   return child;
+                                                                }
                                                                 return Container(
                                                                   width: 100,
                                                                   height: 100,
                                                                   color: theme
                                                                       .colorScheme
-                                                                      .surfaceVariant,
+                                                                      .surfaceContainerHighest,
                                                                   child: Center(
                                                                     child: CircularProgressIndicator(
                                                                       value:
@@ -615,14 +605,14 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                                           errorBuilder:
                                                               (
                                                                 _,
-                                                                __,
-                                                                ___,
+                                                                _,
+                                                                _,
                                                               ) => Container(
                                                                 width: 100,
                                                                 height: 100,
                                                                 color: theme
                                                                     .colorScheme
-                                                                    .surfaceVariant,
+                                                                    .surfaceContainerHighest,
                                                                 child: const Icon(
                                                                   Icons
                                                                       .broken_image_outlined,
