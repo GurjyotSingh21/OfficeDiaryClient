@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/router/go_router.dart';
 
@@ -32,14 +33,19 @@ class TaskItemCard extends StatelessWidget {
   Color _priorityColor(BuildContext context) {
     switch (priority.toLowerCase()) {
       case "high":
-        return Colors.red;
+        return Colors.red.shade600;
       case "medium":
-        return Colors.orange;
+        return Colors.orange.shade600;
       case "low":
-        return Colors.green;
+        return Colors.green.shade600;
       default:
         return Theme.of(context).colorScheme.primary;
     }
+  }
+
+  String _formatDate(DateTime? date) {
+    if (date == null) return '';
+    return DateFormat('MMM d, yyyy').format(date);
   }
 
   @override
@@ -49,126 +55,144 @@ class TaskItemCard extends StatelessWidget {
     final authState = context.watch<AuthBloc>().state;
     final role = authState.userRole;
     final userId = authState.userId;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8),
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
           color: theme.cardColor,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.dividerColor.withValues(alpha: 0.2)),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: theme.dividerColor.withValues(alpha: 0.1)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+              spreadRadius: 1,
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    priority,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: onMenuTap,
-                  child: role == 'admin' || assignedById.toString() == userId
-                      ? Icon(Icons.delete_outline, size: 20, color: Colors.red)
-                      : Icon(Icons.more_vert, size: 20),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 8),
-
-            // Description
-            Text(
-              description,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.textTheme.bodySmall?.color,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-
-            const SizedBox(height: 8),
-            Text(
-              assignedBy.isNotEmpty ? "Assigned By:$assignedBy" : "",
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    assignedTo.isNotEmpty ? "Assigned To:$assignedTo" : "",
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.normal,
-                    ),
-                  ),
-                ),
-                if (completedAt != null) ...{
-                  Align(
-                    alignment: Alignment.bottomRight,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
                     child: Text(
-                      "${completedAt!.year}-${completedAt!.month.toString().padLeft(2, '0')}-${completedAt!.day.toString().padLeft(2, '0')}",
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.6,
-                        ),
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: color.withValues(alpha: 0.3)),
+                    ),
+                    child: Text(
+                      priority,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 10,
                       ),
                     ),
                   ),
-                }
-                // Due Date
-                else ...{
-                  Align(
-                    alignment: Alignment.bottomRight,
-                    child: Text(
-                      "${dueDate!.year}-${dueDate!.month.toString().padLeft(2, '0')}-${dueDate!.day.toString().padLeft(2, '0')}",
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.6,
-                        ),
+                  const SizedBox(width: 8),
+                  InkWell(
+                    onTap: onMenuTap,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(
+                        role == 'admin' || assignedById.toString() == userId
+                            ? Icons.delete_outline
+                            : Icons.more_vert,
+                        size: 20,
+                        color:
+                            role == 'admin' || assignedById.toString() == userId
+                            ? Colors.red.shade400
+                            : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
-                },
-              ],
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                description,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (assignedBy.isNotEmpty)
+                        Text(
+                          "Assigned By: $assignedBy",
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.8,
+                            ),
+                            fontSize: 12,
+                          ),
+                        ),
+                      if (assignedTo.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            "Assigned To: $assignedTo",
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.8,
+                              ),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  Text(
+                    completedAt != null
+                        ? "Completed: ${_formatDate(completedAt)}"
+                        : dueDate != null
+                        ? "Due: ${_formatDate(dueDate)}"
+                        : "",
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

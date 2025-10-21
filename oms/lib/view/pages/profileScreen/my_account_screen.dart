@@ -141,6 +141,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
       final String email = authState.user?['email'] ?? "no-email";
       final String permanentAdd =
           authState.user?['permanentAddress'] ?? "no-PermanentAddress";
+      final String phoneNumber = authState.user?['phoneNumber'] ?? "no-phone";
 
       return Scaffold(
         appBar: AppBar(centerTitle: true, title: const Text("Edit Profile")),
@@ -161,7 +162,14 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                   Icons.work_outline,
                 ),
                 _buildReadOnlyField("Email", email, Icons.email_outlined),
+                _buildReadOnlyField(
+                  "Phone Number",
+                  phoneNumber,
+                  Icons.phone_outlined,
+                ),
 
+                // Commented out original phone number and OTP section
+                /*
                 // Phone with OTP
                 Row(
                   children: [
@@ -215,6 +223,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                   ),
                 ],
                 const SizedBox(height: 15),
+                */
 
                 // Addresses
                 _buildReadOnlyField(
@@ -232,24 +241,6 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                   validator: (v) =>
                       v == null || v.isEmpty ? "Enter current address" : null,
                 ),
-                // Row(
-                //   children: [
-                //     Checkbox(
-                //       value: _sameAddress,
-                //       onChanged: (val) {
-                //         setState(() {
-                //           _sameAddress = val ?? false;
-                //           if (_sameAddress) {
-                //             _currAddressController.text = permanentAdd;
-                //           } else {
-                //             _currAddressController.clear();
-                //           }
-                //         });
-                //       },
-                //     ),
-                //     const Text("Same as Permanent Address?"),
-                //   ],
-                // ),
                 const SizedBox(height: 30),
 
                 // Update button
@@ -261,13 +252,14 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                         borderRadius: BorderRadius.circular(13),
                       ),
                     ),
-                    onPressed:
-                        _phoneController.text != oldPhoneNumber &&
-                            _phoneValidated
-                        ? _updateProfile
-                        : _phoneController.text == oldPhoneNumber
-                        ? _updateProfile
-                        : _showNotValidNumber,
+                    onPressed: _updateProfile,
+                    // onPressed:
+                    //     _phoneController.text != oldPhoneNumber &&
+                    //         _phoneValidated
+                    //     ? _updateProfile
+                    //     : _phoneController.text == oldPhoneNumber
+                    //     ? _updateProfile
+                    //     : _showNotValidNumber,
                     child: const Text(
                       "Update",
                       style: TextStyle(color: Colors.white),
