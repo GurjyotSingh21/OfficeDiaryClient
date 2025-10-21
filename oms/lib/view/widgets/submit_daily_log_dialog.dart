@@ -10,95 +10,92 @@ Future<bool> showSubmitDailyLogDialog({
   required BuildContext context,
   required String taskId,
 }) async {
-  // Gather log data (text, hours, images)
   final logController = TextEditingController();
   Map<String, dynamic>? result;
-  bool isSubmitted = false; // Track if Submit button was pressed
+  bool isSubmitted = false;
 
   await showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (dialogContext) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      elevation: 4,
-      title: Text(
-        "Submit Daily Log",
-        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w600,
-          fontSize: 20,
-        ),
-      ),
-      contentPadding: const EdgeInsets.all(24),
-      content: LogDialogContent(
-        logController: logController,
-        onSubmit: (hours, taggedImages) {
-          result = {
-            "log": logController.text.trim(),
-            "hoursWorked": hours,
-            "images": taggedImages,
-          };
-        },
-      ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            result = null; // Clear result on cancel
-            Navigator.pop(dialogContext);
-          },
-          child: Text(
-            "Cancel",
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-        FilledButton.icon(
-          onPressed: () {
-            if (result != null &&
-                result!["log"].isNotEmpty &&
-                result!["hoursWorked"] > 0 &&
-                result!["images"].isNotEmpty) {
-              isSubmitted = true; // Mark as submitted
-              Navigator.pop(dialogContext);
-              context.read<TaskBloc>().add(
-                SubmitDailyLogEvent(
-                  taskId: taskId,
-                  log: result!["log"],
-                  hoursWorked: result!["hoursWorked"],
-                  images: result!["images"],
-                ),
-              );
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text(
-                    "Please fill all required fields: log description, hours worked, and at least one image",
-                  ),
-                  backgroundColor: Theme.of(context).colorScheme.error,
-                  behavior: SnackBarBehavior.floating,
-                  margin: const EdgeInsets.all(16),
-                ),
-              );
-            }
-          },
-          label: const Text("Submit"),
-          style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            foregroundColor: Theme.of(context).colorScheme.onPrimary,
-          ),
-        ),
-      ],
-    ),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            surfaceTintColor: Colors.transparent,
+            elevation: 4,
+            title: Text(
+              "Submit Daily Log",
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                fontSize: 20,
+              ),
+            ),
+            contentPadding: const EdgeInsets.all(24),
+            content: LogDialogContent(
+              logController: logController,
+              onSubmit: (hours, taggedImages, isValid) {
+                result = {
+                  "log": logController.text.trim(),
+                  "hoursWorked": hours,
+                  "images": taggedImages,
+                };
+                setState(() => isSubmitted = isValid);
+              },
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  result = null;
+                  Navigator.pop(dialogContext);
+                },
+                child: Text(
+                  "Cancel",
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: isSubmitted
+                    ? () {
+                        Navigator.pop(dialogContext);
+                        context.read<TaskBloc>().add(
+                          SubmitDailyLogEvent(
+                            taskId: taskId,
+                            log: result!["log"],
+                            hoursWorked: result!["hoursWorked"],
+                            images: result!["images"],
+                          ),
+                        );
+                      }
+                    : null,
+                label: const Text("Submit"),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  backgroundColor: isSubmitted
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.primary.withAlpha(100),
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    },
   );
 
-  // Only return true if the Submit button was pressed and fields are valid
   return isSubmitted &&
       result != null &&
       result!["log"].isNotEmpty &&
@@ -108,7 +105,12 @@ Future<bool> showSubmitDailyLogDialog({
 
 class LogDialogContent extends StatefulWidget {
   final TextEditingController logController;
-  final void Function(double hours, List<Map<String, dynamic>> images) onSubmit;
+  final void Function(
+    double hours,
+    List<Map<String, dynamic>> images,
+    bool isValid,
+  )
+  onSubmit;
 
   const LogDialogContent({
     super.key,
@@ -124,9 +126,9 @@ class _LogDialogContentState extends State<LogDialogContent> {
   double _hoursWorked = 0;
   final List<Map<String, dynamic>> taggedImages = [];
   bool _isUploading = false;
-  String? _logError;
-  String? _hoursError;
-  String? _imagesError;
+  String? _logError = 'Log description is required';
+  String? _hoursError = 'Must be greater than 0';
+  String? _imagesError = 'Atleast one image is required';
 
   Future<bool> requestLocationPermission() async {
     final status = await Permission.location.request();
@@ -325,7 +327,13 @@ class _LogDialogContentState extends State<LogDialogContent> {
                     style: textTheme.bodyLarge,
                     onChanged: (_) {
                       _validateLog();
-                      widget.onSubmit(_hoursWorked, taggedImages);
+                      widget.onSubmit(
+                        _hoursWorked,
+                        taggedImages,
+                        _logError == null &&
+                            _hoursError == null &&
+                            _imagesError == null,
+                      );
                     },
                   ),
                 ],
@@ -387,7 +395,13 @@ class _LogDialogContentState extends State<LogDialogContent> {
                       onChanged: (val) {
                         setState(() => _hoursWorked = val);
                         _validateHours();
-                        widget.onSubmit(_hoursWorked, taggedImages);
+                        widget.onSubmit(
+                          _hoursWorked,
+                          taggedImages,
+                          _logError == null &&
+                              _hoursError == null &&
+                              _imagesError == null,
+                        );
                       },
                     ),
                   ),
@@ -508,7 +522,13 @@ class _LogDialogContentState extends State<LogDialogContent> {
                   : () async {
                       final result = await pickImagesWithGPS();
                       if (result != null) {
-                        widget.onSubmit(_hoursWorked, taggedImages);
+                        widget.onSubmit(
+                          _hoursWorked,
+                          taggedImages,
+                          _logError == null &&
+                              _hoursError == null &&
+                              _imagesError == null,
+                        );
                         setState(() {});
                       }
                     },
