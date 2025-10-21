@@ -13,6 +13,7 @@ Future<bool> showSubmitDailyLogDialog({
   // Gather log data (text, hours, images)
   final logController = TextEditingController();
   Map<String, dynamic>? result;
+  bool isSubmitted = false; // Track if Submit button was pressed
 
   await showDialog<void>(
     context: context,
@@ -42,7 +43,10 @@ Future<bool> showSubmitDailyLogDialog({
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(dialogContext),
+          onPressed: () {
+            result = null; // Clear result on cancel
+            Navigator.pop(dialogContext);
+          },
           child: Text(
             "Cancel",
             style: TextStyle(
@@ -57,6 +61,7 @@ Future<bool> showSubmitDailyLogDialog({
                 result!["log"].isNotEmpty &&
                 result!["hoursWorked"] > 0 &&
                 result!["images"].isNotEmpty) {
+              isSubmitted = true; // Mark as submitted
               Navigator.pop(dialogContext);
               context.read<TaskBloc>().add(
                 SubmitDailyLogEvent(
@@ -93,7 +98,9 @@ Future<bool> showSubmitDailyLogDialog({
     ),
   );
 
-  return result != null &&
+  // Only return true if the Submit button was pressed and fields are valid
+  return isSubmitted &&
+      result != null &&
       result!["log"].isNotEmpty &&
       result!["hoursWorked"] > 0 &&
       result!["images"].isNotEmpty;
