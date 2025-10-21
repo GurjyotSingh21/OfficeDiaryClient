@@ -23,6 +23,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
   Future<void> _showConfirmClockOut(
     BuildContext parentContext,
     String timeToday,
+    String weekTime,
   ) async {
     final mediaQuery = MediaQuery.of(parentContext);
     final maxHeight =
@@ -101,8 +102,8 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                               const SizedBox(width: 16),
                               Expanded(
                                 child: _buildTimeDialogCard(
-                                  "Overtime",
-                                  "00H:00M",
+                                  "This Week",
+                                  weekTime,
                                   const Color(0xFF7F60FB),
                                 ),
                               ),
@@ -415,7 +416,11 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                                 }
                               : isClockedIn && !isClockedOut
                               ? () {
-                                  _showConfirmClockOut(context, todayTime);
+                                  _showConfirmClockOut(
+                                    context,
+                                    todayTime,
+                                    weekTime,
+                                  );
                                 }
                               : null,
                           style: ElevatedButton.styleFrom(

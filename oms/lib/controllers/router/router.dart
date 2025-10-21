@@ -21,7 +21,8 @@ class AppPath {
   static const leave = "leave";
   static const breakTime = "break";
   static const offlineTime = "offlineTime";
-  static const overtime = "overtime";
+  static const overtimeIn = "overtimeIn";
+  static const overtimeOut = "overtimeOut";
   static const helpSupport = "helpSupport";
   static const about = "about";
   static const settings = "settings";
@@ -59,7 +60,8 @@ class PathName {
   static const leave = "leave";
   static const breakTime = "break";
   static const offlineTime = "offlineTime";
-  static const overtime = "overtime";
+  static const overtimeIn = "overtimeIn";
+  static const overtimeOut = "overtimeOut";
   static const helpSupport = "helpSupport";
   static const about = "about";
   static const settings = "settings";

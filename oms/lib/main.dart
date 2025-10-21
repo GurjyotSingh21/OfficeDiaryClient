@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
+import 'package:oms/blocs/overtime_details/overtime_details_bloc.dart';
 import 'package:oms/blocs/theme/theme_bloc.dart';
 import 'package:oms/blocs/attendance/attendance_bloc.dart';
+import 'package:oms/blocs/overtime/overtime_bloc.dart';
 import 'package:oms/blocs/break/break_bloc.dart';
 import 'package:oms/blocs/leave/leave_bloc.dart';
 import 'package:oms/blocs/profile_setup/profile_setup_bloc.dart';
@@ -16,6 +18,7 @@ import 'package:oms/blocs/task_form/task_form_bloc.dart';
 import 'package:oms/blocs/employee_name_cache/employee_name_cache_bloc.dart';
 import 'package:oms/controllers/services/employee_list_service.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
+import 'package:oms/controllers/services/overtime_service.dart';
 import 'package:oms/controllers/services/break_service.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/themes/theme.dart';
@@ -77,6 +80,12 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<CreateEmployeeBloc>(
           create: (context) =>
               CreateEmployeeBloc(storage: const FlutterSecureStorage()),
+        ),
+        BlocProvider<OvertimeDetailBloc>(
+          create: (context) => OvertimeDetailBloc(service: OvertimeService()),
+        ),
+        BlocProvider<OvertimeBloc>(
+          create: (context) => OvertimeBloc(service: OvertimeService()),
         ),
       ],
       child: Builder(

@@ -1,7 +1,7 @@
 class HoursWorkedData {
   final String employeeName; // Placeholder for avatar/name
-  final int hoursWorked;
-  final int totalHours;
+  final double hoursWorked;
+  final double totalHours;
 
   HoursWorkedData({
     required this.employeeName,

@@ -171,7 +171,7 @@ class _OfflineTimePageState extends State<OfflineTimePage> {
                   });
 
                   if (employees.isEmpty) {
-                    return const Center(child: Text("No employees clocked in"));
+                    return const Center(child: Text("No employees found"));
                   }
 
                   return RefreshIndicator(
