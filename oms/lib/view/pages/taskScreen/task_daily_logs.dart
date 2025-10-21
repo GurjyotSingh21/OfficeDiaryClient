@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:oms/controllers/services/task_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -93,23 +94,19 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: InteractiveViewer(
-            child: Image.network(
-              imageUrl,
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return Center(
-                  child: CircularProgressIndicator(
-                    value: loadingProgress.expectedTotalBytes != null
-                        ? loadingProgress.cumulativeBytesLoaded /
-                              (loadingProgress.expectedTotalBytes ?? 1)
-                        : null,
-                  ),
-                );
-              },
-              errorBuilder: (_, _, _) => const Icon(
-                Icons.broken_image_outlined,
-                size: 60,
-                color: Colors.grey,
+            child: CachedNetworkImage(
+              imageUrl: imageUrl,
+              fit: BoxFit.contain,
+              placeholder: (context, url) =>
+                  const Center(child: CircularProgressIndicator()),
+              errorWidget: (context, url, error) => Container(
+                padding: const EdgeInsets.all(24),
+                color: Colors.black.withOpacity(0.5),
+                child: const Icon(
+                  Icons.image_not_supported_outlined,
+                  size: 60,
+                  color: Colors.white70,
+                ),
               ),
             ),
           ),
@@ -548,7 +545,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                                 final url =
                                                     photo["imageUrl"] is Map
                                                     ? photo["imageUrl"]["url"]
-                                                    : null;
+                                                    : photo["imageUrl"];
                                                 final lat = photo["latitude"];
                                                 final lng = photo["longitude"];
                                                 final timestamp =
@@ -561,52 +558,38 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                                     GestureDetector(
                                                       onTap: () =>
                                                           _showImagePreview(
-                                                            url,
+                                                            url ?? '',
                                                           ),
                                                       child: ClipRRect(
                                                         borderRadius:
                                                             BorderRadius.circular(
                                                               12,
                                                             ),
-                                                        child: Image.network(
-                                                          url ?? '',
+                                                        child: CachedNetworkImage(
+                                                          imageUrl: url ?? '',
                                                           width: 100,
                                                           height: 100,
                                                           fit: BoxFit.cover,
-                                                          loadingBuilder:
+                                                          placeholder:
                                                               (
                                                                 context,
-                                                                child,
-                                                                loadingProgress,
-                                                              ) {
-                                                                if (loadingProgress ==
-                                                                    null) {
-                                                                  return child;
-                                                                }
-                                                                return Container(
-                                                                  width: 100,
-                                                                  height: 100,
-                                                                  color: theme
-                                                                      .colorScheme
-                                                                      .surfaceContainerHighest,
-                                                                  child: Center(
-                                                                    child: CircularProgressIndicator(
-                                                                      value:
-                                                                          loadingProgress.expectedTotalBytes !=
-                                                                              null
-                                                                          ? loadingProgress.cumulativeBytesLoaded /
-                                                                                (loadingProgress.expectedTotalBytes ??
-                                                                                    1)
-                                                                          : null,
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              },
-                                                          errorBuilder:
+                                                                url,
+                                                              ) => Container(
+                                                                width: 100,
+                                                                height: 100,
+                                                                color: theme
+                                                                    .colorScheme
+                                                                    .surfaceContainerHighest,
+                                                                child: const Center(
+                                                                  child:
+                                                                      CircularProgressIndicator(),
+                                                                ),
+                                                              ),
+                                                          errorWidget:
                                                               (
-                                                                _,
-                                                                _,
-                                                                _,
+                                                                context,
+                                                                url,
+                                                                error,
                                                               ) => Container(
                                                                 width: 100,
                                                                 height: 100,
@@ -615,7 +598,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                                                     .surfaceContainerHighest,
                                                                 child: const Icon(
                                                                   Icons
-                                                                      .broken_image_outlined,
+                                                                      .image_not_supported_outlined,
                                                                   size: 40,
                                                                   color: Colors
                                                                       .grey,
