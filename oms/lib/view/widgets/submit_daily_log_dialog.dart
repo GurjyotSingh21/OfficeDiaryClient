@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:oms/blocs/task/task_bloc.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:oms/controllers/services/task_service.dart';
 
@@ -128,17 +127,49 @@ class _LogDialogContentState extends State<LogDialogContent> {
   bool _isUploading = false;
   String? _logError = 'Log description is required';
   String? _hoursError = 'Must be greater than 0';
-  String? _imagesError = 'Atleast one image is required';
+  String? _imagesError = 'At least one image is required';
 
-  Future<bool> requestLocationPermission() async {
-    final status = await Permission.location.request();
-    return status.isGranted;
+  Future<bool> _requestLocationPermission() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      await _showLocationServiceDialog(
+        "Location services are disabled. Please enable them in Settings.",
+      );
+      return false;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        await _showLocationServiceDialog(
+          "Location permission denied. Please grant access.",
+        );
+        return false;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      await _showLocationServiceDialog(
+        "Location permission permanently denied. Please enable in Settings > Privacy > Location Services > Office Diary.",
+      );
+      // Optionally open settings: await Geolocator.openAppSettings();
+      return false;
+    }
+
+    return permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse;
   }
 
-  Future<Map<String, dynamic>?> getGPS() async {
+  Future<Map<String, dynamic>?> _getGPS() async {
     try {
+      if (!await _requestLocationPermission()) {
+        return null;
+      }
+
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 10),
       );
       return {
         "latitude": position.latitude,
@@ -148,25 +179,26 @@ class _LogDialogContentState extends State<LogDialogContent> {
         ).toIso8601String(),
       };
     } catch (e) {
+      if (e is LocationServiceDisabledException) {
+        await _showLocationServiceDialog(
+          "Location services disabled. Please enable them.",
+        );
+      } else if (e is PermissionDeniedException) {
+        await _showLocationServiceDialog(
+          "Location permission denied. Please grant access.",
+        );
+      } else {
+        debugPrint("GPS Error: $e");
+        await _showLocationServiceDialog(
+          "Failed to get GPS data. Please try again.",
+        );
+      }
       return null;
     }
   }
 
   Future<List<Map<String, dynamic>>?> pickImagesWithGPS() async {
     setState(() => _isUploading = true);
-    final hasPermission = await requestLocationPermission();
-    if (!hasPermission) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("Location permission denied"),
-          backgroundColor: Theme.of(context).colorScheme.error,
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-        ),
-      );
-      setState(() => _isUploading = false);
-      return null;
-    }
 
     final picker = ImagePicker();
     final images = await picker.pickMultiImage();
@@ -180,7 +212,7 @@ class _LogDialogContentState extends State<LogDialogContent> {
     }
 
     for (final image in images) {
-      final gps = await getGPS();
+      final gps = await _getGPS();
       if (gps == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -229,7 +261,35 @@ class _LogDialogContentState extends State<LogDialogContent> {
     }
 
     setState(() => _isUploading = false);
+    widget.onSubmit(
+      _hoursWorked,
+      taggedImages,
+      _logError == null && _hoursError == null && _imagesError == null,
+    );
     return taggedImages.isEmpty ? null : taggedImages;
+  }
+
+  Future<void> _showLocationServiceDialog(String message) async {
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Location Access Required"),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Geolocator.openLocationSettings();
+            },
+            child: const Text("Open Settings"),
+          ),
+        ],
+      ),
+    );
   }
 
   void _removeImage(int index) {
@@ -522,13 +582,6 @@ class _LogDialogContentState extends State<LogDialogContent> {
                   : () async {
                       final result = await pickImagesWithGPS();
                       if (result != null) {
-                        widget.onSubmit(
-                          _hoursWorked,
-                          taggedImages,
-                          _logError == null &&
-                              _hoursError == null &&
-                              _imagesError == null,
-                        );
                         setState(() {});
                       }
                     },

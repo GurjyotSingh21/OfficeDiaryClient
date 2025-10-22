@@ -36,6 +36,9 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
           _allLogs = logs;
           _filteredLogs = logs;
           _logsFuture = Future.value(logs);
+          if (_selectedDate != null) {
+            _filterLogsByDate(_selectedDate);
+          }
         });
       } else {
         setState(() {
