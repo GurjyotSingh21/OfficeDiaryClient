@@ -107,55 +107,48 @@ class AddTaskDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 _buildReadOnlyField(context, "Task Priority", taskPriority),
                 const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor:
-                              WidgetStateProperty.resolveWith<Color>(
-                                (state) => theme.colorScheme.primary,
-                              ),
-                        ),
-                        onPressed: () async {
-                          try {
-                            final response = await TaskService.createTask({
-                              "title": title,
-                              "description": description,
-                              "priority": taskPriority,
-                              "assignedTo": empId,
-                              "dueDate": deadline.toIso8601String(),
-                            });
-
-                            if (response.containsKey("task")) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Task assigned successfully!"),
-                                ),
-                              );
-                              context.pushReplacement('/task');
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    "Failed to assign task: ${response["message"] ?? "Unknown error"}",
-                                  ),
-                                ),
-                              );
-                            }
-                          } catch (e) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text("Error: $e")),
-                            );
-                          }
-                        },
-                        child: const Text(
-                          "Assign Task",
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
+                ElevatedButton(
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStateProperty.resolveWith<Color>(
+                      (state) => theme.colorScheme.primary,
                     ),
-                  ],
+                  ),
+                  onPressed: () async {
+                    try {
+                      final response = await TaskService.createTask({
+                        "title": title,
+                        "description": description,
+                        "priority": taskPriority,
+                        "assignedTo": empId,
+                        "dueDate": deadline.toIso8601String(),
+                      });
+
+                      if (response.containsKey("task")) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Task assigned successfully!"),
+                          ),
+                        );
+                        context.pushReplacement('/task');
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              "Failed to assign task: ${response["message"] ?? "Unknown error"}",
+                            ),
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text("Error: $e")));
+                    }
+                  },
+                  child: const Text(
+                    "Assign Task",
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             ),

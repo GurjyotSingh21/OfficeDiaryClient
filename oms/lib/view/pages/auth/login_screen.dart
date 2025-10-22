@@ -177,41 +177,10 @@ class _LoginFormState extends State<_LoginForm> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Positioned.fill(
-      child: Stack(
-        children: [
-          // Blur + adaptive dim background
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-            child: Container(
-              color: isDark
-                  ? Colors.black.withValues(alpha: 0.4) // darker for dark mode
-                  : Colors.white.withValues(
-                      alpha: 0.4,
-                    ), // lighter for light mode
-            ),
-          ),
-
-          // Centered text
-          Center(
-            child: Text(
-              "Loading Your Workspace...",
-              style: TextStyle(
-                color: theme.colorScheme.onSurface,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-
-          // Loader pinned at bottom
-          const Positioned(
-            bottom: 60,
-            left: 0,
-            right: 0,
-            child: Center(child: ThreeBarLoading()),
-          ),
-        ],
-      ),
+      bottom: 60,
+      left: 0,
+      right: 0,
+      child: Center(child: ThreeBarLoading()),
     );
   }
 

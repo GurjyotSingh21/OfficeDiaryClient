@@ -65,6 +65,10 @@ class _AccountScreenState extends State<AccountScreen> {
                             color: theme.brightness == Brightness.light
                                 ? Colors.white
                                 : const Color(0xFF121212),
+                            border: Border.all(
+                              color: Colors.transparent,
+                              width: 8,
+                            ),
                           ),
                           child: ClipOval(
                             child: profile != null && profile.isNotEmpty
