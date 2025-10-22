@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:oms/model/leave_model.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oms/blocs/emp_leave/emp_leave_bloc.dart';
 
 class LeaveSummaryView extends StatefulWidget {
   final List<LeaveModel> pending;
@@ -101,14 +103,21 @@ class _LeaveSummaryViewState extends State<LeaveSummaryView> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0),
                     child: GestureDetector(
-                      onTap: () {
-                        widget.availableLeave > 0
-                            ? context.goNamed(AppPath.empApplyLeaveForm)
-                            : ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("No Available leaves left"),
-                                ),
-                              );
+                      onTap: () async {
+                        if (widget.availableLeave > 0) {
+                          final result = await context.pushNamed(
+                            AppPath.empApplyLeaveForm,
+                          );
+                          if (result == true && mounted) {
+                            context.read<LeaveBloc>().add(FetchLeavesEvent());
+                          }
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("No Available leaves left"),
+                            ),
+                          );
+                        }
                       },
                       child: const Tooltip(
                         message: 'Apply for Leave',

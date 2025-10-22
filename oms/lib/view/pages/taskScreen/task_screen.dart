@@ -611,7 +611,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                       };
                                   final currentBackendStatus =
                                       uiToBackendStatus[status] ?? status;
-                                  final statuses = [
+                                  final allStatuses = [
                                     {
                                       "label": "To-Do",
                                       "icon": Icons.access_time,
@@ -628,6 +628,21 @@ class _TaskScreenState extends State<TaskScreen> {
                                       "color": Colors.green,
                                     },
                                   ];
+                                  final allowedTransitions = {
+                                    "To-Do": ["In-Progress"],
+                                    "In-Progress": ["Completed"],
+                                    "Completed": [],
+                                  };
+
+                                  final nextAllowedStatuses =
+                                      allowedTransitions[currentBackendStatus] ??
+                                      [];
+
+                                  final statuses = allStatuses.where((s) {
+                                    final label = s["label"];
+                                    return label == currentBackendStatus ||
+                                        nextAllowedStatuses.contains(label);
+                                  }).toList();
 
                                   final newStatus = await showDialog<String>(
                                     context: context,
@@ -779,7 +794,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                 };
                                 final currentBackendStatus =
                                     uiToBackendStatus[status] ?? status;
-                                final statuses = [
+                                final allStatuses = [
                                   {
                                     "label": "To-Do",
                                     "icon": Icons.access_time,
@@ -796,6 +811,21 @@ class _TaskScreenState extends State<TaskScreen> {
                                     "color": Colors.green,
                                   },
                                 ];
+                                final allowedTransitions = {
+                                  "To-Do": ["In-Progress"],
+                                  "In-Progress": ["Completed"],
+                                  "Completed": [],
+                                };
+
+                                final nextAllowedStatuses =
+                                    allowedTransitions[currentBackendStatus] ??
+                                    [];
+
+                                final statuses = allStatuses.where((s) {
+                                  final label = s["label"];
+                                  return label == currentBackendStatus ||
+                                      nextAllowedStatuses.contains(label);
+                                }).toList();
 
                                 final newStatus = await showDialog<String>(
                                   context: context,
