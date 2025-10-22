@@ -63,7 +63,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                         borderRadius: BorderRadius.circular(32),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.10),
+                            color: Colors.black.withValues(alpha: 0.10),
                             blurRadius: 18,
                             offset: const Offset(0, 6),
                           ),
@@ -82,7 +82,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                           ),
                           const SizedBox(height: 14),
                           const Text(
-                            "Once you clock out, you won't be able to edit this time.\nPlease double-check your hours before proceeding.",
+                            "Once you clock out, you won't be able to change it. Please double-check your hours before proceeding.",
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Color(0xFF757299),
@@ -306,7 +306,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                                     const SizedBox(height: 12),
                                   ],
                                 );
-                              }).toList(),
+                              }),
                               const SizedBox(height: 20),
                             ],
                           ),

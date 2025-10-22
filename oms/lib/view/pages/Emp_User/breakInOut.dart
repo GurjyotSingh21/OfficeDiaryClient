@@ -379,7 +379,7 @@ class BreakInOut extends StatelessWidget {
                   color: Theme.of(context).scaffoldBackgroundColor,
                   child: Column(
                     children: [
-                      const SizedBox(height: 130),
+                      const SizedBox(height: 140),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(

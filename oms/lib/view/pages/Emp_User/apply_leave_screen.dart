@@ -182,7 +182,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   }
 
   Future<void> pickImages() async {
-    final List<XFile>? images = await _picker.pickMultiImage(imageQuality: 70);
+    final List<XFile> images = await _picker.pickMultiImage(imageQuality: 70);
     if (images != null) {
       setState(() {
         selectedFiles.addAll(images.map((img) => File(img.path)));
@@ -663,28 +663,4 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     );
   }
 
-  Widget _buildDropdown({
-    required String? value,
-    required String hint,
-    required List<String> items,
-    required ValueChanged<String?> onChanged,
-  }) {
-    return DropdownButtonFormField<String>(
-      initialValue: value,
-      onChanged: onChanged,
-      validator: (val) => (val == null || val.isEmpty) ? 'Required' : null,
-      items: items
-          .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-          .toList(),
-      decoration: InputDecoration(
-        hintText: hint,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        isDense: true,
-      ),
-    );
-  }
 }

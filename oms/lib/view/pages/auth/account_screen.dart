@@ -21,7 +21,7 @@ class _AccountScreenState extends State<AccountScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final authBloc = context.read<AuthBloc>();
-    final AuthService _authService = AuthService(authBloc: authBloc);
+    final AuthService authService = AuthService(authBloc: authBloc);
     final authState = context.watch<AuthBloc>().state;
     if (authState is Authenticated) {
       final user = authState.user;
@@ -231,7 +231,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                     ),
                                     onPressed: () async {
                                       Navigator.of(context).pop();
-                                      final res = await _authService.logout();
+                                      final res = await authService.logout();
                                       if (!mounted) return;
                                       if (res == null) {
                                         showAwesomeSnackBar(

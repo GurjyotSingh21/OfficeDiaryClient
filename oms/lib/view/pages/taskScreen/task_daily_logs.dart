@@ -104,7 +104,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                   const Center(child: CircularProgressIndicator()),
               errorWidget: (context, url, error) => Container(
                 padding: const EdgeInsets.all(24),
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 child: const Icon(
                   Icons.image_not_supported_outlined,
                   size: 60,

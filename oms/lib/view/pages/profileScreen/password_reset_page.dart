@@ -35,7 +35,7 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
 
     return PopScope(
       canPop: false,
-      onPopInvoked: (didPop) {
+      onPopInvokedWithResult: (didPop, result) {
         if (!didPop) {
           _handleBackNavigation();
         }

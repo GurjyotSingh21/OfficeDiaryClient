@@ -119,7 +119,6 @@ class _LoginFormState extends State<_LoginForm> {
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
 
-  bool _obscurePassword = true;
   bool _isLoading = false;
 
   late AuthService _authService;

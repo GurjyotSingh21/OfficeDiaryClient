@@ -153,10 +153,10 @@ class _TaskScreenState extends State<TaskScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
             decoration: BoxDecoration(
-              color: color.withOpacity(isEnabled ? 0.1 : 0.05),
+              color: color.withValues(alpha: isEnabled ? 0.1 : 0.05),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: color.withOpacity(isEnabled ? 0.3 : 0.1),
+                color: color.withValues(alpha: isEnabled ? 0.3 : 0.1),
               ),
             ),
             child: Row(

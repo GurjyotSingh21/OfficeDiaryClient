@@ -61,7 +61,7 @@ class _EmployeeOvertimeScreenState extends State<EmployeeOvertimeScreen> {
                         borderRadius: BorderRadius.circular(32),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.10),
+                            color: Colors.black.withValues(alpha: 0.10),
                             blurRadius: 18,
                             offset: const Offset(0, 6),
                           ),
@@ -305,7 +305,7 @@ class _EmployeeOvertimeScreenState extends State<EmployeeOvertimeScreen> {
                                     const SizedBox(height: 12),
                                   ],
                                 );
-                              }).toList(),
+                              }),
                               const SizedBox(height: 20),
                             ],
                           ),

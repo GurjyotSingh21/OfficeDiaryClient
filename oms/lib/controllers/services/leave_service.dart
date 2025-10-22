@@ -33,7 +33,7 @@ class LeaveService extends BaseApiService {
             .toList();
       }
       if (body is List) {
-        return (body as List).map((e) => LeaveModel.fromJson(e)).toList();
+        return (body).map((e) => LeaveModel.fromJson(e)).toList();
       }
       return [];
     } catch (e) {

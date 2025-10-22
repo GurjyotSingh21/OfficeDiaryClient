@@ -17,8 +17,8 @@ class ProfileService {
   static Future<Map<String, String>> _getHeaders({
     bool isMultipart = false,
   }) async {
-    const FlutterSecureStorage _storage = FlutterSecureStorage();
-    final token = await _storage.read(key: 'jwt_token');
+    const FlutterSecureStorage storage = FlutterSecureStorage();
+    final token = await storage.read(key: 'jwt_token');
     return {
       "Authorization": "Bearer $token",
       if (!isMultipart) "Content-Type": "application/json",

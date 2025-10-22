@@ -117,24 +117,6 @@ class AddTaskDetailsScreen extends StatelessWidget {
                                 (state) => theme.colorScheme.primary,
                               ),
                         ),
-                        onPressed: () {
-                          // TODO: implement save as draft
-                        },
-                        child: const Text(
-                          "Save as draft",
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor:
-                              WidgetStateProperty.resolveWith<Color>(
-                                (state) => theme.colorScheme.primary,
-                              ),
-                        ),
                         onPressed: () async {
                           try {
                             final response = await TaskService.createTask({

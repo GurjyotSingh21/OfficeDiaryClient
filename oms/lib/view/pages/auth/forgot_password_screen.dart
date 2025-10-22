@@ -185,25 +185,25 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final messenger = ScaffoldMessenger.of(context);
 
     switch (state.runtimeType) {
-      case ForgotPasswordFailure:
+      case ForgotPasswordFailure _:
         messenger.showSnackBar(
           SnackBar(content: Text((state as ForgotPasswordFailure).message)),
         );
         break;
-      case ForgotPasswordIdentifierSent:
+      case ForgotPasswordIdentifierSent _:
         setState(() => _identifierVerified = true);
         _startResendTimer();
         messenger.showSnackBar(
           const SnackBar(content: Text("OTP sent successfully")),
         );
         break;
-      case ForgotPasswordOtpVerified:
+      case ForgotPasswordOtpVerified _:
         setState(() => _otpVerified = true);
         messenger.showSnackBar(
           const SnackBar(content: Text("OTP verified successfully")),
         );
         break;
-      case ForgotPasswordResetSuccess:
+      case ForgotPasswordResetSuccess _:
         messenger.showSnackBar(
           const SnackBar(content: Text("Password reset successful")),
         );
