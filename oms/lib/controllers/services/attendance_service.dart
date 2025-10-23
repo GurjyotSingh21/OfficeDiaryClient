@@ -318,113 +318,113 @@ class AttendanceService {
     }
   }
 
-  // ✅ Start Overtime
-  Future<Map<String, dynamic>> startOvertime() async {
-    try {
-      final token = await _storage.read(key: 'jwt_token');
-      final response = await http.post(
-        Uri.parse("$baseUrl/api/attendance/start-overtime"),
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer $token",
-        },
-      );
+  // // ✅ Start Overtime
+  // Future<Map<String, dynamic>> startOvertime() async {
+  //   try {
+  //     final token = await _storage.read(key: 'jwt_token');
+  //     final response = await http.post(
+  //       Uri.parse("$baseUrl/api/attendance/start-overtime"),
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         "Authorization": "Bearer $token",
+  //       },
+  //     );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        print("Overtime IN success:${response.body} ");
-        return json.decode(response.body);
-      } else {
-        print("Overtime IN failed:${response.body} ");
-        throw Exception("Failed to start overtime: ${response.body}");
-      }
-    } catch (e) {
-      print("Overtime IN Exception ");
-      throw Exception("Error during startOvertime: $e");
-    }
-  }
+  //     if (response.statusCode == 200 || response.statusCode == 201) {
+  //       print("Overtime IN success:${response.body} ");
+  //       return json.decode(response.body);
+  //     } else {
+  //       print("Overtime IN failed:${response.body} ");
+  //       throw Exception("Failed to start overtime: ${response.body}");
+  //     }
+  //   } catch (e) {
+  //     print("Overtime IN Exception ");
+  //     throw Exception("Error during startOvertime: $e");
+  //   }
+  // }
 
-  // ✅ End Overtime
-  Future<Map<String, dynamic>> endOvertime() async {
-    try {
-      final token = await _storage.read(key: 'jwt_token');
-      final response = await http.post(
-        Uri.parse("$baseUrl/api/attendance/end-overtime"),
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer $token",
-        },
-      );
+  // // ✅ End Overtime
+  // Future<Map<String, dynamic>> endOvertime() async {
+  //   try {
+  //     final token = await _storage.read(key: 'jwt_token');
+  //     final response = await http.post(
+  //       Uri.parse("$baseUrl/api/attendance/end-overtime"),
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         "Authorization": "Bearer $token",
+  //       },
+  //     );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        print("Overtime OUT:${response.body} ");
-        return json.decode(response.body);
-      } else {
-        print("Overtime OUT failed:${response.body} ");
-        throw Exception("Failed to end overtime: ${response.body}");
-      }
-    } catch (e) {
-      throw Exception("Error during endOvertime: $e");
-    }
-  }
+  //     if (response.statusCode == 200 || response.statusCode == 201) {
+  //       print("Overtime OUT:${response.body} ");
+  //       return json.decode(response.body);
+  //     } else {
+  //       print("Overtime OUT failed:${response.body} ");
+  //       throw Exception("Failed to end overtime: ${response.body}");
+  //     }
+  //   } catch (e) {
+  //     throw Exception("Error during endOvertime: $e");
+  //   }
+  // }
 
-  // ✅ Get My Overtime Summary
-  Future<List<dynamic>> getMyOvertimeSummary() async {
-    try {
-      final token = await _storage.read(key: 'jwt_token');
-      final response = await http.get(
-        Uri.parse("$baseUrl/api/attendance/my-overtime-summary"),
-        headers: {"Authorization": "Bearer $token"},
-      );
+  // // ✅ Get My Overtime Summary
+  // Future<List<dynamic>> getMyOvertimeSummary() async {
+  //   try {
+  //     final token = await _storage.read(key: 'jwt_token');
+  //     final response = await http.get(
+  //       Uri.parse("$baseUrl/api/attendance/my-overtime-summary"),
+  //       headers: {"Authorization": "Bearer $token"},
+  //     );
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        print("Overtime Summary: $data");
-        return data["logs"] ?? [];
-      } else {
-        throw Exception("Failed to fetch overtime summary: ${response.body}");
-      }
-    } catch (e) {
-      throw Exception("Error during getMyOvertimeSummary: $e");
-    }
-  }
+  //     if (response.statusCode == 200) {
+  //       final data = json.decode(response.body);
+  //       print("Overtime Summary: $data");
+  //       return data["logs"] ?? [];
+  //     } else {
+  //       throw Exception("Failed to fetch overtime summary: ${response.body}");
+  //     }
+  //   } catch (e) {
+  //     throw Exception("Error during getMyOvertimeSummary: $e");
+  //   }
+  // }
 
-  // ✅ Get Overtime Timer
-  Future<Map<String, dynamic>> getOvertimeTimer() async {
-    try {
-      final token = await _storage.read(key: 'jwt_token');
-      final response = await http.get(
-        Uri.parse("$baseUrl/api/attendance/overtime-timer"),
-        headers: {"Authorization": "Bearer $token"},
-      );
+  // // ✅ Get Overtime Timer
+  // Future<Map<String, dynamic>> getOvertimeTimer() async {
+  //   try {
+  //     final token = await _storage.read(key: 'jwt_token');
+  //     final response = await http.get(
+  //       Uri.parse("$baseUrl/api/attendance/overtime-timer"),
+  //       headers: {"Authorization": "Bearer $token"},
+  //     );
 
-      if (response.statusCode == 200) {
-        print("Overtime timer:${response.body} ");
-        return json.decode(response.body);
-      } else {
-        throw Exception("Failed to fetch overtime timer: ${response.body}");
-      }
-    } catch (e) {
-      throw Exception("Error during getOvertimeTimer: $e");
-    }
-  }
+  //     if (response.statusCode == 200) {
+  //       print("Overtime timer:${response.body} ");
+  //       return json.decode(response.body);
+  //     } else {
+  //       throw Exception("Failed to fetch overtime timer: ${response.body}");
+  //     }
+  //   } catch (e) {
+  //     throw Exception("Error during getOvertimeTimer: $e");
+  //   }
+  // }
 
-  // ✅ Get Overtime Status
-  Future<Map<String, dynamic>> getOvertimeStatus() async {
-    try {
-      final token = await _storage.read(key: 'jwt_token');
-      final response = await http.get(
-        Uri.parse("$baseUrl/api/attendance/overtime-status"),
-        headers: {"Authorization": "Bearer $token"},
-      );
+  // // ✅ Get Overtime Status
+  // Future<Map<String, dynamic>> getOvertimeStatus() async {
+  //   try {
+  //     final token = await _storage.read(key: 'jwt_token');
+  //     final response = await http.get(
+  //       Uri.parse("$baseUrl/api/attendance/overtime-status"),
+  //       headers: {"Authorization": "Bearer $token"},
+  //     );
 
-      if (response.statusCode == 200) {
-        print("Overtime Status:${response.body} ");
-        return json.decode(response.body);
-      } else {
-        throw Exception("Failed to fetch overtime status: ${response.body}");
-      }
-    } catch (e) {
-      throw Exception("Error during getOvertimeStatus: $e");
-    }
-  }
+  //     if (response.statusCode == 200) {
+  //       print("Overtime Status:${response.body} ");
+  //       return json.decode(response.body);
+  //     } else {
+  //       throw Exception("Failed to fetch overtime status: ${response.body}");
+  //     }
+  //   } catch (e) {
+  //     throw Exception("Error during getOvertimeStatus: $e");
+  //   }
+  // }
 }

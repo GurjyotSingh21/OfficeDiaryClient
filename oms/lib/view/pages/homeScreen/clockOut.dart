@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:oms/blocs/attendance/attendance_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class ClockOutPage extends StatefulWidget {
   const ClockOutPage({super.key});
@@ -18,7 +19,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
   @override
   void initState() {
     super.initState();
-    context.read<AttendanceBloc>().add(FetchAttendanceData());
+    context.read<AttendanceBloc>().add(FetchClockedOut());
     _searchController.addListener(() => setState(() {}));
   }
 
@@ -37,9 +38,16 @@ class _ClockOutPageState extends State<ClockOutPage> {
       appBar: AppBar(
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
+        leading: IconButton(
+          tooltip: "Back",
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            context.pop();
+          },
+        ),
         title: BlocBuilder<AttendanceBloc, AttendanceState>(
           builder: (context, state) {
-            if (state is AttendanceLoaded) {
+            if (state is ClockedOutLoaded) {
               return Text(
                 "Clock Out (${state.clockedOut.length})",
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -88,7 +96,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
                   return const Center(child: CircularProgressIndicator());
                 } else if (state is AttendanceError) {
                   return Center(child: Text("Error: ${state.message}"));
-                } else if (state is AttendanceLoaded) {
+                } else if (state is ClockedOutLoaded) {
                   List<Map<String, dynamic>> employees = state.clockedOut;
 
                   // Filter by search query
@@ -116,7 +124,7 @@ class _ClockOutPageState extends State<ClockOutPage> {
 
                   return RefreshIndicator(
                     onRefresh: () async {
-                      context.read<AttendanceBloc>().add(FetchAttendanceData());
+                      context.read<AttendanceBloc>().add(FetchClockedOut());
                     },
                     child: ListView.builder(
                       padding: const EdgeInsets.all(12),

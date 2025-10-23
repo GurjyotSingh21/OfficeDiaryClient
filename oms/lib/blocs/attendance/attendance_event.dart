@@ -7,3 +7,14 @@ class FetchAttendanceData extends AttendanceEvent {
 
   FetchAttendanceData({this.period});
 }
+
+class FetchClockedIn extends AttendanceEvent {}
+
+class FetchClockedOut extends AttendanceEvent {}
+
+class FetchNotClockedIn extends AttendanceEvent {}
+
+class FetchOfflineTime extends AttendanceEvent {
+  final String period;
+  FetchOfflineTime(this.period);
+}

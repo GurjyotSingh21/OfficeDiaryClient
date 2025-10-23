@@ -6,6 +6,7 @@ import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/overtime_details/overtime_details_bloc.dart';
 import 'package:oms/blocs/theme/theme_bloc.dart';
 import 'package:oms/blocs/attendance/attendance_bloc.dart';
+import 'package:oms/blocs/attendance_homescreen/attendance_homescreen_bloc.dart';
 import 'package:oms/blocs/overtime/overtime_bloc.dart';
 import 'package:oms/blocs/break/break_bloc.dart';
 import 'package:oms/blocs/leave/leave_bloc.dart';
@@ -48,6 +49,10 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<AttendanceBloc>(
           create: (context) =>
               AttendanceBloc(attendanceService: AttendanceService()),
+        ),
+        BlocProvider<AttendanceHomescreenBloc>(
+          create: (context) =>
+              AttendanceHomescreenBloc(attendanceService: AttendanceService()),
         ),
         BlocProvider<BreakBloc>(
           create: (context) => BreakBloc(breakService: BreakService()),

@@ -198,13 +198,15 @@ class _BreakPageState extends State<BreakPage> {
                               ),
                             ),
                             subtitle: Text(
-                              employee["role"] ?? "",
+                              employee["role"].toString().toUpperCase(),
                               style: TextStyle(
                                 color: colorScheme.onSurfaceVariant,
                               ),
                             ),
                             trailing: Text(
-                              formatMinutes(totalMinutes),
+                              totalMinutes > 60.00
+                                  ? formatMinutes(60.00)
+                                  : formatMinutes(totalMinutes),
                               style: TextStyle(
                                 color: colorScheme.onSurface,
                                 fontWeight: FontWeight.w600,

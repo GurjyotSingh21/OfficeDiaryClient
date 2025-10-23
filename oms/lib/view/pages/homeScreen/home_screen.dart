@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/blocs/attendance/attendance_bloc.dart';
+import 'package:oms/blocs/attendance_homescreen/attendance_homescreen_bloc.dart';
 import 'package:oms/blocs/overtime/overtime_bloc.dart';
 import 'package:oms/blocs/break/break_bloc.dart';
 import 'package:oms/blocs/leave/leave_bloc.dart';
@@ -23,6 +23,23 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool _hasInitialized = false;
 
+  // @override
+  // void didChangeDependencies() {
+  //   super.didChangeDependencies();
+
+  //   final route = ModalRoute.of(context);
+  //   if (route != null && route.isCurrent) {
+  //     // This screen is now visible again
+  //     if (!_hasInitialized) {
+  //       _dispatchInitialEvents(context);
+  //       _hasInitialized = true;
+  //     } else {
+  //       // Re-fetch when returning from another screen
+  //       _dispatchRefreshEvents(context);
+  //     }
+  //   }
+  // }
+
   @override
   void initState() {
     super.initState();
@@ -36,7 +53,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _dispatchInitialEvents(BuildContext context) {
     print("HomeScreen: Dispatching initial events");
-    context.read<AttendanceBloc>().add(FetchAttendanceData(period: "today"));
+    context.read<AttendanceHomescreenBloc>().add(
+      FetchAttendanceHomescreenData(period: "today"),
+    );
     context.read<BreakBloc>().add(FetchBreakData());
     context.read<OvertimeBloc>().add(FetchOvertimeData());
 
@@ -51,6 +70,11 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
   }
+
+  // void _dispatchRefreshEvents(BuildContext context) {
+  //   print("HomeScreen: Refreshing after return");
+  //   context.read<AttendanceBloc>().add(FetchAttendanceData(period: "today"));
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // ],
       ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: BlocBuilder<AttendanceBloc, AttendanceState>(
+      body: BlocBuilder<AttendanceHomescreenBloc, AttendanceHomescreenState>(
         builder: (context, attendanceState) {
           return BlocBuilder<BreakBloc, BreakState>(
             builder: (context, breakState) {
@@ -88,13 +112,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   return BlocBuilder<OvertimeBloc, OvertimeState>(
                     builder: (context, overtimeState) {
                       final isLoading =
-                          attendanceState is AttendanceLoading ||
+                          attendanceState is AttendanceHomescreenLoading ||
                           breakState is BreakLoading ||
                           leaveState is LeaveLoading ||
                           overtimeState is OvertimeLoading;
 
                       final hasError =
-                          attendanceState is AttendanceError ||
+                          attendanceState is AttendanceHomescreenError ||
                           breakState is BreakError ||
                           leaveState is LeaveError ||
                           overtimeState is OvertimeError;
@@ -109,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       }
 
-                      if (attendanceState is AttendanceLoaded &&
+                      if (attendanceState is AttendanceHomescreenLoaded &&
                           breakState is BreakLoaded &&
                           leaveState is LeaveLoaded &&
                           overtimeState is OvertimeLoaded) {
@@ -235,11 +259,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                         case "Not Clock In":
                                           context.goNamed(AppPath.notClockedIn);
                                           break;
+
                                         case "Clock In":
                                           context.goNamed(AppPath.clockIn);
+
                                           break;
                                         case "Clock Out":
                                           context.goNamed(AppPath.clockOut);
+
                                           break;
                                         case "Leave":
                                           context.goNamed(AppPath.leave);
@@ -255,6 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           break;
                                         case "Offline Time":
                                           context.goNamed(AppPath.offlineTime);
+
                                           break;
                                         default:
                                           ScaffoldMessenger.of(

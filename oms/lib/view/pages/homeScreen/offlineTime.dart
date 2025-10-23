@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:oms/blocs/attendance/attendance_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class OfflineTimePage extends StatefulWidget {
   const OfflineTimePage({super.key});
@@ -31,7 +32,7 @@ class _OfflineTimePageState extends State<OfflineTimePage> {
 
   void _fetchData() {
     final period = _periodMap[_selectedOption] ?? 'today';
-    context.read<AttendanceBloc>().add(FetchAttendanceData(period: period));
+    context.read<AttendanceBloc>().add(FetchOfflineTime(period));
   }
 
   String formatDuration(String raw) {
@@ -54,9 +55,16 @@ class _OfflineTimePageState extends State<OfflineTimePage> {
       appBar: AppBar(
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
+        leading: IconButton(
+          tooltip: "Back",
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            context.pop();
+          },
+        ),
         title: BlocBuilder<AttendanceBloc, AttendanceState>(
           builder: (context, state) {
-            if (state is AttendanceLoaded) {
+            if (state is OfflineTimeLoaded) {
               return Text(
                 "Offline Time (${state.offlineTime.length})",
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -152,7 +160,7 @@ class _OfflineTimePageState extends State<OfflineTimePage> {
                   return const Center(child: CircularProgressIndicator());
                 } else if (state is AttendanceError) {
                   return Center(child: Text("Error: ${state.message}"));
-                } else if (state is AttendanceLoaded) {
+                } else if (state is OfflineTimeLoaded) {
                   List<Map<String, dynamic>> employees = state.offlineTime;
 
                   final query = _searchController.text.toLowerCase();

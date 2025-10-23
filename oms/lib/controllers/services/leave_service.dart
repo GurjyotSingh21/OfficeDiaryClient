@@ -27,6 +27,7 @@ class LeaveService extends BaseApiService {
     try {
       final response = await getRequest('/api/leaves/');
       final body = jsonDecode(response.body);
+      print("Response of Leave: ${response.body}");
       if (body['leaves'] != null) {
         return (body['leaves'] as List)
             .map((e) => LeaveModel.fromJson(e))
