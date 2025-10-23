@@ -5,7 +5,7 @@ class EmployeeFilterSheet extends StatefulWidget {
   final String activeRoleFilter;
   final String blockedStatusFilter;
   final List<String> availableRoles;
-  final String? userRole; // Changed to String? to handle nullable role
+  final String? userRole;
   final Function(String, String, String) onApplyFilters;
   final Function() onResetAll;
 
@@ -15,7 +15,7 @@ class EmployeeFilterSheet extends StatefulWidget {
     required this.activeRoleFilter,
     required this.blockedStatusFilter,
     required this.availableRoles,
-    required this.userRole, // Nullable String?
+    required this.userRole,
     required this.onApplyFilters,
     required this.onResetAll,
   });
@@ -68,20 +68,9 @@ class _EmployeeFilterSheetState extends State<EmployeeFilterSheet> {
                   "Filter by :",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text("Sort by"),
-                    TextButton(
-                      onPressed: () {
-                        setModalState(() {
-                          tempSortOption = 'Newest to Oldest (Newest First)';
-                        });
-                      },
-                      child: const Text("Reset"),
-                    ),
-                  ],
-                ),
+                const SizedBox(height: 16),
+                const Text("Sort by"),
+                const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12.0),
                   decoration: BoxDecoration(
@@ -113,20 +102,9 @@ class _EmployeeFilterSheetState extends State<EmployeeFilterSheet> {
                     ),
                   ),
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text("Filter by Role"),
-                    TextButton(
-                      onPressed: () {
-                        setModalState(() {
-                          tempRoleFilter = 'All';
-                        });
-                      },
-                      child: const Text("Reset"),
-                    ),
-                  ],
-                ),
+                const SizedBox(height: 16),
+                const Text("Filter by Role"),
+                const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12.0),
                   decoration: BoxDecoration(
@@ -154,22 +132,10 @@ class _EmployeeFilterSheetState extends State<EmployeeFilterSheet> {
                     ),
                   ),
                 ),
-                // Show blocked/unblocked filter only for admins
                 if (widget.userRole == 'admin') ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text("Filter by Blocked Status"),
-                      TextButton(
-                        onPressed: () {
-                          setModalState(() {
-                            tempBlockedStatusFilter = 'All';
-                          });
-                        },
-                        child: const Text("Reset"),
-                      ),
-                    ],
-                  ),
+                  const SizedBox(height: 16),
+                  const Text("Filter by Blocked Status"),
+                  const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0),
                     decoration: BoxDecoration(
