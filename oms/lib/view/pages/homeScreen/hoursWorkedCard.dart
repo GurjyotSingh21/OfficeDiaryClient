@@ -54,7 +54,8 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
             .map(
               (item) => HoursWorkedData(
                 employeeName: item['name'],
-                hoursWorked: double.tryParse(item['hours'].toString()) ?? 0,
+                hoursWorked:
+                    double.tryParse(item['worked_hours'].toString()) ?? 0,
               ),
             )
             .toList();

@@ -444,7 +444,7 @@ class LeaveCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        role,
+                        role.toString().toUpperCase(),
                         style: TextStyle(
                           fontSize: width * 0.03,
                           color: colorScheme.onSurfaceVariant,

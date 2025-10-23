@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:oms/blocs/attendance/attendance_bloc.dart';
 
@@ -18,7 +19,7 @@ class _ClockInPageState extends State<ClockInPage> {
   @override
   void initState() {
     super.initState();
-    context.read<AttendanceBloc>().add(FetchAttendanceData());
+    context.read<AttendanceBloc>().add(FetchClockedIn());
     _searchController.addListener(() => setState(() {}));
   }
 
@@ -39,7 +40,7 @@ class _ClockInPageState extends State<ClockInPage> {
         elevation: 0,
         title: BlocBuilder<AttendanceBloc, AttendanceState>(
           builder: (context, state) {
-            if (state is AttendanceLoaded) {
+            if (state is ClockedInLoaded) {
               return Text(
                 "Clock In (${state.clockedIn.length})",
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -49,6 +50,13 @@ class _ClockInPageState extends State<ClockInPage> {
           },
         ),
         centerTitle: true,
+        leading: IconButton(
+          tooltip: "Back",
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            context.pop();
+          },
+        ),
         actions: [
           IconButton(
             tooltip: "Sort",
@@ -88,7 +96,7 @@ class _ClockInPageState extends State<ClockInPage> {
                   return const Center(child: CircularProgressIndicator());
                 } else if (state is AttendanceError) {
                   return Center(child: Text("Error: ${state.message}"));
-                } else if (state is AttendanceLoaded) {
+                } else if (state is ClockedInLoaded) {
                   List<Map<String, dynamic>> employees = state.clockedIn;
 
                   // Filter by search
@@ -114,7 +122,7 @@ class _ClockInPageState extends State<ClockInPage> {
 
                   return RefreshIndicator(
                     onRefresh: () async {
-                      context.read<AttendanceBloc>().add(FetchAttendanceData());
+                      context.read<AttendanceBloc>().add(FetchClockedIn());
                     },
                     child: ListView.builder(
                       padding: const EdgeInsets.all(12),
