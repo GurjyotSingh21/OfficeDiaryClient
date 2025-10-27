@@ -9,6 +9,8 @@ import 'package:oms/controllers/router/router.dart';
 import 'package:oms/view/widgets/task_status_card.dart';
 import 'package:oms/view/widgets/task_item_card.dart';
 import 'package:oms/view/widgets/submit_daily_log_dialog.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class TaskScreen extends StatefulWidget {
   const TaskScreen({super.key});
@@ -247,13 +249,19 @@ class _TaskScreenState extends State<TaskScreen> {
       body: BlocConsumer<TaskBloc, TaskState>(
         listener: (context, state) {
           if (state is TaskActionSuccess) {
-            ScaffoldMessenger.of(
+            showToast(
               context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
+              "Success",
+              state.message,
+              ToastificationType.success,
+            );
           } else if (state is TaskError) {
-            ScaffoldMessenger.of(
+            showToast(
               context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
+              "Error",
+              state.message,
+              ToastificationType.error,
+            );
           }
         },
         builder: (context, state) {
@@ -477,10 +485,11 @@ class _TaskScreenState extends State<TaskScreen> {
                               final role = authState.userRole;
                               final taskId = task["id"] ?? task["taskId"];
                               if (taskId == null) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Task ID not found."),
-                                  ),
+                                showToast(
+                                  context,
+                                  "Error",
+                                  "Task ID not found.",
+                                  ToastificationType.error,
                                 );
                                 return;
                               }
@@ -595,10 +604,11 @@ class _TaskScreenState extends State<TaskScreen> {
                                         taskId: taskId.toString(),
                                       );
                                   if (submitted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Daily log submitted"),
-                                      ),
+                                    showToast(
+                                      context,
+                                      "Success",
+                                      "Daily log submitted",
+                                      ToastificationType.success,
                                     );
                                   }
                                   return;

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/view/pages/auth/password_validator.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -110,7 +112,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   void _handleIdentifierSubmit() {
     final identifier = _identifierController.text.trim();
     if (identifier.isEmpty) {
-      _showErrorSnackBar("Please enter email or phone");
+      _showErrorToast("Please enter email or phone");
       return;
     }
     context.read<AuthBloc>().add(ForgotPasswordIdentifierSubmitted(identifier));
@@ -121,7 +123,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final identifier = _identifierController.text.trim();
 
     if (otp.isEmpty) {
-      _showErrorSnackBar("Please enter OTP");
+      _showErrorToast("Please enter OTP");
       return;
     }
 
@@ -134,17 +136,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final identifier = _identifierController.text.trim();
 
     if (newPass.isEmpty || confirmPass.isEmpty) {
-      _showErrorSnackBar("Please fill all fields");
+      _showErrorToast("Please fill all fields");
       return;
     }
 
     if (newPass != confirmPass) {
-      _showErrorSnackBar("Passwords do not match");
+      _showErrorToast("Passwords do not match");
       return;
     }
 
     if (!_isPasswordStrong()) {
-      _showErrorSnackBar("Password does not meet requirements");
+      _showErrorToast("Password does not meet requirements");
       return;
     }
 
@@ -156,11 +158,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  void _showErrorSnackBar(String message) {
+  void _showErrorToast(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      showToast(context, "Error", message, ToastificationType.error);
     }
   }
 
@@ -182,30 +182,40 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   void _handleStateChanges(BuildContext context, AuthState state) {
-    final messenger = ScaffoldMessenger.of(context);
-
     switch (state.runtimeType) {
       case ForgotPasswordFailure _:
-        messenger.showSnackBar(
-          SnackBar(content: Text((state as ForgotPasswordFailure).message)),
+        showToast(
+          context,
+          "Error",
+          (state as ForgotPasswordFailure).message,
+          ToastificationType.error,
         );
         break;
       case ForgotPasswordIdentifierSent _:
         setState(() => _identifierVerified = true);
         _startResendTimer();
-        messenger.showSnackBar(
-          const SnackBar(content: Text("OTP sent successfully")),
+        showToast(
+          context,
+          "Success",
+          "OTP sent successfully",
+          ToastificationType.success,
         );
         break;
       case ForgotPasswordOtpVerified _:
         setState(() => _otpVerified = true);
-        messenger.showSnackBar(
-          const SnackBar(content: Text("OTP verified successfully")),
+        showToast(
+          context,
+          "Success",
+          "OTP verified successfully",
+          ToastificationType.success,
         );
         break;
       case ForgotPasswordResetSuccess _:
-        messenger.showSnackBar(
-          const SnackBar(content: Text("Password reset successful")),
+        showToast(
+          context,
+          "Success",
+          "Password reset successful",
+          ToastificationType.success,
         );
         context.goNamed(PathName.auth);
         break;

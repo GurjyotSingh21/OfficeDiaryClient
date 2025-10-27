@@ -11,7 +11,7 @@ void showToast(
   toastification.show(
     context: context,
     type: type,
-    style: ToastificationStyle.minimal,
+    style: ToastificationStyle.flat,
     title: Text(title),
     description: Text(description),
     alignment: Alignment.bottomCenter,

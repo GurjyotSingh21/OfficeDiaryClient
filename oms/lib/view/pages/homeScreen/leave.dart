@@ -6,6 +6,8 @@ import 'package:oms/blocs/leave/leave_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:oms/controllers/services/leave_service.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class LeavePage extends StatefulWidget {
   const LeavePage({super.key});
@@ -273,14 +275,20 @@ class LeaveCard extends StatelessWidget {
         email: email,
       ).updateLeaveStatus(leaveId, "approved");
 
-      ScaffoldMessenger.of(
+      showToast(
         context,
-      ).showSnackBar(const SnackBar(content: Text("Leave approved")));
+        "Success",
+        "Leave approved",
+        ToastificationType.success,
+      );
       onActionCompleted();
     } catch (e) {
-      ScaffoldMessenger.of(
+      showToast(
         context,
-      ).showSnackBar(SnackBar(content: Text("Error approving leave: $e")));
+        "Error",
+        "Error approving leave: $e",
+        ToastificationType.error,
+      );
     }
   }
 
@@ -301,14 +309,20 @@ class LeaveCard extends StatelessWidget {
         email: email,
       ).updateLeaveStatus(leaveId, "rejected");
 
-      ScaffoldMessenger.of(
+      showToast(
         context,
-      ).showSnackBar(const SnackBar(content: Text("Leave rejected")));
+        "Success",
+        "Leave rejected",
+        ToastificationType.success,
+      );
       onActionCompleted();
     } catch (e) {
-      ScaffoldMessenger.of(
+      showToast(
         context,
-      ).showSnackBar(SnackBar(content: Text("Error rejecting leave: $e")));
+        "Error",
+        "Error rejecting leave: $e",
+        ToastificationType.error,
+      );
     }
   }
 
@@ -331,7 +345,7 @@ class LeaveCard extends StatelessWidget {
             TextButton(
               style: TextButton.styleFrom(backgroundColor: Colors.red),
               child: const Text(
-                'Confirm',
+                'Delete',
                 style: TextStyle(color: Colors.white),
               ),
               onPressed: () {
@@ -343,7 +357,7 @@ class LeaveCard extends StatelessWidget {
       },
     );
 
-    if (confirmed ?? false) {
+    if (confirmed == true) {
       try {
         final authState = context.read<AuthBloc>().state;
         String userId = '';
@@ -357,26 +371,30 @@ class LeaveCard extends StatelessWidget {
 
         await LeaveService(userId: userId, email: email).deleteLeave(leaveId);
 
-        ScaffoldMessenger.of(
+        showToast(
           context,
-        ).showSnackBar(const SnackBar(content: Text("Leave deleted")));
+          "Success",
+          "Leave deleted",
+          ToastificationType.success,
+        );
         onActionCompleted();
       } catch (e) {
-        ScaffoldMessenger.of(
+        showToast(
           context,
-        ).showSnackBar(SnackBar(content: Text("Error deleting leave: $e")));
+          "Error",
+          "Error deleting leave: $e",
+          ToastificationType.error,
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final width = MediaQuery.of(context).size.width;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
 
-    // Define status colors and icons
     final Map<String, Map<String, dynamic>> statusConfig = {
       'approved': {
         'color': Colors.green.shade600,

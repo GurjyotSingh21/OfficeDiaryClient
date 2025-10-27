@@ -12,6 +12,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/leave_service.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class ApplyLeaveScreen extends StatefulWidget {
   const ApplyLeaveScreen({super.key});
@@ -73,14 +75,20 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
 
   Future<void> _submitLeave() async {
     if (_startDate == null || _endDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a start and end date.')),
+      showToast(
+        context,
+        "Error",
+        "Please select a start and end date.",
+        ToastificationType.error,
       );
       return;
     }
     if (_endDate!.isBefore(_startDate!)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('End date cannot be before start date.')),
+      showToast(
+        context,
+        "Error",
+        "End date cannot be before start date.",
+        ToastificationType.error,
       );
       return;
     }
@@ -151,28 +159,28 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         print('Success Leave response ${response.statusCode}: $responseBody');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Leave application submitted successfully!'),
-            backgroundColor: Colors.green,
-          ),
+        showToast(
+          context,
+          "Success",
+          "Leave application submitted successfully!",
+          ToastificationType.success,
         );
         if (mounted) context.pop(true);
       } else {
         print("Error Response Body: $responseBody");
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('API Error: ${response.statusCode} - $responseBody'),
-            backgroundColor: Colors.red,
-          ),
+        showToast(
+          context,
+          "Error",
+          "API Error: ${response.statusCode} - $responseBody",
+          ToastificationType.error,
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('An error occurred: $e'),
-          backgroundColor: Colors.red,
-        ),
+      showToast(
+        context,
+        "Error",
+        "An error occurred: $e",
+        ToastificationType.error,
       );
     } finally {
       if (mounted) {
@@ -435,8 +443,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                 ),
                 const SizedBox(height: 18),
                 // _buildLabel("Which Department"),
-
-                //  _buildInputField(
+                // _buildInputField(
                 //   controller: _departmentController,
                 //   hint: "Department",
                 //   readOnly: true,
@@ -635,7 +642,6 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           horizontal: 14,
           vertical: 12,
         ),
-
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         isDense: true,
       ),
@@ -664,5 +670,4 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
       ),
     );
   }
-
 }

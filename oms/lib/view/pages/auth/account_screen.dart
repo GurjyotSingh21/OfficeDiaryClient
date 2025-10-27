@@ -6,7 +6,7 @@ import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:oms/view/widgets/snackbars.dart';
+import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class AccountScreen extends StatefulWidget {

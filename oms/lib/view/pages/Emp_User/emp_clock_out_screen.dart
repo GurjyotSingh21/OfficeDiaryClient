@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/services/attendance_service.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class EmployeeClockOutScreen extends StatelessWidget {
   const EmployeeClockOutScreen({super.key});
@@ -92,18 +94,20 @@ class EmployeeClockOutScreen extends StatelessWidget {
                             print("Result Message: $result");
 
                             if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    result["message"] ?? "Clocked Out",
-                                  ),
-                                ),
+                              showToast(
+                                context,
+                                "Success",
+                                result["message"] ?? "Clocked Out",
+                                ToastificationType.success,
                               );
                             }
                           } catch (e) {
                             if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text("Clock Out failed: $e")),
+                              showToast(
+                                context,
+                                "Error",
+                                "Clock Out failed: $e",
+                                ToastificationType.error,
                               );
                             }
                           }

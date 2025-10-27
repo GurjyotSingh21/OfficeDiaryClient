@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-// import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/task_service.dart';
 import 'package:oms/controllers/services/employee_list_service.dart';
-// import 'package:oms/view/pages/taskScreen/task_screen.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class AddTaskDetailsScreen extends StatelessWidget {
   final String title;
@@ -124,25 +124,28 @@ class AddTaskDetailsScreen extends StatelessWidget {
                       });
 
                       if (response.containsKey("task")) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("Task assigned successfully!"),
-                          ),
+                        showToast(
+                          context,
+                          "Success",
+                          "Task assigned successfully!",
+                          ToastificationType.success,
                         );
                         context.pushReplacement('/task');
                       } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              "Failed to assign task: ${response["message"] ?? "Unknown error"}",
-                            ),
-                          ),
+                        showToast(
+                          context,
+                          "Task Assignment Failed",
+                          response["message"] ?? "Unknown error",
+                          ToastificationType.error,
                         );
                       }
                     } catch (e) {
-                      ScaffoldMessenger.of(
+                      showToast(
                         context,
-                      ).showSnackBar(SnackBar(content: Text("Error: $e")));
+                        "Error",
+                        "Failed to assign task: $e",
+                        ToastificationType.error,
+                      );
                     }
                   },
                   child: const Text(

@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/CustomTextField.dart';
 import 'package:oms/controllers/router/router.dart';
-import 'package:oms/view/widgets/snackbars.dart';
+import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class PasswordResetPage extends StatefulWidget {
