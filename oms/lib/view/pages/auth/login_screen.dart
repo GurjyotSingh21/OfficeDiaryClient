@@ -1,5 +1,4 @@
 import 'dart:ui';
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +8,7 @@ import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
 import 'package:oms/view/widgets/threeBar_loading.dart';
 import 'package:oms/view/widgets/CustomTextField.dart';
+import 'package:toastification/toastification.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -49,24 +49,24 @@ class LoginScreen extends StatelessWidget {
                   BlocListener<AuthBloc, AuthState>(
                     listener: (context, state) {
                       if (state is Authenticated) {
-                        showAwesomeSnackBar(
+                        showToast(
                           context,
                           "Login Successful",
                           "Logged in successfully",
-                          ContentType.success,
+                          ToastificationType.success,
                         );
                         Future.delayed(const Duration(seconds: 2), () {
                           if (context.mounted) context.go(AppPath.home);
                         });
                       } else if (state is AuthError ||
                           state is Unauthenticated) {
-                        showAwesomeSnackBar(
+                        showToast(
                           context,
                           "Login Failed",
                           state is AuthError
                               ? state.message
                               : "Invalid credentials or session expired.",
-                          ContentType.failure,
+                          ToastificationType.error,
                         );
                       }
                     },
@@ -102,11 +102,11 @@ class _LoginForm extends StatelessWidget {
           passwordController.text,
         );
         if (res == '__RESET_REQUIRED__') {
-          showAwesomeSnackBar(
+          showToast(
             context,
             "First Login",
             "Temporary password detected",
-            ContentType.warning,
+            ToastificationType.warning,
           );
           context.go(
             AppPath.firstReset,

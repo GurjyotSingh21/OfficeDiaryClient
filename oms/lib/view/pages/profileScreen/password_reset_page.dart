@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/controllers/services/auth_service.dart';
-import 'package:oms/view/widgets/snackbars.dart';
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:oms/view/widgets/CustomTextField.dart';
 import 'package:oms/controllers/router/router.dart';
+import 'package:oms/view/widgets/snackbars.dart';
+import 'package:toastification/toastification.dart';
 
 class PasswordResetPage extends StatefulWidget {
   const PasswordResetPage({super.key});
@@ -142,19 +142,19 @@ class _PasswordResetPageState extends State<PasswordResetPage> {
 
                                   if (!context.mounted) return;
                                   if (result == null) {
-                                    showAwesomeSnackBar(
+                                    showToast(
                                       context,
                                       "Success",
                                       "Password updated successfully.",
-                                      ContentType.success,
+                                      ToastificationType.success,
                                     );
                                     _handleBackNavigation();
                                   } else {
-                                    showAwesomeSnackBar(
+                                    showToast(
                                       context,
                                       "Cannot Change Password",
                                       result,
-                                      ContentType.failure,
+                                      ToastificationType.error,
                                     );
                                   }
                                 }

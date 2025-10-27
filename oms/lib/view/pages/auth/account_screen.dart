@@ -1,13 +1,13 @@
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/services/auth_service.dart';
-import 'package:oms/view/widgets/snackbars.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:oms/view/widgets/snackbars.dart';
+import 'package:toastification/toastification.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -238,20 +238,20 @@ class _AccountScreenState extends State<AccountScreen> {
                                       final res = await authService.logout();
                                       if (!mounted) return;
                                       if (res == null) {
-                                        showAwesomeSnackBar(
+                                        showToast(
                                           context,
                                           "Success",
                                           "You have been signed out.",
-                                          ContentType.success,
+                                          ToastificationType.success,
                                         );
                                         if (!context.mounted) return;
                                         context.goNamed(PathName.auth);
                                       } else {
-                                        showAwesomeSnackBar(
+                                        showToast(
                                           context,
                                           "Error",
                                           res,
-                                          ContentType.failure,
+                                          ToastificationType.error,
                                         );
                                       }
                                     },

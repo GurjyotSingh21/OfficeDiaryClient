@@ -5,12 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
-
+import 'package:oms/view/widgets/snackbars.dart';
+import 'package:toastification/toastification.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/profile_setup/profile_setup_bloc.dart';
 import 'package:oms/controllers/router/router.dart';
-import 'package:oms/view/widgets/snackbars.dart';
 
 class FirstTimeProfileSetupScreen extends StatefulWidget {
   const FirstTimeProfileSetupScreen({super.key});
@@ -156,11 +155,11 @@ class _FirstTimeProfileSetupScreenState
   }
 
   void _showNotValidNumber() {
-    showAwesomeSnackBar(
+    showToast(
       context,
       "Error",
       "New phone number not validated❌",
-      ContentType.failure,
+      ToastificationType.error,
     );
   }
 
@@ -225,36 +224,34 @@ class _FirstTimeProfileSetupScreenState
               _otpRequested = true;
               _startOtpTimer();
             });
-            showAwesomeSnackBar(
+            showToast(
               context,
               "OTP Generated",
               "OTP sent successfully",
-              ContentType.success,
+              ToastificationType.success,
             );
           } else if (state is OtpVerified) {
             setState(() => _phoneValidated = true);
-            showAwesomeSnackBar(
+            showToast(
               context,
               "Phone Verified",
               "Phone number validated ✅",
-              ContentType.success,
+              ToastificationType.success,
             );
           } else if (state is ProfileSetupSuccess) {
-            showAwesomeSnackBar(
+            showToast(
               context,
               "Success",
               "Profile set up successfully",
-              ContentType.success,
+              ToastificationType.success,
             );
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              context.go(AppPath.empHome);
-            });
+            context.go(AppPath.home);
           } else if (state is ProfileSetupFailure) {
-            showAwesomeSnackBar(
+            showToast(
               context,
               "Error",
               state.message,
-              ContentType.failure,
+              ToastificationType.error,
             );
           }
         },

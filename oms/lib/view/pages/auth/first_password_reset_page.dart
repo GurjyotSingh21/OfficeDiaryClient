@@ -5,7 +5,7 @@ import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/view/widgets/snackbars.dart';
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import 'package:toastification/toastification.dart';
 import 'package:oms/view/pages/auth/password_validator.dart';
 
 class FirstPasswordResetPage extends StatefulWidget {
@@ -103,9 +103,9 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
     }
   }
 
-  void _showErrorSnackBar(String message, ContentType type) {
+  void _showErrorSnackBar(String message, ToastificationType type) {
     if (mounted) {
-      showAwesomeSnackBar(context, "Error", message, type);
+      showToast(context, "Error", message, type);
     }
   }
 
@@ -118,15 +118,15 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is Unauthenticated) {
-          showAwesomeSnackBar(
+          showToast(
             context,
             "Success",
             "Password updated. Please login again.",
-            ContentType.success,
+            ToastificationType.success,
           );
           context.go(AppPath.auth);
         } else if (state is AuthError) {
-          _showErrorSnackBar(state.message, ContentType.failure);
+          _showErrorSnackBar(state.message, ToastificationType.error);
         }
       },
       child: Scaffold(

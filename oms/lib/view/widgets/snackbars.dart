@@ -1,26 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import 'package:toastification/toastification.dart';
 
-void showAwesomeSnackBar(
+void showToast(
   BuildContext context,
   String title,
-  String message,
-  ContentType contentType,
-) {
-  final awesomeSnackbarContent = AwesomeSnackbarContent(
-    title: title,
-    message: message,
-    contentType: contentType,
+  String description,
+  ToastificationType type, {
+  Duration duration = const Duration(seconds: 3),
+}) {
+  toastification.show(
+    context: context,
+    type: type,
+    style: ToastificationStyle.minimal,
+    title: Text(title),
+    description: Text(description),
+    alignment: Alignment.bottomCenter,
+    autoCloseDuration: duration,
+    // primaryColor: Theme.of(context).colorScheme.primary,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    foregroundColor: Theme.of(context).colorScheme.onSurface,
+    // boxShadow: [
+    //   BoxShadow(
+    //     color: Theme.of(context).brightness == Brightness.dark
+    //         ? Colors.black.withValues(alpha: 0.3)
+    //         : Colors.grey.withValues(alpha: 0.3),
+    //     blurRadius: 10,
+    //     offset: const Offset(0, 4),
+    //   ),
+    // ],
+    borderRadius: BorderRadius.circular(12),
+    padding: const EdgeInsets.all(16),
   );
-
-  final snackBar = SnackBar(
-    elevation: 0,
-    behavior: SnackBarBehavior.floating,
-    backgroundColor: Colors.transparent,
-    content: awesomeSnackbarContent,
-  );
-
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(snackBar);
 }
