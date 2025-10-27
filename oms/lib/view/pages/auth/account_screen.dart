@@ -135,14 +135,14 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
             ),
             Text(
-              role.toUpperCase(),
+              role.toTitleCase,
               style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.onSurface,
+                color: theme.colorScheme.primary,
               ),
             ),
             Text(
               displayText,
-              style: theme.textTheme.titleMedium?.copyWith(
+              style: theme.textTheme.titleSmall?.copyWith(
                 color: theme.colorScheme.onSurface,
               ),
             ),
@@ -303,4 +303,13 @@ class _AccountScreenState extends State<AccountScreen> {
   Widget _divider() {
     return Divider(color: Colors.grey.shade300, thickness: 1, height: 1);
   }
+}
+
+extension StringCasingExtension on String {
+  String get toCapitalized =>
+      length > 0 ? '${this[0].toUpperCase()}${substring(1).toLowerCase()}' : '';
+  String get toTitleCase => replaceAll(
+    RegExp(' +'),
+    ' ',
+  ).split(' ').map((str) => str.toCapitalized).join(' ');
 }
