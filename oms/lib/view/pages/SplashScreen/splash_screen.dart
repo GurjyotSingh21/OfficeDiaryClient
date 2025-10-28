@@ -7,35 +7,26 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF372AAC), Color(0xFF1E1A4D)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+      body: Stack(
+        children: [
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  'assets/logos/officediary_logo.png',
+                  height: MediaQuery.of(context).size.height * 0.2,
+                ),
+              ],
+            ),
           ),
-        ),
-        child: Stack(
-          children: [
-            Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(
-                    'assets/logos/officediary_logo.png',
-                    height: MediaQuery.of(context).size.height * 0.2,
-                  ),
-                ],
-              ),
-            ),
-            const Positioned(
-              bottom: 60,
-              left: 0,
-              right: 0,
-              child: Center(child: ThreeBarLoading()),
-            ),
-          ],
-        ),
+          const Positioned(
+            bottom: 60,
+            left: 0,
+            right: 0,
+            child: Center(child: ThreeBarLoading()),
+          ),
+        ],
       ),
     );
   }

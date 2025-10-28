@@ -48,9 +48,7 @@ class _AboutOfficeDiaryScreenState extends State<AboutOfficeDiaryScreen> {
           // --- Logo ---
           Center(
             child: Image.asset(
-              theme.brightness == Brightness.light
-                  ? "assets/logos/about_officediary_logo.png"
-                  : "assets/logos/officediary_logo.png",
+              "assets/logos/officediary_logo.png",
               width: 80,
               height: 80,
             ),
