@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/profile_service.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class MyAccountScreen extends StatefulWidget {
   const MyAccountScreen({super.key});
@@ -19,13 +21,11 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
   late TextEditingController _phoneController;
   late String oldPhoneNumber;
   late TextEditingController _currAddressController;
-  late TextEditingController _otpController;
+  // late TextEditingController _otpController;
 
-  // bool _sameAddress = false;
-
-  // OTP state
-  bool _otpRequested = false;
-  bool _phoneValidated = false;
+  // // OTP state
+  // bool _otpRequested = false;
+  // bool _phoneValidated = false;
 
   @override
   void initState() {
@@ -41,12 +41,12 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
       _currAddressController = TextEditingController(
         text: authState.user?['currentAddress'] ?? "",
       );
-      _otpController = TextEditingController();
+      // _otpController = TextEditingController();
     }
   }
 
   // 📲 Send OTP
-  Future<void> _requestOtp() async {
+  /*Future<void> _requestOtp() async {
     try {
       if (_phoneController.text.length == 10) {
         await ProfileService.sendOtp(_phoneController.text);
@@ -65,10 +65,10 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text("Failed to send OTP: $e")));
     }
-  }
+  }*/
 
   // ✅ Verify OTP
-  Future<void> _validateOtp() async {
+  /*Future<void> _validateOtp() async {
     try {
       await ProfileService.verifyOtp(
         _phoneController.text,
@@ -91,7 +91,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text("New phone number not validated❌")));
-  }
+  }*/
 
   // 📝 Update Profile
   Future<void> _updateProfile() async {
@@ -103,15 +103,16 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
         currentAddress: _currAddressController.text,
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(response["message"] ?? "Profile updated")),
+      showToast(
+        context,
+        "Success",
+        response["message"] ?? "Profile updated",
+        ToastificationType.success,
       );
 
       context.pop();
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Error: $e")));
+      showToast(context, "Error", "Error: $e", ToastificationType.error);
     }
   }
 
