@@ -3,6 +3,9 @@ class AppPath {
   static const empHome = "/empHome";
   static const profile = "/profile";
   static const task = "/task";
+  static const teams = "/teams";
+  static const createTeam = "createTeam";
+  static const teamDetails = "teamDetails";
   static const addTask = "addTask";
   static const dailyLogs = "dailyLogs";
   static const employee = "/employee";
@@ -42,6 +45,9 @@ class PathName {
   static const empHome = "empHome";
   static const profile = "profile";
   static const task = "task";
+  static const teams = "teams";
+  static const createTeam = "createTeam";
+  static const teamDetails = "teamDetails";
   static const addTask = "addTask";
   static const dailyLogs = "dailyLogs";
   static const employee = "employee";

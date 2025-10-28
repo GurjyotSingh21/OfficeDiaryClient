@@ -16,6 +16,7 @@ import 'package:oms/view/pages/Emp_User/emp_leaveScreen.dart';
 import 'package:oms/view/pages/Emp_User/emp_overtime.dart';
 import 'package:oms/view/pages/Emp_User/user_employee.dart';
 import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
+import 'package:oms/view/pages/TeamScreen/team_creation_screen.dart';
 import 'package:oms/view/pages/auth/account_screen.dart';
 import 'package:oms/view/pages/auth/first_password_reset_page.dart';
 import 'package:oms/view/pages/auth/first_time_profile_setup.dart';
@@ -43,6 +44,8 @@ import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_daily_logs.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
+import 'package:oms/view/pages/teamScreen/team_details_screen.dart';
+import 'package:oms/view/pages/teamScreen/teams_overview_list_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
 import 'package:oms/view/pages/employeeScreen/employee_screen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -513,6 +516,31 @@ class AppGoRouter {
             ],
           ),
           StatefulShellBranch(
+            navigatorKey: _shellNavigatorTeamsKey,
+            routes: [
+              GoRoute(
+                path: AppPath.teams,
+                name: PathName.teams,
+                builder: (context, state) => const TeamsOverviewListScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppPath.createTeam,
+                    name: PathName.createTeam,
+                    builder: (context, state) => const TeamCreationScreen(),
+                  ),
+                  GoRoute(
+                    path: '${AppPath.teamDetails}/:teamId',
+                    name: PathName.teamDetails,
+                    builder: (context, state) {
+                      final teamId = state.pathParameters['teamId']!;
+                      return TeamDetailsScreen(teamId: teamId);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
             navigatorKey: _shellNavigatorEmployeeKey,
             routes: [
               GoRoute(
@@ -598,6 +626,9 @@ class AppGoRouter {
   );
   static final _shellNavigatorTaskKey = GlobalKey<NavigatorState>(
     debugLabel: 'task',
+  );
+  static final _shellNavigatorTeamsKey = GlobalKey<NavigatorState>(
+    debugLabel: 'teams',
   );
   static final _shellNavigatorEmployeeKey = GlobalKey<NavigatorState>(
     debugLabel: 'employee',
