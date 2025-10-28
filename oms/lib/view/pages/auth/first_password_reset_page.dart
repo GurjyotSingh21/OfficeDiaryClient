@@ -103,7 +103,7 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
     }
   }
 
-  void _showErrorSnackBar(String message, ToastificationType type) {
+  void _showErrorToast(String message, ToastificationType type) {
     if (mounted) {
       showToast(context, "Error", message, type);
     }
@@ -126,7 +126,7 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
           );
           context.go(AppPath.auth);
         } else if (state is AuthError) {
-          _showErrorSnackBar(state.message, ToastificationType.error);
+          _showErrorToast(state.message, ToastificationType.error);
         }
       },
       child: Scaffold(
@@ -193,7 +193,7 @@ class _FirstPasswordResetPageState extends State<FirstPasswordResetPage> {
       enableInteractiveSelection: false,
       decoration: InputDecoration(
         labelText: "Email",
-        prefixIcon: const Icon(Icons.person_outline),
+        prefixIcon: const Icon(Icons.email_outlined),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(_borderRadius),
         ),

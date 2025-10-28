@@ -4,6 +4,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:oms/blocs/task/task_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:oms/controllers/services/task_service.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 Future<bool> showSubmitDailyLogDialog({
   required BuildContext context,
@@ -216,13 +218,11 @@ class _LogDialogContentState extends State<LogDialogContent> {
     for (final image in images) {
       final gps = await _getGPS();
       if (gps == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text("Failed to get GPS data"),
-            backgroundColor: Theme.of(context).colorScheme.error,
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.all(16),
-          ),
+        showToast(
+          context,
+          "GPS Failed",
+          "Could not capture location for image",
+          ToastificationType.error,
         );
         continue;
       }
@@ -237,25 +237,21 @@ class _LogDialogContentState extends State<LogDialogContent> {
           "capturedAt": gps["capturedAt"],
         });
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text("Error uploading selected image"),
-            backgroundColor: Theme.of(context).colorScheme.error,
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.all(16),
-          ),
+        showToast(
+          context,
+          "Upload Failed",
+          "Error uploading image. Try again.",
+          ToastificationType.error,
         );
       }
     }
 
     if (taggedImages.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("Image(s) uploaded successfully"),
-          backgroundColor: Theme.of(context).colorScheme.primary,
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-        ),
+      showToast(
+        context,
+        "Upload Success",
+        "Image(s) uploaded successfully",
+        ToastificationType.success,
       );
       setState(() => _imagesError = null);
     } else {

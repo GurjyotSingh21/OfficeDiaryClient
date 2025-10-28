@@ -5,6 +5,8 @@ import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class UserEmployeeScreen extends StatefulWidget {
   const UserEmployeeScreen({super.key});
@@ -136,13 +138,11 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                           if (isClockedIn) {
                             context.pushNamed(PathName.breakInOut);
                           } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  "You must be Clocked In to take a break.",
-                                ),
-                                backgroundColor: Colors.redAccent,
-                              ),
+                            showToast(
+                              context,
+                              "Cannot Take Break",
+                              "You must be Clocked In to take a break.",
+                              ToastificationType.warning,
                             );
                           }
                         },
@@ -163,13 +163,11 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                           if (isClockedOut) {
                             context.pushNamed(PathName.empOvertime);
                           } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  "You must be Clocked Out to work Overtime.",
-                                ),
-                                backgroundColor: Colors.redAccent,
-                              ),
+                            showToast(
+                              context,
+                              "Cannot Start Overtime",
+                              "You must be Clocked Out to work Overtime.",
+                              ToastificationType.warning,
                             );
                           }
                         },

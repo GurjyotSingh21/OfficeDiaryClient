@@ -12,6 +12,8 @@ import 'package:oms/view/pages/homeScreen/employee_graph.dart';
 import 'package:oms/view/pages/homeScreen/hoursWorkedCard.dart';
 import 'package:oms/view/widgets/status_card.dart';
 import 'package:oms/themes/theme.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -285,14 +287,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
                                           break;
                                         default:
-                                          ScaffoldMessenger.of(
+                                          showToast(
                                             context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                "Page not implemented yet",
-                                              ),
-                                            ),
+                                            "Info",
+                                            "Page not implemented yet",
+                                            ToastificationType.info,
                                           );
                                       }
                                     },

@@ -360,17 +360,16 @@ class _FirstTimeProfileSetupScreenState
                           ElevatedButton(
                             onPressed: () {
                               final phone = _phoneController.text.trim();
-
                               // Validate phone before sending OTP
                               if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Enter a valid phone number"),
-                                  ),
+                                showToast(
+                                  context,
+                                  "Invalid Phone Number",
+                                  "Please enter a valid 10-digit phone number",
+                                  ToastificationType.error,
                                 );
                                 return; // stop execution
                               }
-
                               // If valid, request OTP
                               context.read<ProfileSetupBloc>().add(
                                 RequestOtpEvent(phoneNumber: phone),

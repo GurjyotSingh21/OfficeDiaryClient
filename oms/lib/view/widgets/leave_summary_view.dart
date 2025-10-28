@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/emp_leave/emp_leave_bloc.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 
 class LeaveSummaryView extends StatefulWidget {
   final List<LeaveModel> pending;
@@ -112,10 +114,11 @@ class _LeaveSummaryViewState extends State<LeaveSummaryView> {
                             context.read<LeaveBloc>().add(FetchLeavesEvent());
                           }
                         } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("No Available leaves left"),
-                            ),
+                          showToast(
+                            context,
+                            "Error",
+                            "No Available leaves left",
+                            ToastificationType.error,
                           );
                         }
                       },

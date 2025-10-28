@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:oms/controllers/services/task_service.dart';
+import 'package:oms/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DailyLogsScreen extends StatefulWidget {
@@ -48,12 +50,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Error: $e"),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+        showToast(context, "Error", e.toString(), ToastificationType.error);
       }
     }
   }
