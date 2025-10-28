@@ -30,6 +30,7 @@ class TaskFormBloc extends Bloc<TaskFormEvent, TaskFormState> {
     Emitter<TaskFormState> emit,
   ) async {
     final result = await EmployeeListService().fetchEmployees();
+    print("Fetch task Employees result: $result");
     emit(state.copyWith(employees: result));
   }
 

@@ -1,0 +1,264 @@
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:oms/model/team_model.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+class TeamService {
+  static const String baseUrl =
+      'https://omsshopcarddserver-production-934b.up.railway.app/api';
+
+  //Common headers with Bearer token
+  static Future<Map<String, String>> getHeaders({
+    bool isMultipart = false,
+  }) async {
+    final FlutterSecureStorage storage = const FlutterSecureStorage();
+    final token = await storage.read(key: 'jwt_token');
+
+    return {
+      "Authorization": "Bearer $token",
+      if (!isMultipart) "Content-Type": "application/json",
+    };
+  }
+
+  /// 📘 Create a new team
+  /// Endpoint: POST /teams/create
+  /// Roles allowed: admin, ceo, generalManager, productManager
+  ///
+  /// Request body example:
+  /// {
+  ///   "name": "Team Alpha",
+  ///   "description": "Handles frontend and UI/UX",
+  ///   "created_by": "user_id",
+  ///   "team_leader_id": "user_id" // optional
+  /// }
+  Future<http.Response> createTeam(Map<String, dynamic> body) async {
+    print("create team recieved");
+    final headers = await getHeaders();
+
+    final uri = Uri.parse('$baseUrl/admin/employees/teams/create');
+    try {
+      final response = await http.post(
+        uri,
+        headers: headers,
+        body: jsonEncode(body),
+      );
+
+      print("Team create status code ${response.statusCode}");
+      print("Team create message ${response.body}");
+      // ✅ Handle validation or return directly
+      final jsonData = jsonDecode(response.body);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (jsonData['success'] == true) {
+          return response;
+        } else {
+          throw Exception(jsonData['message'] ?? 'Unknown error occurred');
+        }
+      } else {
+        throw Exception(
+          'Failed to create team: ${response.statusCode} - ${response.body}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error creating team: $e');
+    }
+  }
+
+  Future<List<TeamModel>> fetchAllTeams() async {
+    final headers = await getHeaders();
+
+    final uri = Uri.parse('$baseUrl/admin/employees/teams');
+    try {
+      final response = await http.get(uri, headers: headers);
+      final data = jsonDecode(response.body);
+      print("Teams Status: ${response.statusCode}");
+      print("Teams Message: ${response.body}");
+
+      if (data['success'] == true && data['teams'] != null) {
+        final List<dynamic> teamsJson = data['teams'];
+        return teamsJson.map((json) => TeamModel.fromJson(json)).toList();
+      } else {
+        throw Exception(
+          'Failed to fetch team: ${data['message'] ?? 'Unknown error'}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error fetching teams: $e');
+    }
+  }
+
+  /// Adds a member to a specific team.
+  ///
+  /// Example usage:
+  /// await teamService.addMember('123', {'member_id': '456'});
+
+  Future<Map<String, dynamic>> addMember(
+    String teamId,
+    Map<String, dynamic> memberData,
+  ) async {
+    final headers = await getHeaders();
+
+    final uri = Uri.parse('$baseUrl/admin/employees/teams/$teamId/add-member');
+    try {
+      final response = await http.post(
+        uri,
+        headers: headers,
+        body: jsonEncode(memberData),
+      );
+
+      print("Status Code: ${response.statusCode}");
+      final responseBody = jsonDecode(response.body);
+      print(response.body);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return responseBody as Map<String, dynamic>;
+      } else {
+        throw Exception(
+          "Failed to create task: ${responseBody['message'] ?? 'Unknown error'}",
+        );
+      }
+    } catch (e) {
+      print("Error adding member: $e");
+      rethrow;
+    }
+  }
+
+  /// Assigns or updates a role for a team member.
+  /// Example usage:
+  /// await teamService.assignOrUpdateRole('123', {
+  ///   'member_id': '456',
+  ///   'role': 'Team Leader'
+  /// });
+  Future<Map<String, dynamic>> assignOrUpdateRole(
+    String teamId,
+    Map<String, dynamic> roleData,
+  ) async {
+    final headers = await getHeaders();
+
+    final uri = Uri.parse('$baseUrl/admin/employees/teams/$teamId/assign-role');
+    try {
+      final response = await http.patch(
+        uri,
+        headers: headers,
+        body: jsonEncode(roleData),
+      );
+
+      print("Status Code: ${response.statusCode}");
+      final responseBody = jsonDecode(response.body);
+      print(response.body);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return responseBody as Map<String, dynamic>;
+      } else {
+        throw Exception(
+          "Failed to update role: ${responseBody['message'] ?? 'Unknown error'}",
+        );
+      }
+    } catch (e) {
+      print("Error assigning role: $e");
+      rethrow;
+    }
+  }
+
+  /// Removes a member from a team.
+  ///
+  /// Example usage:
+  /// await teamService.removeMember('123', {'member_id': '456'});
+
+  Future<Map<String, dynamic>> removeMember(
+    String teamId,
+    Map<String, dynamic> memberData,
+  ) async {
+    try {
+      final headers = await getHeaders();
+
+      final response = await http.delete(
+        Uri.parse(
+          "$baseUrl/admin/employees/teams/$teamId/remove-member?member_id=${memberData['member_id']}",
+        ),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        // ✅ Success case
+        return jsonDecode(response.body);
+      } else if (response.statusCode == 404) {
+        // ❌ member not found
+        return {"success": false, "message": "Member not found"};
+      } else {
+        // 🚨 Other errors
+        return {
+          "success": false,
+          "message": "Failed to remove member (code: ${response.statusCode})",
+          "details": jsonDecode(response.body),
+        };
+      }
+    } catch (e) {
+      return {"success": false, "message": "Error removing member: $e"};
+    }
+  }
+
+  /// Blocks a member in a team.
+  ///
+  /// Example usage:
+  /// await teamService.blockMember('123', {'member_id': '456'});
+
+  Future<Map<String, dynamic>> blockMember(
+    String teamId,
+    Map<String, dynamic> blockData,
+  ) async {
+    final headers = await getHeaders();
+
+    final uri = Uri.parse(
+      '$baseUrl/admin/employees/teams/$teamId/block-member',
+    );
+    try {
+      final response = await http.patch(
+        uri,
+        headers: headers,
+        body: jsonEncode(blockData),
+      );
+
+      print("Status Code: ${response.statusCode}");
+      final responseBody = jsonDecode(response.body);
+      print(response.body);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return responseBody as Map<String, dynamic>;
+      } else {
+        throw Exception(
+          "Failed to block member: ${responseBody['message'] ?? 'Unknown error'}",
+        );
+      }
+    } catch (e) {
+      print("Error assigning role: $e");
+      rethrow;
+    }
+  }
+
+  /// Fetches all active members in a team.
+  ///
+  /// Returns list of members with name, role, and profile pic.
+  /// Example usage:
+  /// final members = await teamService.fetchTeamMembers('123');
+
+  Future<List<Map<String, dynamic>>> fetchTeamMembers(String teamId) async {
+    final headers = await getHeaders();
+    final uri = Uri.parse("$baseUrl/admin/employees/teams/$teamId/members");
+
+    try {
+      final response = await http.get(uri, headers: headers);
+      final responseBody = jsonDecode(response.body);
+
+      // print("My Team Status Code: ${response.statusCode}");
+      // print("My Team Response Body: $responseBody");
+
+      if (response.statusCode == 200 && responseBody is List) {
+        return List<Map<String, dynamic>>.from(responseBody);
+      } else {
+        throw Exception(
+          "Failed to fetch team members: ${responseBody["message"] ?? "Unknown error"}",
+        );
+      }
+    } catch (e) {
+      // print("Error fetching team members: $e");
+      rethrow;
+    }
+  }
+}

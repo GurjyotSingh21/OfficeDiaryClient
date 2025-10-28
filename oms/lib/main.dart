@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/overtime_details/overtime_details_bloc.dart';
+import 'package:oms/blocs/team_creation/team_creation_bloc.dart';
+import 'package:oms/blocs/team_details/team_details_bloc.dart';
+import 'package:oms/blocs/teams_overview_list/teams_overview_list_bloc.dart';
 import 'package:oms/blocs/theme/theme_bloc.dart';
 import 'package:oms/blocs/attendance/attendance_bloc.dart';
 import 'package:oms/blocs/attendance_homescreen/attendance_homescreen_bloc.dart';
@@ -13,6 +16,7 @@ import 'package:oms/blocs/leave/leave_bloc.dart';
 import 'package:oms/blocs/profile_setup/profile_setup_bloc.dart';
 import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
 import 'package:oms/blocs/task/task_bloc.dart';
+import 'package:oms/controllers/services/team_service.dart';
 import 'blocs/employee/employee_bloc.dart';
 import 'blocs/create_employee/create_employee_bloc.dart';
 import 'package:oms/blocs/task_form/task_form_bloc.dart';
@@ -91,6 +95,15 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<OvertimeBloc>(
           create: (context) => OvertimeBloc(service: OvertimeService()),
+        ),
+        BlocProvider<TeamsOverviewListBloc>(
+          create: (context) => TeamsOverviewListBloc(),
+        ),
+        BlocProvider<TeamCreationBloc>(
+          create: (context) => TeamCreationBloc(TeamService()),
+        ),
+        BlocProvider<TeamDetailsBloc>(
+          create: (context) => TeamDetailsBloc(TeamService()),
         ),
       ],
       child: Builder(

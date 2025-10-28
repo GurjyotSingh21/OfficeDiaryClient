@@ -101,6 +101,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               width: 30,
               height: 30,
             ),
+            label: 'Teams',
+            // activeIcon:
+          ),
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "assets/logos/employeePage.png",
+              color: unselectedColor,
+              width: 30,
+              height: 30,
+            ),
+            activeIcon: Image.asset(
+              "assets/logos/employeePage.png",
+              color: selectedColor,
+              width: 30,
+              height: 30,
+            ),
             label: 'Employee',
             // activeIcon:
           ),
