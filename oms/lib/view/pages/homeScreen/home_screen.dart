@@ -1,3 +1,4 @@
+// home_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,7 @@ import 'package:oms/view/widgets/status_card.dart';
 import 'package:oms/themes/theme.dart';
 import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
+import 'package:shimmer/shimmer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -24,23 +26,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _hasInitialized = false;
-
-  // @override
-  // void didChangeDependencies() {
-  //   super.didChangeDependencies();
-
-  //   final route = ModalRoute.of(context);
-  //   if (route != null && route.isCurrent) {
-  //     // This screen is now visible again
-  //     if (!_hasInitialized) {
-  //       _dispatchInitialEvents(context);
-  //       _hasInitialized = true;
-  //     } else {
-  //       // Re-fetch when returning from another screen
-  //       _dispatchRefreshEvents(context);
-  //     }
-  //   }
-  // }
 
   @override
   void initState() {
@@ -63,7 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {
-      print("HomeScreen: Dispatching initial events");
       context.read<LeaveBloc>().add(
         FetchLeaveData(
           userId: authState.user?['id'].toString() ?? '',
@@ -72,11 +56,6 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
   }
-
-  // void _dispatchRefreshEvents(BuildContext context) {
-  //   print("HomeScreen: Refreshing after return");
-  //   context.read<AttendanceBloc>().add(FetchAttendanceData(period: "today"));
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -97,12 +76,6 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
         ),
         centerTitle: true,
-        // actions: [
-        //   IconButton(
-        //     icon: Icon(Icons.notifications_none_outlined, size: 27),
-        //     onPressed: () {},
-        //   ),
-        // ],
       ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: BlocBuilder<AttendanceHomescreenBloc, AttendanceHomescreenState>(
@@ -126,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           overtimeState is OvertimeError;
 
                       if (isLoading) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const _HomeSkeleton();
                       }
 
                       if (hasError) {
@@ -147,6 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             overtimeState.overtimeOut['overtimeOut']
                                 as List<dynamic>? ??
                             [];
+
                         final statusCards = [
                           StatusCardData(
                             title: 'Not Clock In',
@@ -261,14 +235,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                         case "Not Clock In":
                                           context.goNamed(AppPath.notClockedIn);
                                           break;
-
                                         case "Clock In":
                                           context.goNamed(AppPath.clockIn);
-
                                           break;
                                         case "Clock Out":
                                           context.goNamed(AppPath.clockOut);
-
                                           break;
                                         case "Leave":
                                           context.goNamed(AppPath.leave);
@@ -284,7 +255,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                           break;
                                         case "Offline Time":
                                           context.goNamed(AppPath.offlineTime);
-
                                           break;
                                         default:
                                           showToast(
@@ -316,12 +286,225 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       return const SizedBox();
                     },
-                  ); // fallback
+                  );
                 },
               );
             },
           );
         },
+      ),
+    );
+  }
+}
+
+/// ======================================================
+/// SKELETON: NO OVERFLOW, CLEAN, MATCHES REAL UI
+/// ======================================================
+
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 16.0,
+                crossAxisSpacing: 16.0,
+                childAspectRatio: 1.3,
+              ),
+              itemCount: 8,
+              itemBuilder: (_, __) => const _SkeletonStatusCard(),
+            ),
+            const SizedBox(height: 16),
+            Shimmer.fromColors(
+              baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
+              highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+              child: Container(
+                height: 200,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Theme.of(context).dividerColor),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const _SkeletonHoursWorkedCard(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// FIXED: Avatar row no longer overflows
+class _SkeletonStatusCard extends StatelessWidget {
+  const _SkeletonStatusCard({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Shimmer.fromColors(
+      baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
+      highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+      child: Container(
+        padding: const EdgeInsets.all(16.0),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: Colors.grey, width: 2),
+        ),
+        clipBehavior: Clip.hardEdge,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // Title + Count
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      flex: 3,
+                      child: Container(
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      flex: 1,
+                      child: Container(
+                        height: 30,
+                        constraints: const BoxConstraints(maxWidth: 50),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+
+            // Avatars: Show 3 + "+N" to prevent overflow
+            Row(
+              children: [
+                ...List.generate(
+                  3,
+                  (_) => Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: const CircleAvatar(
+                      radius: 18,
+                      backgroundColor: Colors.white,
+                    ),
+                  ),
+                ),
+                // +N placeholder
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.7),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    '+2',
+                    style: const TextStyle(
+                      color: Colors.black54,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SkeletonHoursWorkedCard extends StatelessWidget {
+  const _SkeletonHoursWorkedCard({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Shimmer.fromColors(
+      baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
+      highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+      child: Container(
+        padding: const EdgeInsets.all(16.0),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(12.0),
+          border: Border.all(color: theme.dividerColor, width: 1),
+        ),
+        clipBehavior: Clip.hardEdge,
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(width: 120, height: 24, color: Colors.white),
+                Container(width: 80, height: 36, color: Colors.white),
+              ],
+            ),
+            const SizedBox(height: 20),
+            ...List.generate(5, (_) => _buildRow()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRow() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(width: 150, height: 18, color: Colors.white),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(width: 50, height: 18, color: Colors.white),
+            ],
+          ),
+        ],
       ),
     );
   }
