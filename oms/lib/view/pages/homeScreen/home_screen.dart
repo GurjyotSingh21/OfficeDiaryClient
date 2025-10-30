@@ -297,17 +297,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// ======================================================
-/// SKELETON: NO OVERFLOW, CLEAN, MATCHES REAL UI
-/// ======================================================
-
+// SKELETON SHIMMER ONLY ON DATA — NOT ON CARD BACKGROUND
 class _HomeSkeleton extends StatelessWidget {
   const _HomeSkeleton({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -327,8 +322,12 @@ class _HomeSkeleton extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Shimmer.fromColors(
-              baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
-              highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+              baseColor: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.grey[800]!
+                  : Colors.grey[300]!,
+              highlightColor: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.grey[700]!
+                  : Colors.grey[100]!,
               child: Container(
                 height: 200,
                 decoration: BoxDecoration(
@@ -347,7 +346,7 @@ class _HomeSkeleton extends StatelessWidget {
   }
 }
 
-/// FIXED: Avatar row no longer overflows
+/// SKELETON STATUS CARD – SHIMMER ONLY ON DATA
 class _SkeletonStatusCard extends StatelessWidget {
   const _SkeletonStatusCard({Key? key}) : super(key: key);
 
@@ -356,57 +355,57 @@ class _SkeletonStatusCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Shimmer.fromColors(
-      baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
-      highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
-      child: Container(
-        padding: const EdgeInsets.all(16.0),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: Colors.grey, width: 2),
-        ),
-        clipBehavior: Clip.hardEdge,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            // Title + Count
-            LayoutBuilder(
-              builder: (context, constraints) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      flex: 3,
-                      child: Container(
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.grey, width: 2),
+      ),
+      clipBehavior: Clip.hardEdge,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Title + Count – SHIMMERED
+          Shimmer.fromColors(
+            baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
+            highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  flex: 3,
+                  child: Container(
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4),
                     ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      flex: 1,
-                      child: Container(
-                        height: 30,
-                        constraints: const BoxConstraints(maxWidth: 50),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 1,
+                  child: Container(
+                    height: 30,
+                    constraints: const BoxConstraints(maxWidth: 50),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                  ],
-                );
-              },
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+          ),
+          const SizedBox(height: 12),
 
-            // Avatars: Show 3 + "+N" to prevent overflow
-            SingleChildScrollView(
+          // Avatars – SHIMMERED
+          Shimmer.fromColors(
+            baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
+            highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+            child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
@@ -433,13 +432,14 @@ class _SkeletonStatusCard extends StatelessWidget {
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
+/// SKELETON HOURS WORKED CARD – SHIMMER ONLY ON DATA
 class _SkeletonHoursWorkedCard extends StatelessWidget {
   const _SkeletonHoursWorkedCard({Key? key}) : super(key: key);
 
@@ -448,30 +448,40 @@ class _SkeletonHoursWorkedCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Shimmer.fromColors(
-      baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
-      highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
-      child: Container(
-        padding: const EdgeInsets.all(16.0),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(color: theme.dividerColor, width: 1),
-        ),
-        clipBehavior: Clip.hardEdge,
-        child: Column(
-          children: [
-            Row(
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(12.0),
+        border: Border.all(color: theme.dividerColor, width: 1),
+      ),
+      clipBehavior: Clip.hardEdge,
+      child: Column(
+        children: [
+          // Header: Title + Dropdown – SHIMMERED
+          Shimmer.fromColors(
+            baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
+            highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(width: 120, height: 24, color: Colors.white),
                 Container(width: 80, height: 36, color: Colors.white),
               ],
             ),
-            const SizedBox(height: 20),
-            ...List.generate(5, (_) => _buildRow()),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+
+          // Data Rows – SHIMMERED
+          ...List.generate(
+            5,
+            (_) => Shimmer.fromColors(
+              baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
+              highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+              child: _buildRow(),
+            ),
+          ),
+        ],
       ),
     );
   }
