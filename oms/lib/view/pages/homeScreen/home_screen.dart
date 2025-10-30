@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _dispatchInitialEvents(BuildContext context) {
-    print("HomeScreen: Dispatching initial events");
+    debugPrint("HomeScreen: Dispatching initial events");
     context.read<AttendanceHomescreenBloc>().add(
       FetchAttendanceHomescreenData(period: "today"),
     );

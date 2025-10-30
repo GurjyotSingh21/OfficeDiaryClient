@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -64,14 +65,14 @@ class OvertimeService {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        print("Overtime IN success:${response.body} ");
+        debugPrint("Overtime IN success:${response.body} ");
         return json.decode(response.body);
       } else {
-        print("Overtime IN failed:${response.body} ");
+        debugPrint("Overtime IN failed:${response.body} ");
         throw Exception("Failed to start overtime: ${response.body}");
       }
     } catch (e) {
-      print("Overtime IN Exception ");
+      debugPrint("Overtime IN Exception ");
       throw Exception("Error during startOvertime: $e");
     }
   }
@@ -89,10 +90,10 @@ class OvertimeService {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        print("Overtime OUT:${response.body} ");
+        debugPrint("Overtime OUT:${response.body} ");
         return json.decode(response.body);
       } else {
-        print("Overtime OUT failed:${response.body} ");
+        debugPrint("Overtime OUT failed:${response.body} ");
         throw Exception("Failed to end overtime: ${response.body}");
       }
     } catch (e) {
@@ -111,7 +112,7 @@ class OvertimeService {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        print("Overtime Summary: $data");
+        debugPrint("Overtime Summary: $data");
         return data["logs"] ?? [];
       } else {
         throw Exception("Failed to fetch overtime summary: ${response.body}");
@@ -131,7 +132,7 @@ class OvertimeService {
       );
 
       if (response.statusCode == 200) {
-        print("Overtime timer:${response.body} ");
+        debugPrint("Overtime timer:${response.body} ");
         return json.decode(response.body);
       } else {
         throw Exception("Failed to fetch overtime timer: ${response.body}");
@@ -151,7 +152,7 @@ class OvertimeService {
       );
 
       if (response.statusCode == 200) {
-        print("Overtime Status:${response.body} ");
+        debugPrint("Overtime Status:${response.body} ");
         return json.decode(response.body);
       } else {
         throw Exception("Failed to fetch overtime status: ${response.body}");

@@ -113,17 +113,17 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                             width: double.infinity,
                             child: ElevatedButton(
                               onPressed: () {
-                                print("ClockOut button tapped");
+                                debugPrint("ClockOut button tapped");
                                 try {
                                   // Use the parent context — not innerContext
                                   parentContext
                                       .read<AttendanceDetailBloc>()
                                       .add(ClockOutRequested());
-                                  print(
+                                  debugPrint(
                                     "Success dispatching ClockOutRequested",
                                   );
                                 } catch (e) {
-                                  print(
+                                  debugPrint(
                                     "Error dispatching ClockOutRequested: $e",
                                   );
                                 }

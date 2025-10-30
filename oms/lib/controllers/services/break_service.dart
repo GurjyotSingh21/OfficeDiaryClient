@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -21,17 +22,17 @@ class BreakService {
       );
 
       if (response.statusCode == 200) {
-        print("Status of break start: ${response.statusCode}");
-        print("Body of the break start: ${response.body}");
+        debugPrint("Status of break start: ${response.statusCode}");
+        debugPrint("Body of the break start: ${response.body}");
         return json.decode(response.body) as Map<String, dynamic>;
       } else {
-        print("Failed break start: ${response.statusCode} ${response.body}");
+        debugPrint("Failed break start: ${response.statusCode} ${response.body}");
         throw Exception(
           "Failed break start: ${response.statusCode} ${response.body}",
         );
       }
     } catch (e) {
-      print("Error during break start: $e");
+      debugPrint("Error during break start: $e");
       throw Exception("Error during break start: $e");
     }
   }
@@ -49,17 +50,17 @@ class BreakService {
       );
 
       if (response.statusCode == 200) {
-        print("Status of break end: ${response.statusCode}");
-        print("Body of the break end: ${response.body}");
+        debugPrint("Status of break end: ${response.statusCode}");
+        debugPrint("Body of the break end: ${response.body}");
         return json.decode(response.body) as Map<String, dynamic>;
       } else {
-        print("Failed break end: ${response.statusCode} ${response.body}");
+        debugPrint("Failed break end: ${response.statusCode} ${response.body}");
         throw Exception(
           "Failed break end: ${response.statusCode} ${response.body}",
         );
       }
     } catch (e) {
-      print("Error during break end: $e");
+      debugPrint("Error during break end: $e");
       throw Exception("Error during break end: $e");
     }
   }
@@ -77,7 +78,7 @@ class BreakService {
       );
 
       if (response.statusCode == 200) {
-        print("Break Response: ${response.body}");
+        debugPrint("Break Response: ${response.body}");
         final body = json.decode(response.body);
         if (body["success"] == true) {
           return List<Map<String, dynamic>>.from(body["data"]);

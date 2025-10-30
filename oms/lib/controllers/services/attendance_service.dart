@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -12,7 +13,7 @@ class AttendanceService {
   Future<Map<String, dynamic>> clockIn() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
+      debugPrint("Using token: $token");
 
       final response = await http.post(
         Uri.parse("$baseUrl/api/attendance/check-in"),
@@ -26,12 +27,12 @@ class AttendanceService {
       );
 
       if (response.statusCode == 201) {
-        print("Status: ${response.statusCode}");
-        print("Body: ${response.body}");
+        debugPrint("Status: ${response.statusCode}");
+        debugPrint("Body: ${response.body}");
         return json.decode(response.body);
       } else {
-        print("Status: ${response.statusCode}");
-        print("Body: ${response.body}");
+        debugPrint("Status: ${response.statusCode}");
+        debugPrint("Body: ${response.body}");
         throw Exception("Failed: ${response.body}");
       }
     } catch (e) {
@@ -43,7 +44,7 @@ class AttendanceService {
   Future<List<Map<String, dynamic>>> getClockedInEmployees() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
+      debugPrint("Using token: $token");
 
       final response = await http.get(
         Uri.parse("$baseUrl/api/settings/clocked-in"),
@@ -55,17 +56,17 @@ class AttendanceService {
 
       if (response.statusCode == 200) {
         final body = json.decode(response.body);
-        print("The getClockedInEmployees response body: $body");
+        debugPrint("The getClockedInEmployees response body: $body");
 
         if (body["success"] == true) {
           return List<Map<String, dynamic>>.from(body["data"]);
         }
       }
-      print("Status: ${response.statusCode}");
-      print("Body: ${response.body}");
+      debugPrint("Status: ${response.statusCode}");
+      debugPrint("Body: ${response.body}");
       return [];
     } catch (e) {
-      print("Error fetching employees: $e");
+      debugPrint("Error fetching employees: $e");
       return [];
     }
   }
@@ -85,7 +86,7 @@ class AttendanceService {
       );
       if (response.statusCode == 200) {
         final body = json.decode(response.body);
-        print("The getClockedOutEmployees response body: $body");
+        debugPrint("The getClockedOutEmployees response body: $body");
         if (body["success"] == true) {
           return List<Map<String, dynamic>>.from(body["data"]);
         }
@@ -94,7 +95,7 @@ class AttendanceService {
       // print("Body: ${response.body}");
       return [];
     } catch (e) {
-      print("Error fetching employees: $e");
+      debugPrint("Error fetching employees: $e");
       return [];
     }
   }
@@ -103,12 +104,12 @@ class AttendanceService {
   Future<Map<String, dynamic>> clockOut() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
+      debugPrint("Using token: $token");
 
       final url = "$baseUrl/api/attendance/check-out";
       final timestamp = DateTime.now().toLocal().toIso8601String();
-      print("Calling clock-out endpoint: $url");
-      print("Payload: {timestamp: $timestamp}");
+      debugPrint("Calling clock-out endpoint: $url");
+      debugPrint("Payload: {timestamp: $timestamp}");
 
       final response = await http.post(
         Uri.parse(url),
@@ -119,8 +120,8 @@ class AttendanceService {
         body: json.encode({"timestamp": timestamp}),
       );
 
-      print("Clock-out response status: ${response.statusCode}");
-      print("Clock-out response body: ${response.body}");
+      debugPrint("Clock-out response status: ${response.statusCode}");
+      debugPrint("Clock-out response body: ${response.body}");
 
       if (response.statusCode == 200) {
         return json.decode(response.body);
@@ -128,7 +129,7 @@ class AttendanceService {
         throw Exception("Failed: ${response.body}");
       }
     } catch (e) {
-      print("Exception in clockOut(): $e");
+      debugPrint("Exception in clockOut(): $e");
       throw Exception("Error during clock-out: $e");
     }
   }
@@ -137,7 +138,7 @@ class AttendanceService {
   Future<List<Map<String, dynamic>>> getNotClockedInEmployees() async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
+      debugPrint("Using token: $token");
 
       final response = await http.get(
         Uri.parse('$baseUrl/api/settings/not-clocked-in'),
@@ -149,7 +150,7 @@ class AttendanceService {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        print("The getNotClockedInEmployees response body: $data");
+        debugPrint("The getNotClockedInEmployees response body: $data");
         if (data["success"] == true && data["data"] is List) {
           return List<Map<String, dynamic>>.from(data["data"]);
         }
@@ -158,7 +159,7 @@ class AttendanceService {
         throw Exception("Failed: ${response.statusCode}");
       }
     } catch (e) {
-      print("Error fetching not clocked in employees: $e");
+      debugPrint("Error fetching not clocked in employees: $e");
       return [];
     }
   }
@@ -167,7 +168,7 @@ class AttendanceService {
   Future<List<Map<String, dynamic>>> getOfflineEmployees(String period) async {
     try {
       final token = await _storage.read(key: 'jwt_token');
-      print("Using token: $token");
+      debugPrint("Using token: $token");
 
       final response = await http.get(
         Uri.parse(
@@ -181,7 +182,7 @@ class AttendanceService {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        print("The getOfflineEmployees response body: $data");
+        debugPrint("The getOfflineEmployees response body: $data");
         if (data["logs"] is List) {
           return List<Map<String, dynamic>>.from(data["logs"]);
         }
@@ -190,7 +191,7 @@ class AttendanceService {
         throw Exception("Failed: ${response.statusCode}");
       }
     } catch (e) {
-      print("Error fetching Offline employees: $e");
+      debugPrint("Error fetching Offline employees: $e");
       return [];
     }
   }
@@ -209,10 +210,10 @@ class AttendanceService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      print("Get Today Attendance: $data");
+      debugPrint("Get Today Attendance: $data");
       return data;
     } else {
-      print(
+      debugPrint(
         "Failed to fetch today's attendance: ${response.statusCode}, ${response.body}",
       );
       throw Exception(
@@ -236,7 +237,7 @@ class AttendanceService {
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       final records = data['records'] as List<dynamic>;
-      print("Attendance Summary: $records");
+      debugPrint("Attendance Summary: $records");
 
       // Ensure each record is a Map<String, dynamic>
       return records.map((record) => record as Map<String, dynamic>).toList();
@@ -245,7 +246,7 @@ class AttendanceService {
     } else if (response.statusCode == 404) {
       throw Exception("Not Found: No attendance data available");
     } else {
-      print(
+      debugPrint(
         "Failed to fetch attendance summary: ${response.statusCode}, ${response.body}",
       );
       throw Exception(
@@ -271,7 +272,7 @@ class AttendanceService {
 
       if (data['running']) {
         // Active session: return hours and minutes
-        print("Worked Hours: $data");
+        debugPrint("Worked Hours: $data");
         return {
           'running': true,
           'hours': data['hours'],
@@ -280,7 +281,7 @@ class AttendanceService {
         };
       } else if (!data['running']) {
         // No active session
-        print("No active session: $data");
+        debugPrint("No active session: $data");
         return {
           'running': false,
           'lastSession': data['lastSession'],
@@ -292,7 +293,7 @@ class AttendanceService {
     } else if (response.statusCode == 401) {
       throw Exception("Unauthorized: Missing or invalid token");
     } else {
-      print("Failed to fetch worked hours: ${response.body}");
+      debugPrint("Failed to fetch worked hours: ${response.body}");
       throw Exception("There was some trouble fetching worked hours summary");
     }
   }
@@ -311,7 +312,7 @@ class AttendanceService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      print("Hours Worked Response: $data");
+      debugPrint("Hours Worked Response: $data");
       return data['summary'] ?? [];
     } else {
       throw Exception("Failed to fetch hours worked: ${response.statusCode}");

@@ -91,7 +91,7 @@ class EmployeeClockOutScreen extends StatelessWidget {
                           final attendanceService = AttendanceService();
                           try {
                             final result = await attendanceService.clockOut();
-                            print("Result Message: $result");
+                            debugPrint("Result Message: $result");
 
                             if (context.mounted) {
                               showToast(

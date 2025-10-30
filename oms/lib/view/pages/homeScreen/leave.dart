@@ -541,7 +541,7 @@ class LeaveCard extends StatelessWidget {
                               body: SfPdfViewer.network(
                                 attachment!,
                                 onDocumentLoadFailed: (details) {
-                                  print(
+                                  debugPrint(
                                     "PDF load failed: ${details.description}",
                                   );
                                 },

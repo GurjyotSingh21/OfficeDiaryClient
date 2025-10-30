@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/controllers/services/profile_service.dart';
 
@@ -64,7 +65,7 @@ class ProfileSetupBloc extends Bloc<ProfileSetupEvent, ProfileSetupState> {
         final uploadedId = await ProfileService.uploadPhotoId(event.photoId!);
         event.data["photoidurl"] = uploadedId["photoidurl"] ?? "";
       }
-      print("User Profile Data: ${event.data}");
+      debugPrint("User Profile Data: ${event.data}");
       await profileService.completeProfile(event.data);
       emit(ProfileSetupSuccess());
     } catch (e) {

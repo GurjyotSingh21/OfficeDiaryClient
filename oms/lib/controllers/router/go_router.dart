@@ -83,7 +83,7 @@ class AuthNotifier extends ChangeNotifier {
       _isLoggedIn = true;
       // Decode token and set user info
       final decoded = JwtDecoder.decode(_token!);
-      print("Decoded token on init: $decoded");
+      debugPrint("Decoded token on init: $decoded");
       _user = {
         "id": decoded["id"],
         "name": decoded["name"],
@@ -100,9 +100,9 @@ class AuthNotifier extends ChangeNotifier {
         try {
           final profileData = jsonDecode(savedProfile) as Map<String, dynamic>;
           _user = {...?_user, ...profileData};
-          print("Loaded saved profile: $_user");
+          debugPrint("Loaded saved profile: $_user");
         } catch (e) {
-          print("Error loading saved profile: $e");
+          debugPrint("Error loading saved profile: $e");
         }
       }
 
@@ -147,7 +147,7 @@ class AuthNotifier extends ChangeNotifier {
 
     //Decode token and store user info immediately
     final decoded = JwtDecoder.decode(token);
-    print("Decoded token: $decoded");
+    debugPrint("Decoded token: $decoded");
     _user = {
       "id": decoded["id"],
       "name": decoded["name"],
@@ -171,7 +171,7 @@ class AuthNotifier extends ChangeNotifier {
 
     try {
       final profile = await ProfileService.getProfile();
-      print("Fetch profile response: $profile");
+      debugPrint("Fetch profile response: $profile");
 
       // Fix: Ensure flags are updated correctly even if empty strings are returned
       final phoneNumber =
@@ -226,9 +226,9 @@ class AuthNotifier extends ChangeNotifier {
         notifyListeners();
       });
 
-      print("✅ User profile loaded: $_user");
+      debugPrint("✅ User profile loaded: $_user");
     } catch (e) {
-      print("❌ Failed to load profile: $e");
+      debugPrint("❌ Failed to load profile: $e");
     }
   }
 
@@ -296,7 +296,7 @@ class AppGoRouter {
       final isOnLogin = currentPath == AppPath.auth;
       final isOnFirstReset = currentPath == AppPath.firstReset;
       final isOnProfileSetup = currentPath == AppPath.profileSetup;
-      print("Redirect: ${authState.runtimeType}, path: $currentPath");
+      debugPrint("Redirect: ${authState.runtimeType}, path: $currentPath");
       if (authState is AuthInitial) {
         return AppPath.splash;
       }

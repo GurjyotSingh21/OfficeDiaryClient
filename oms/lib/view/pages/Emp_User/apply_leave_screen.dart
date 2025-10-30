@@ -47,8 +47,8 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {
       final user = authState.user;
-      print("The User is $user");
-      print("The User email is ${user?['email']}");
+      debugPrint("The User is $user");
+      debugPrint("The User email is ${user?['email']}");
 
       nameController.text = user?['name'] ?? '';
       _departmentController.text = authState.role;
@@ -119,7 +119,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
         userRole = authState.role;
       }
 
-      print("User ID: $userId, Email: $userEmail, Role: $userRole");
+      debugPrint("User ID: $userId, Email: $userEmail, Role: $userRole");
 
       request.fields.addAll({
         'user_id': userId,
@@ -148,7 +148,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
             contentType: MediaType.parse(mimeType),
           ),
         );
-        print("Attached file: ${file.path}");
+        debugPrint("Attached file: ${file.path}");
       }
 
       var response = await request.send();
@@ -156,7 +156,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
       final responseBody = await response.stream.bytesToString();
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        print('Success Leave response ${response.statusCode}: $responseBody');
+        debugPrint('Success Leave response ${response.statusCode}: $responseBody');
         showToast(
           context,
           "Success",
@@ -165,7 +165,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
         );
         if (mounted) context.pop(true);
       } else {
-        print("Error Response Body: $responseBody");
+        debugPrint("Error Response Body: $responseBody");
         showToast(
           context,
           "Error",

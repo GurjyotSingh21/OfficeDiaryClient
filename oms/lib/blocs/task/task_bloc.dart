@@ -1,6 +1,7 @@
 // lib/blocs/task/task_bloc.dart
 import 'dart:async';
 import 'package:bloc/bloc.dart';
+import 'package:flutter/material.dart';
 import 'package:oms/controllers/services/task_service.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 
@@ -153,11 +154,11 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         hoursWorked: event.hoursWorked,
         imagesWithGPS: event.images ?? [],
       );
-      print("Logs submit message: ${resp["message"]}");
+      debugPrint("Logs submit message: ${resp["message"]}");
       add(FetchTasksEvent());
       emit(TaskActionSuccess(resp["message"] ?? "Log submitted"));
     } catch (e) {
-      print("Failed log submition");
+      debugPrint("Failed log submition");
       add(FetchTasksEvent());
       emit(TaskError("Failed to submit log: $e"));
     }

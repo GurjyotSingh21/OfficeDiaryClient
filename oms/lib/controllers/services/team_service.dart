@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:oms/model/team_model.dart';
@@ -32,7 +33,7 @@ class TeamService {
   ///   "team_leader_id": "user_id" // optional
   /// }
   Future<http.Response> createTeam(Map<String, dynamic> body) async {
-    print("create team recieved");
+    debugPrint("create team recieved");
     final headers = await getHeaders();
 
     final uri = Uri.parse('$baseUrl/admin/employees/teams/create');
@@ -43,8 +44,8 @@ class TeamService {
         body: jsonEncode(body),
       );
 
-      print("Team create status code ${response.statusCode}");
-      print("Team create message ${response.body}");
+      debugPrint("Team create status code ${response.statusCode}");
+      debugPrint("Team create message ${response.body}");
       // ✅ Handle validation or return directly
       final jsonData = jsonDecode(response.body);
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -70,8 +71,8 @@ class TeamService {
     try {
       final response = await http.get(uri, headers: headers);
       final data = jsonDecode(response.body);
-      print("Teams Status: ${response.statusCode}");
-      print("Teams Message: ${response.body}");
+      debugPrint("Teams Status: ${response.statusCode}");
+      debugPrint("Teams Message: ${response.body}");
 
       if (data['success'] == true && data['teams'] != null) {
         final List<dynamic> teamsJson = data['teams'];
@@ -105,9 +106,9 @@ class TeamService {
         body: jsonEncode(memberData),
       );
 
-      print("Status Code: ${response.statusCode}");
+      debugPrint("Status Code: ${response.statusCode}");
       final responseBody = jsonDecode(response.body);
-      print(response.body);
+      debugPrint(response.body);
       if (response.statusCode == 200 || response.statusCode == 201) {
         return responseBody as Map<String, dynamic>;
       } else {
@@ -116,7 +117,7 @@ class TeamService {
         );
       }
     } catch (e) {
-      print("Error adding member: $e");
+      debugPrint("Error adding member: $e");
       rethrow;
     }
   }
@@ -141,9 +142,9 @@ class TeamService {
         body: jsonEncode(roleData),
       );
 
-      print("Status Code: ${response.statusCode}");
+      debugPrint("Status Code: ${response.statusCode}");
       final responseBody = jsonDecode(response.body);
-      print(response.body);
+      debugPrint(response.body);
       if (response.statusCode == 200 || response.statusCode == 201) {
         return responseBody as Map<String, dynamic>;
       } else {
@@ -152,7 +153,7 @@ class TeamService {
         );
       }
     } catch (e) {
-      print("Error assigning role: $e");
+      debugPrint("Error assigning role: $e");
       rethrow;
     }
   }
@@ -216,9 +217,9 @@ class TeamService {
         body: jsonEncode(blockData),
       );
 
-      print("Status Code: ${response.statusCode}");
+      debugPrint("Status Code: ${response.statusCode}");
       final responseBody = jsonDecode(response.body);
-      print(response.body);
+      debugPrint(response.body);
       if (response.statusCode == 200 || response.statusCode == 201) {
         return responseBody as Map<String, dynamic>;
       } else {
@@ -227,7 +228,7 @@ class TeamService {
         );
       }
     } catch (e) {
-      print("Error assigning role: $e");
+      debugPrint("Error assigning role: $e");
       rethrow;
     }
   }
