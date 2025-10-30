@@ -138,11 +138,6 @@ class SkeletonEmployeeGraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final base = isDark ? Colors.grey[800]! : Colors.grey[300]!;
-    final highlight = isDark ? Colors.grey[700]! : Colors.grey[100]!;
-
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),

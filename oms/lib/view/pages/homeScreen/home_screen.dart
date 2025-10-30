@@ -276,11 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 },
                               ),
                               const SizedBox(height: 16),
-
-                              if (isLoading)
-                                const SkeletonEmployeeGraph()
-                              else
-                                const EmployeeGraph(),
+                              EmployeeGraph(),
                               const SizedBox(height: 16),
                               HoursWorkedCard(),
                             ],
