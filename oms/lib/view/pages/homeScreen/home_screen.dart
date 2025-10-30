@@ -406,37 +406,32 @@ class _SkeletonStatusCard extends StatelessWidget {
             const SizedBox(height: 12),
 
             // Avatars: Show 3 + "+N" to prevent overflow
-            Row(
-              children: [
-                ...List.generate(
-                  3,
-                  (_) => Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: const CircleAvatar(
-                      radius: 18,
-                      backgroundColor: Colors.white,
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ...List.generate(
+                    3,
+                    (_) => Padding(
+                      padding: const EdgeInsets.only(right: 8.0),
+                      child: const CircleAvatar(
+                        radius: 18,
+                        backgroundColor: Colors.white,
+                      ),
                     ),
                   ),
-                ),
-                // +N placeholder
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.7),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    '+2',
-                    style: const TextStyle(
-                      color: Colors.black54,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(18),
                     ),
+                    alignment: Alignment.center,
+                    child: const Text('+N'),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
