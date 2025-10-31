@@ -31,7 +31,7 @@ import 'package:oms/themes/theme.dart';
 
 void main() async {
   if (kReleaseMode) {
-    debugPrint = (String? message, {int? wrapWidth}) => null;
+    debugPrint = (String? message, {int? wrapWidth}) {};
   }
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);

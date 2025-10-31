@@ -5,6 +5,7 @@ import 'package:oms/blocs/employee/employee_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:oms/view/widgets/skeleton/employee_skeleton_item.dart';
 import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -134,7 +135,10 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         },
         builder: (context, state) {
           if (state is EmployeeLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return ListView.builder(
+              itemCount: 8,
+              itemBuilder: (_, _) => const EmployeeSkeletonItem(),
+            );
           } else if (state is EmployeeLoaded) {
             var employees = state.employees;
 

@@ -14,7 +14,7 @@ import 'package:oms/view/widgets/status_card.dart';
 import 'package:oms/themes/theme.dart';
 import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
-import 'package:oms/view/widgets/home_skeleton.dart';
+import 'package:oms/view/widgets/skeleton/home_skeleton.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
