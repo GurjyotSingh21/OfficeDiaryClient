@@ -252,6 +252,8 @@ class _SkeletonHoursWorkedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final baseColor = isDark ? Colors.grey[800]! : Colors.grey[300]!;
+    final highlightColor = isDark ? Colors.grey[700]! : Colors.grey[100]!;
 
     return Container(
       padding: const EdgeInsets.all(16.0),
@@ -263,23 +265,39 @@ class _SkeletonHoursWorkedCard extends StatelessWidget {
       clipBehavior: Clip.hardEdge,
       child: Column(
         children: [
+          // Header: Title + Value
           Shimmer.fromColors(
-            baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
-            highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+            baseColor: baseColor,
+            highlightColor: highlightColor,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(width: 120, height: 24, color: Colors.white),
-                Container(width: 80, height: 36, color: Colors.white),
+                Container(
+                  width: 120,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4.0),
+                  ),
+                ),
+                Container(
+                  width: 80,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4.0),
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 20),
+          // 5 Rows: Label + Progress Bar + Value
           ...List.generate(
             5,
             (_) => Shimmer.fromColors(
-              baseColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
-              highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+              baseColor: baseColor,
+              highlightColor: highlightColor,
               child: _buildRow(),
             ),
           ),
@@ -294,8 +312,17 @@ class _SkeletonHoursWorkedCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(width: 150, height: 18, color: Colors.white),
+          // Row title
+          Container(
+            width: 150,
+            height: 18,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4.0),
+            ),
+          ),
           const SizedBox(height: 8),
+          // Progress bar + value
           Row(
             children: [
               Expanded(
@@ -303,12 +330,19 @@ class _SkeletonHoursWorkedCard extends StatelessWidget {
                   height: 8,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(4.0),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
-              Container(width: 50, height: 18, color: Colors.white),
+              Container(
+                width: 50,
+                height: 18,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
+              ),
             ],
           ),
         ],
