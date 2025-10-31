@@ -6,6 +6,7 @@ import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/task/task_bloc.dart';
 import 'package:oms/blocs/employee_name_cache/employee_name_cache_bloc.dart';
 import 'package:oms/controllers/router/router.dart';
+import 'package:oms/view/widgets/skeleton/task_skeleton.dart';
 import 'package:oms/view/widgets/task_status_card.dart';
 import 'package:oms/view/widgets/task_item_card.dart';
 import 'package:oms/view/widgets/submit_daily_log_dialog.dart';
@@ -246,6 +247,7 @@ class _TaskScreenState extends State<TaskScreen> {
               tooltip: 'Create Task',
               child: const Icon(Icons.add, color: Colors.white),
             ),
+      // body: const TaskScreenSkeleton()
       body: BlocConsumer<TaskBloc, TaskState>(
         listener: (context, state) {
           if (state is TaskActionSuccess) {
@@ -266,7 +268,7 @@ class _TaskScreenState extends State<TaskScreen> {
         },
         builder: (context, state) {
           if (state is TaskLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const TaskScreenSkeleton();
           }
 
           Map<String, List<Map<String, dynamic>>> groupedTasks = tasks;
