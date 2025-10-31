@@ -10,36 +10,49 @@ enum MemberRole {
   developer,
   uiuxDesigner,
   intern,
+  manager,
 }
 
 enum MemberStatus { active, blocked }
 
 class TeamMember extends Equatable {
   final String id;
+  final String teamId;
+  final String userId;
   final String name;
-  final String email;
+  final String profilePic;
+  final DateTime addedAt;
   final MemberRole role;
   final MemberStatus status;
 
   const TeamMember({
     required this.id,
+    required this.teamId,
+    required this.userId,
     required this.name,
-    required this.email,
+    required this.profilePic,
+    required this.addedAt,
     required this.role,
     required this.status,
   });
 
   TeamMember copyWith({
     String? id,
+    String? teamId,
+    String? userId,
     String? name,
-    String? email,
+    String? profilePic,
+    DateTime? addedAt,
     MemberRole? role,
     MemberStatus? status,
   }) {
     return TeamMember(
       id: id ?? this.id,
+      teamId: teamId ?? this.teamId,
+      userId: userId ?? this.userId,
       name: name ?? this.name,
-      email: email ?? this.email,
+      profilePic: profilePic ?? this.profilePic,
+      addedAt: addedAt ?? this.addedAt,
       role: role ?? this.role,
       status: status ?? this.status,
     );
@@ -48,8 +61,13 @@ class TeamMember extends Equatable {
   factory TeamMember.fromJson(Map<String, dynamic> json) {
     return TeamMember(
       id: json['id']?.toString() ?? '',
-      name: json['name'] ?? '',
-      email: json['email'] ?? '',
+      teamId: json['team_id']?.toString() ?? '',
+      userId: json['user_id']?.toString() ?? '',
+      name: json['user_name'] ?? '',
+      profilePic: json['profile_pic'] ?? '',
+      addedAt:
+          DateTime.tryParse(json['added_at'] ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       role: _roleFromString(json['role']),
       status: _statusFromString(json['status']),
     );
@@ -58,8 +76,11 @@ class TeamMember extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'name': name,
-      'email': email,
+      'team_id': teamId,
+      'user_id': userId,
+      'user_name': name,
+      'profile_pic': profilePic,
+      'added_at': addedAt.toIso8601String(),
       'role': role.name,
       'status': status.name,
     };
@@ -69,16 +90,22 @@ class TeamMember extends Equatable {
     switch (role?.toLowerCase()) {
       case 'admin':
         return MemberRole.admin;
-      case 'generalManager':
+      case 'ceo':
+        return MemberRole.ceo;
+      case 'general manager':
         return MemberRole.generalManager;
-      case 'productManager':
+      case 'product manager':
         return MemberRole.productManager;
       case 'hr':
         return MemberRole.hr;
+      case 'team leader':
+        return MemberRole.teamLeader;
       case 'developer':
         return MemberRole.developer;
-      case 'uiuxDesigner':
+      case 'uiux designer':
         return MemberRole.uiuxDesigner;
+      case 'manager':
+        return MemberRole.manager;
       default:
         return MemberRole.intern;
     }
@@ -91,7 +118,16 @@ class TeamMember extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, email, role, status];
+  List<Object?> get props => [
+    id,
+    teamId,
+    userId,
+    name,
+    profilePic,
+    addedAt,
+    role,
+    status,
+  ];
 }
 
 class TeamModel extends Equatable {
@@ -155,10 +191,10 @@ class TeamModel extends Equatable {
       id: json['id']?.toString() ?? '',
       name: json['name'] ?? '',
       description: json['description'] ?? '',
-      createdBy: json['createdBy'] ?? '',
-      leader: json['leader'] ?? '',
+      createdBy: json['created_by'] ?? '',
+      leader: json['team_leader_name'] ?? '',
       isActive: json['isActive'] == true,
-      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
+      createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
       members: (json['members'] as List<dynamic>? ?? [])
           .map((m) => TeamMember.fromJson(m))
           .toList(),
@@ -170,10 +206,10 @@ class TeamModel extends Equatable {
       'id': id,
       'name': name,
       'description': description,
-      'createdBy': createdBy,
+      'created_by': createdBy,
       'leader': leader,
       'isActive': isActive,
-      'createdAt': createdAt.toIso8601String(),
+      'created_at': createdAt.toIso8601String(),
       'members': members.map((m) => m.toJson()).toList(),
     };
   }

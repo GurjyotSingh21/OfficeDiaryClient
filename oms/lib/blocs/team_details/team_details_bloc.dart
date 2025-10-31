@@ -1,7 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/controllers/services/team_service.dart';
-import 'team_details_event.dart';
-import 'team_details_state.dart';
+import 'package:equatable/equatable.dart';
+import 'package:oms/model/team_model.dart';
+
+part 'team_details_event.dart';
+part 'team_details_state.dart';
 
 class TeamDetailsBloc extends Bloc<TeamDetailsEvent, TeamDetailsState> {
   final TeamService _teamService;
@@ -49,13 +52,15 @@ class TeamDetailsBloc extends Bloc<TeamDetailsEvent, TeamDetailsState> {
     }
   }
 
-  // ❌ Remove member from team
   Future<void> _onRemoveMemberFromTeam(
     RemoveMemberFromTeam event,
     Emitter<TeamDetailsState> emit,
   ) async {
     try {
-      await _teamService.removeMember(event.teamId, event.memberData);
+      await _teamService.removeMember(
+        event.teamId,
+        event.member,
+      ); // ✅ Convert to Map
       final allTeams = await _teamService.fetchAllTeams();
       final team = allTeams.firstWhere((t) => t.id == event.teamId);
       final members = await _teamService.fetchTeamMembers(event.teamId);
@@ -65,13 +70,15 @@ class TeamDetailsBloc extends Bloc<TeamDetailsEvent, TeamDetailsState> {
     }
   }
 
-  // 🚫 Block a team member
   Future<void> _onBlockTeamMember(
     BlockTeamMember event,
     Emitter<TeamDetailsState> emit,
   ) async {
     try {
-      await _teamService.blockMember(event.teamId, event.blockData);
+      await _teamService.blockMember(
+        event.teamId,
+        event.member,
+      ); // ✅ Convert to Map
       final allTeams = await _teamService.fetchAllTeams();
       final team = allTeams.firstWhere((t) => t.id == event.teamId);
       final members = await _teamService.fetchTeamMembers(event.teamId);

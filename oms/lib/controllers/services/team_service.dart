@@ -164,26 +164,22 @@ class TeamService {
 
   Future<Map<String, dynamic>> removeMember(
     String teamId,
-    Map<String, dynamic> memberData,
+    TeamMember member,
   ) async {
     try {
       final headers = await getHeaders();
-
       final response = await http.delete(
         Uri.parse(
-          "$baseUrl/admin/employees/teams/$teamId/remove-member?member_id=${memberData['member_id']}",
+          "$baseUrl/admin/employees/teams/$teamId/remove-member?member_id=${member.id}",
         ),
         headers: headers,
       );
 
       if (response.statusCode == 200) {
-        // ✅ Success case
         return jsonDecode(response.body);
       } else if (response.statusCode == 404) {
-        // ❌ member not found
         return {"success": false, "message": "Member not found"};
       } else {
-        // 🚨 Other errors
         return {
           "success": false,
           "message": "Failed to remove member (code: ${response.statusCode})",
@@ -202,23 +198,24 @@ class TeamService {
 
   Future<Map<String, dynamic>> blockMember(
     String teamId,
-    Map<String, dynamic> blockData,
+    TeamMember member,
   ) async {
     final headers = await getHeaders();
-
     final uri = Uri.parse(
       '$baseUrl/admin/employees/teams/$teamId/block-member',
     );
+
     try {
       final response = await http.patch(
         uri,
         headers: headers,
-        body: jsonEncode(blockData),
+        body: jsonEncode({'member_id': member.id}),
       );
 
       print("Status Code: ${response.statusCode}");
       final responseBody = jsonDecode(response.body);
       print(response.body);
+
       if (response.statusCode == 200 || response.statusCode == 201) {
         return responseBody as Map<String, dynamic>;
       } else {
@@ -227,7 +224,7 @@ class TeamService {
         );
       }
     } catch (e) {
-      print("Error assigning role: $e");
+      print("Error blocking member: $e");
       rethrow;
     }
   }
@@ -238,7 +235,7 @@ class TeamService {
   /// Example usage:
   /// final members = await teamService.fetchTeamMembers('123');
 
-  Future<List<Map<String, dynamic>>> fetchTeamMembers(String teamId) async {
+  Future<List<TeamMember>> fetchTeamMembers(String teamId) async {
     final headers = await getHeaders();
     final uri = Uri.parse("$baseUrl/admin/employees/teams/$teamId/members");
 
@@ -246,19 +243,22 @@ class TeamService {
       final response = await http.get(uri, headers: headers);
       final responseBody = jsonDecode(response.body);
 
-      // print("My Team Status Code: ${response.statusCode}");
-      // print("My Team Response Body: $responseBody");
+      print("My Team Details Status Code: ${response.statusCode}");
+      print("My Team Details Response Body: $responseBody");
 
-      if (response.statusCode == 200 && responseBody is List) {
-        return List<Map<String, dynamic>>.from(responseBody);
+      if (response.statusCode == 200 &&
+          responseBody is Map &&
+          responseBody['success'] == true &&
+          responseBody['members'] is List) {
+        final membersJson = responseBody['members'] as List;
+        return membersJson.map((json) => TeamMember.fromJson(json)).toList();
       } else {
         throw Exception(
           "Failed to fetch team members: ${responseBody["message"] ?? "Unknown error"}",
         );
       }
     } catch (e) {
-      // print("Error fetching team members: $e");
-      rethrow;
+      throw Exception("Error fetching team members: $e");
     }
   }
 }
