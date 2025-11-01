@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:oms/blocs/attendance/attendance_bloc.dart';
+import 'package:oms/view/widgets/skeleton/employee_list_skeleton.dart';
 
 class ClockInPage extends StatefulWidget {
   const ClockInPage({super.key});
@@ -93,7 +94,7 @@ class _ClockInPageState extends State<ClockInPage> {
             child: BlocBuilder<AttendanceBloc, AttendanceState>(
               builder: (context, state) {
                 if (state is AttendanceLoading) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const EmployeeListSkeleton();
                 } else if (state is AttendanceError) {
                   return Center(child: Text("Error: ${state.message}"));
                 } else if (state is ClockedInLoaded) {
@@ -223,8 +224,7 @@ class _ClockInPageState extends State<ClockInPage> {
                     ),
                   );
                 }
-
-                return const SizedBox();
+                return const EmployeeListSkeleton();
               },
             ),
           ),
