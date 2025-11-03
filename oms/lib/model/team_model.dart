@@ -136,6 +136,7 @@ class TeamModel extends Equatable {
   final String description;
   final String createdBy;
   final String leader;
+  final String memberCount;
   final bool isActive;
   final DateTime createdAt;
   final List<TeamMember> members;
@@ -146,6 +147,7 @@ class TeamModel extends Equatable {
     required this.description,
     required this.createdBy,
     required this.leader,
+    required this.memberCount,
     required this.isActive,
     required this.createdAt,
     required this.members,
@@ -158,6 +160,7 @@ class TeamModel extends Equatable {
       description: '',
       createdBy: '',
       leader: '',
+      memberCount: '',
       isActive: false,
       createdAt: DateTime.now(),
       members: const [],
@@ -170,6 +173,7 @@ class TeamModel extends Equatable {
     String? description,
     String? createdBy,
     String? leader,
+    String? memberCount,
     bool? isActive,
     DateTime? createdAt,
     List<TeamMember>? members,
@@ -180,6 +184,7 @@ class TeamModel extends Equatable {
       description: description ?? this.description,
       createdBy: createdBy ?? this.createdBy,
       leader: leader ?? this.leader,
+      memberCount: memberCount ?? this.memberCount,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       members: members ?? this.members,
@@ -191,8 +196,9 @@ class TeamModel extends Equatable {
       id: json['id']?.toString() ?? '',
       name: json['name'] ?? '',
       description: json['description'] ?? '',
-      createdBy: json['created_by'] ?? '',
+      createdBy: json['created_by_name'] ?? '',
       leader: json['team_leader_name'] ?? '',
+      memberCount: json['member_count'] ?? '',
       isActive: json['isActive'] == true,
       createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
       members: (json['members'] as List<dynamic>? ?? [])
@@ -208,6 +214,7 @@ class TeamModel extends Equatable {
       'description': description,
       'created_by': createdBy,
       'leader': leader,
+      'memberCount': memberCount,
       'isActive': isActive,
       'created_at': createdAt.toIso8601String(),
       'members': members.map((m) => m.toJson()).toList(),
@@ -221,6 +228,7 @@ class TeamModel extends Equatable {
     description,
     createdBy,
     leader,
+    memberCount,
     isActive,
     createdAt,
     members,

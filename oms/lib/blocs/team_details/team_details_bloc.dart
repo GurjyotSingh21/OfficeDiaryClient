@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/controllers/services/team_service.dart';
 import 'package:equatable/equatable.dart';
 import 'package:oms/model/team_model.dart';
+import 'package:oms/model/employee_model.dart';
+import 'package:oms/controllers/services/employee_list_service.dart';
 
 part 'team_details_event.dart';
 part 'team_details_state.dart';
@@ -29,8 +31,10 @@ class TeamDetailsBloc extends Bloc<TeamDetailsEvent, TeamDetailsState> {
 
       // Fetch team members
       final members = await _teamService.fetchTeamMembers(event.teamId);
-
-      emit(TeamDetailsLoaded(team: team, members: members));
+      final employees = await EmployeeListService().fetchEmployees();
+      emit(
+        TeamDetailsLoaded(team: team, members: members, employees: employees),
+      );
     } catch (e) {
       emit(TeamDetailsError('Failed to load team details: $e'));
     }
@@ -42,11 +46,21 @@ class TeamDetailsBloc extends Bloc<TeamDetailsEvent, TeamDetailsState> {
     Emitter<TeamDetailsState> emit,
   ) async {
     try {
-      await _teamService.addMember(event.teamId, event.memberData);
+      await _teamService.addMember(event.teamId, event.userId);
       final allTeams = await _teamService.fetchAllTeams();
       final team = allTeams.firstWhere((t) => t.id == event.teamId);
       final members = await _teamService.fetchTeamMembers(event.teamId);
-      emit(TeamDetailsLoaded(team: team, members: members));
+      final employees = await EmployeeListService().fetchEmployees();
+      emit(
+        TeamDetailsLoaded(team: team, members: members, employees: employees),
+      );
+      emit(
+        TeamDetailsMemberAdded(
+          team: team,
+          members: members,
+          employees: employees,
+        ),
+      );
     } catch (e) {
       emit(TeamDetailsError('Failed to add member: $e'));
     }
@@ -64,7 +78,10 @@ class TeamDetailsBloc extends Bloc<TeamDetailsEvent, TeamDetailsState> {
       final allTeams = await _teamService.fetchAllTeams();
       final team = allTeams.firstWhere((t) => t.id == event.teamId);
       final members = await _teamService.fetchTeamMembers(event.teamId);
-      emit(TeamDetailsLoaded(team: team, members: members));
+      final employees = await EmployeeListService().fetchEmployees();
+      emit(
+        TeamDetailsLoaded(team: team, members: members, employees: employees),
+      );
     } catch (e) {
       emit(TeamDetailsError('Failed to remove member: $e'));
     }
@@ -82,7 +99,10 @@ class TeamDetailsBloc extends Bloc<TeamDetailsEvent, TeamDetailsState> {
       final allTeams = await _teamService.fetchAllTeams();
       final team = allTeams.firstWhere((t) => t.id == event.teamId);
       final members = await _teamService.fetchTeamMembers(event.teamId);
-      emit(TeamDetailsLoaded(team: team, members: members));
+      final employees = await EmployeeListService().fetchEmployees();
+      emit(
+        TeamDetailsLoaded(team: team, members: members, employees: employees),
+      );
     } catch (e) {
       emit(TeamDetailsError('Failed to block member: $e'));
     }

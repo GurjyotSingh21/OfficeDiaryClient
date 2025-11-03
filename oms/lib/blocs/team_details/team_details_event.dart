@@ -61,11 +61,12 @@ class FetchTeamDetails extends TeamDetailsEvent {
 
 class AddMemberToTeam extends TeamDetailsEvent {
   final String teamId;
-  final Map<String, dynamic> memberData;
-  const AddMemberToTeam(this.teamId, this.memberData);
+  final String userId;
+
+  const AddMemberToTeam(this.teamId, this.userId);
 
   @override
-  List<Object?> get props => [teamId, memberData];
+  List<Object?> get props => [teamId, userId];
 }
 
 class RemoveMemberFromTeam extends TeamDetailsEvent {
