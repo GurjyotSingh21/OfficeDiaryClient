@@ -6,7 +6,7 @@ import 'package:oms/model/employee_model.dart';
 class EmployeeListService {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   static const String baseUrl =
-      'https://omsshopcarddserver-production-934b.up.railway.app';
+      'https://omsshopcarddserver-production-3962.up.railway.app';
 
   // Fetch all employees
   Future<List<Employee>> fetchEmployees() async {

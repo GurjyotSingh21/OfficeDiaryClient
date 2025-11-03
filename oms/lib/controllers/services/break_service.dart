@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class BreakService {
   static const String baseUrl =
-      'https://omsshopcarddserver-production-934b.up.railway.app';
+      'https://omsshopcarddserver-production-3962.up.railway.app';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 

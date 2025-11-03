@@ -10,7 +10,7 @@ class ProfileService {
   final AuthBloc authBloc;
   ProfileService({required this.authBloc});
   static const String baseUrl =
-      'https://omsshopcarddserver-production-934b.up.railway.app';
+      'https://omsshopcarddserver-production-3962.up.railway.app';
 
   // 🔑 Common headers with Bearer token
   static Future<Map<String, String>> _getHeaders({

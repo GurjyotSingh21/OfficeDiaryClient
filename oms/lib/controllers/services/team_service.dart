@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TeamService {
   static const String baseUrl =
-      'https://omsshopcarddserver-production-934b.up.railway.app/api';
+      'https://omsshopcarddserver-production-3962.up.railway.app/api';
 
   //Common headers with Bearer token
   static Future<Map<String, String>> getHeaders({
@@ -91,28 +91,25 @@ class TeamService {
   /// Example usage:
   /// await teamService.addMember('123', {'member_id': '456'});
 
-  Future<Map<String, dynamic>> addMember(
-    String teamId,
-    Map<String, dynamic> memberData,
-  ) async {
+  Future<Map<String, dynamic>> addMember(String teamId, String userId) async {
     final headers = await getHeaders();
 
     final uri = Uri.parse('$baseUrl/admin/employees/teams/$teamId/add-member');
+    final body = jsonEncode({'user_id': userId}); // ✅ Only user_id required
+
     try {
-      final response = await http.post(
-        uri,
-        headers: headers,
-        body: jsonEncode(memberData),
-      );
+      final response = await http.post(uri, headers: headers, body: body);
 
       print("Status Code: ${response.statusCode}");
       final responseBody = jsonDecode(response.body);
-      print(response.body);
+      print(responseBody);
+
       if (response.statusCode == 200 || response.statusCode == 201) {
-        return responseBody as Map<String, dynamic>;
+        return responseBody
+            as Map<String, dynamic>; // ✅ Contains success, message, member
       } else {
         throw Exception(
-          "Failed to create task: ${responseBody['message'] ?? 'Unknown error'}",
+          "Failed to add member: ${responseBody['message'] ?? 'Unknown error'}",
         );
       }
     } catch (e) {
@@ -174,8 +171,9 @@ class TeamService {
         ),
         headers: headers,
       );
-
+      print("Remove Employee Status Code: ${response.statusCode}");
       if (response.statusCode == 200) {
+        print("remove worked");
         return jsonDecode(response.body);
       } else if (response.statusCode == 404) {
         return {"success": false, "message": "Member not found"};

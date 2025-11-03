@@ -7,7 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TaskService {
   static const String baseUrl =
-      'https://omsshopcarddserver-production-934b.up.railway.app';
+      'https://omsshopcarddserver-production-3962.up.railway.app';
 
   //Common headers with Bearer token
   static Future<Map<String, String>> getHeaders({

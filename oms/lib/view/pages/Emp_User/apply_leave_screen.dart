@@ -99,7 +99,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     });
 
     const String baseUrl =
-        'https://omsshopcarddserver-production-934b.up.railway.app';
+        'https://omsshopcarddserver-production-3962.up.railway.app';
     final FlutterSecureStorage storage = const FlutterSecureStorage();
     var uri = Uri.parse("$baseUrl/api/leaves/apply");
 
