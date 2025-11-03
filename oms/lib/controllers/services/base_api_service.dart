@@ -12,7 +12,7 @@ class ApiException implements Exception {
 
 class BaseApiService {
   static const String baseUrl =
-      'https://omsshopcarddserver-production-934b.up.railway.app';
+      'https://omsshopcarddserver-production-3962.up.railway.app';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 

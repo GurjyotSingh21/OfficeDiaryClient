@@ -225,6 +225,8 @@ import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/team_creation/team_creation_bloc.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:oms/model/employee_model.dart';
+import 'package:toastification/toastification.dart';
+import 'package:oms/view/widgets/toast.dart';
 
 class TeamCreationScreen extends StatefulWidget {
   const TeamCreationScreen({super.key});
@@ -288,13 +290,19 @@ class _TeamCreationScreenState extends State<TeamCreationScreen> {
     return BlocListener<TeamCreationBloc, TeamCreationState>(
       listener: (context, state) {
         if (state is TeamCreationSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Team created successfully")),
+          showToast(
+            context,
+            "Team created successfully",
+            "",
+            ToastificationType.success,
           );
           context.pop(true);
         } else if (state is TeamCreationError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Failed to create team")),
+          showToast(
+            context,
+            "Failed to create team",
+            "",
+            ToastificationType.error,
           );
           context.pop(true);
         }

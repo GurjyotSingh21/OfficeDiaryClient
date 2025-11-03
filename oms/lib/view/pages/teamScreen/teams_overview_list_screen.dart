@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/teams_overview_list/teams_overview_list_bloc.dart';
 import 'package:oms/blocs/teams_overview_list/teams_overview_list_event.dart';
 import 'package:oms/blocs/teams_overview_list/teams_overview_list_state.dart';
@@ -26,6 +27,7 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final role = context.watch<AuthBloc>().userRole;
 
     return Scaffold(
       appBar: AppBar(
@@ -105,17 +107,24 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          final created = await context.pushNamed(AppPath.createTeam);
-          if (created == true) {
-            context.read<TeamsOverviewListBloc>().add(
-              RefreshTeamsOverviewList(),
-            );
-          }
-        },
-        child: const Icon(Icons.add),
-      ),
+
+      floatingActionButton:
+          (role == 'admin' ||
+              role == 'ceo' ||
+              role == 'product manager' ||
+              role == 'general manager')
+          ? FloatingActionButton(
+              onPressed: () async {
+                final created = await context.pushNamed(AppPath.createTeam);
+                if (created == true) {
+                  context.read<TeamsOverviewListBloc>().add(
+                    RefreshTeamsOverviewList(),
+                  );
+                }
+              },
+              child: const Icon(Icons.add),
+            )
+          : null,
     );
   }
 
@@ -177,7 +186,7 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Chip(
-                    label: Text("${team.members.length} Members"),
+                    label: Text("${team.memberCount ?? '0'} Members"),
                     backgroundColor: Colors.blue.shade50,
                     labelStyle: const TextStyle(color: Colors.blue),
                     visualDensity: VisualDensity.compact,
@@ -224,7 +233,7 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              "Tap the + button to create your first team.",
+              "Tap the '+'  button to create your first team.",
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: Colors.grey[600],
               ),
