@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'dart:convert';
@@ -62,8 +63,8 @@ class TaskService {
       final response = await http.get(uri, headers: headers);
       final responseBody = jsonDecode(response.body);
 
-      print("My Task Status Code: ${response.statusCode}");
-      print("My Task Response Body: $responseBody");
+      debugPrint("My Task Status Code: ${response.statusCode}");
+      debugPrint("My Task Response Body: $responseBody");
 
       if (response.statusCode == 200 && responseBody["success"] == true) {
         return responseBody["data"] as Map<String, dynamic>;
@@ -73,7 +74,7 @@ class TaskService {
         );
       }
     } catch (e) {
-      print("Error fetching tasks: $e");
+      debugPrint("Error fetching tasks: $e");
       rethrow;
     }
   }
@@ -85,7 +86,7 @@ class TaskService {
       Uri.parse("$baseUrl/api/tasks/all"),
       headers: headers,
     );
-    print("All Task ${response.body}");
+    debugPrint("All Task ${response.body}");
     return jsonDecode(response.body);
   }
 
@@ -144,8 +145,8 @@ class TaskService {
     final response = await request.send();
     final responseBody = await response.stream.bytesToString();
 
-    print("Log Image UPLOAD RESPONSE: ${response.statusCode}");
-    print("Log Image UPLOAD MESSAGE: $responseBody");
+    debugPrint("Log Image UPLOAD RESPONSE: ${response.statusCode}");
+    debugPrint("Log Image UPLOAD MESSAGE: $responseBody");
 
     if (response.statusCode == 200) {
       final data = jsonDecode(responseBody);
@@ -185,8 +186,8 @@ class TaskService {
       headers: {...headers, "Content-Type": "application/json"},
       body: jsonEncode(body),
     );
-    print("Log Submit Response Status Code: ${response.statusCode}");
-    print("Log Submit Response Body: ${response.body}");
+    debugPrint("Log Submit Response Status Code: ${response.statusCode}");
+    debugPrint("Log Submit Response Body: ${response.body}");
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
@@ -218,7 +219,7 @@ class TaskService {
       },
     );
 
-    print('Log response: ${response.body}');
+    debugPrint('Log response: ${response.body}');
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);

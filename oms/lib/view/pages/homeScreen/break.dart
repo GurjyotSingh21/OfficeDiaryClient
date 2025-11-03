@@ -1,7 +1,9 @@
+// <DOCUMENT filename="break.dart">
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:oms/blocs/break/break_bloc.dart';
+import 'package:oms/view/widgets/skeleton/employee_list_skeleton.dart';
 
 class BreakPage extends StatefulWidget {
   const BreakPage({super.key});
@@ -98,18 +100,19 @@ class _BreakPageState extends State<BreakPage> {
               ),
             ),
           ),
-          // BlocBuilder
           Expanded(
             child: BlocBuilder<BreakBloc, BreakState>(
               builder: (context, state) {
                 if (state is BreakLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (state is BreakError) {
+                  return const EmployeeListSkeleton();
+                }
+                if (state is BreakError) {
                   return Center(child: Text("Error: ${state.message}"));
-                } else if (state is BreakLoaded) {
+                }
+                if (state is BreakLoaded) {
                   List<Map<String, dynamic>> breaks = state.breaks;
 
-                  // Filter by search query
+                  // Search Filter
                   final query = _searchController.text.toLowerCase();
                   breaks = breaks.where((b) {
                     final name = b["name"].toString().toLowerCase();
@@ -117,7 +120,7 @@ class _BreakPageState extends State<BreakPage> {
                     return name.contains(query) || role.contains(query);
                   }).toList();
 
-                  // Sort
+                  // Sort by name
                   breaks.sort((a, b) {
                     final nameA = a["name"].toString().toLowerCase();
                     final nameB = b["name"].toString().toLowerCase();
@@ -140,10 +143,9 @@ class _BreakPageState extends State<BreakPage> {
                       itemBuilder: (context, index) {
                         final employee = breaks[index];
 
-                        // Safely parse totalbreakminutes
+                        // Parse total break minutes
                         final totalMinutesRaw = employee["totalbreakminutes"];
                         double totalMinutes = 0;
-
                         if (totalMinutesRaw is num) {
                           totalMinutes = totalMinutesRaw.toDouble();
                         } else if (totalMinutesRaw is String) {
@@ -218,8 +220,7 @@ class _BreakPageState extends State<BreakPage> {
                     ),
                   );
                 }
-
-                return const SizedBox();
+                return const EmployeeListSkeleton();
               },
             ),
           ),
@@ -228,3 +229,4 @@ class _BreakPageState extends State<BreakPage> {
     );
   }
 }
+// </DOCUMENT>

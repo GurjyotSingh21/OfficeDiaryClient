@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/view/widgets/threeBar_loading.dart';
-import 'package:oms/controllers/services/attendance_service.dart';
 import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
 
 class EmployeeAttendanceScreen extends StatefulWidget {
@@ -114,17 +113,17 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                             width: double.infinity,
                             child: ElevatedButton(
                               onPressed: () {
-                                print("ClockOut button tapped");
+                                debugPrint("ClockOut button tapped");
                                 try {
                                   // Use the parent context — not innerContext
                                   parentContext
                                       .read<AttendanceDetailBloc>()
                                       .add(ClockOutRequested());
-                                  print(
+                                  debugPrint(
                                     "Success dispatching ClockOutRequested",
                                   );
                                 } catch (e) {
-                                  print(
+                                  debugPrint(
                                     "Error dispatching ClockOutRequested: $e",
                                   );
                                 }

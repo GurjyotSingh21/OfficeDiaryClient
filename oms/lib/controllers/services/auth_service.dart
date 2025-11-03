@@ -1,8 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/controllers/router/go_router.dart';
 
 class AuthService {
   static const String baseUrl =
@@ -14,7 +14,7 @@ class AuthService {
   AuthService({required this.authBloc});
 
   Future<String?> login(String email, String password) async {
-    print('Attempting login for $email and password $password');
+    debugPrint('Attempting login for $email and password $password');
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/api/auth/login'),
@@ -39,14 +39,14 @@ class AuthService {
         }
         return '__RESET_REQUIRED__';
       } else if (response.statusCode == 402 || response.statusCode == 401) {
-        print(response.statusCode);
+        debugPrint(response.statusCode as String?);
         final data = jsonDecode(response.body);
         authBloc.add(
           LoginFailed(message: data['message'] ?? 'Invalid credentials'),
         );
         return data['message'];
       } else {
-        print(response.statusCode);
+        debugPrint(response.statusCode as String?);
         final data = jsonDecode(response.body);
         authBloc.add(
           LoginFailed(message: data['message'] ?? 'Invalid credentials'),
@@ -54,7 +54,7 @@ class AuthService {
         return 'Login failed: ${response.statusCode}';
       }
     } catch (e) {
-      print('Login error: $e');
+      debugPrint('Login error: $e');
       return 'Error: $e';
     }
   }
@@ -96,7 +96,7 @@ class AuthService {
       body: jsonEncode({'identifier': identifier}),
     );
     final data = jsonDecode(response.body);
-    print("Data response: $data");
+    debugPrint("Data response: $data");
     return {'status': response.statusCode, 'data': data};
   }
 
@@ -129,7 +129,7 @@ class AuthService {
     );
 
     final data = jsonDecode(response.body);
-    print("Reset-pass Response: $data");
+    debugPrint("Reset-pass Response: $data");
     return {'status': response.statusCode, 'data': data};
   }
 
@@ -188,7 +188,7 @@ class AuthService {
   }
 
   Future<bool> isLoggedIn() async {
-    return authBloc.isLoggedIn() ?? false;
+    return authBloc.isLoggedIn();
   }
 
   Future<String?> signup(String email, String password) async {

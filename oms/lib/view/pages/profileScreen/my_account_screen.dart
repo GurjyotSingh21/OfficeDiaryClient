@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/controllers/router/go_router.dart';
 import 'package:oms/controllers/services/profile_service.dart';
 import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
@@ -133,7 +132,6 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
 
     final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {

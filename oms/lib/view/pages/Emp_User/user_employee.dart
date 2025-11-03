@@ -216,7 +216,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
     return GestureDetector(
       onTap: () {
         onTap?.call();
-        print('$title tapped');
+        debugPrint('$title tapped');
       },
       child: Container(
         decoration: BoxDecoration(

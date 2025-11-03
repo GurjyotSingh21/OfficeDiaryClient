@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:io';
@@ -37,15 +38,15 @@ class ProfileService {
       headers: headers,
       body: jsonEncode(profileData),
     );
-    print("HEADER:$headers");
-    print("STATUS: ${response.statusCode}");
-    print("BODY: ${response.body}");
+    debugPrint("HEADER:$headers");
+    debugPrint("STATUS: ${response.statusCode}");
+    debugPrint("BODY: ${response.body}");
 
     Map<String, dynamic> responseBody;
 
     try {
       responseBody = jsonDecode(response.body);
-      print("Response Body: $responseBody");
+      debugPrint("Response Body: $responseBody");
     } catch (_) {
       responseBody = {
         "message": response.body.isEmpty ? "No response body" : response.body,
@@ -77,7 +78,7 @@ class ProfileService {
       final response = await http.get(uri, headers: headers);
       final responseBody = jsonDecode(response.body);
 
-      print("Get Profile Response: $responseBody");
+      debugPrint("Get Profile Response: $responseBody");
 
       if (response.statusCode == 200) {
         // ✅ Ensure all expected fields exist with safe defaults
@@ -101,7 +102,7 @@ class ProfileService {
         );
       }
     } catch (e) {
-      print("❌ Error fetching profile: $e");
+      debugPrint("❌ Error fetching profile: $e");
       rethrow;
     }
   }
@@ -128,7 +129,7 @@ class ProfileService {
     );
 
     final responseBody = jsonDecode(response.body);
-    print("Update Profile Response: $responseBody");
+    debugPrint("Update Profile Response: $responseBody");
 
     if (response.statusCode == 200) {
       return responseBody;
@@ -186,8 +187,8 @@ class ProfileService {
     final response = await request.send();
     final responseBody = await response.stream.bytesToString();
 
-    print("Profile UPLOAD RESPONSE: ${response.statusCode}");
-    print("Profile UPLOAD MESSAGE: $responseBody");
+    debugPrint("Profile UPLOAD RESPONSE: ${response.statusCode}");
+    debugPrint("Profile UPLOAD MESSAGE: $responseBody");
 
     if (response.statusCode == 200) {
       return jsonDecode(responseBody);
@@ -219,8 +220,8 @@ class ProfileService {
     final response = await request.send();
     final responseBody = await response.stream.bytesToString();
 
-    print("Photo Id UPLOAD RESPONSE: ${response.statusCode}");
-    print("Photo Id UPLOAD MESSAGE: $responseBody");
+    debugPrint("Photo Id UPLOAD RESPONSE: ${response.statusCode}");
+    debugPrint("Photo Id UPLOAD MESSAGE: $responseBody");
 
     if (response.statusCode == 200) {
       return jsonDecode(responseBody);
@@ -265,7 +266,7 @@ class ProfileService {
 
     final responseBody = jsonDecode(response.body);
     if (response.statusCode == 200) {
-      print(response.body);
+      debugPrint(response.body);
       return responseBody;
     } else {
       throw Exception("Failed to send OTP: ${responseBody['message']}");

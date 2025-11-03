@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:oms/controllers/services/task_service.dart';
+import 'package:oms/view/widgets/skeleton/daily_log_skeleton_item.dart';
 import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -115,6 +116,14 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
     );
   }
 
+  Widget _buildSkeletonList() {
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: 4,
+      itemBuilder: (_, _) => const DailyLogSkeletonItem(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -138,12 +147,12 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
         shadowColor: theme.colorScheme.shadow.withValues(alpha: 0.2),
       ),
       body: _logsFuture == null
-          ? const Center(child: CircularProgressIndicator())
+          ? _buildSkeletonList()
           : FutureBuilder<List<Map<String, dynamic>>>(
               future: _logsFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return _buildSkeletonList();
                 } else if (snapshot.hasError) {
                   return Center(
                     child: Column(
@@ -169,8 +178,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                   onRefresh: _loadRoleAndLogs,
                   child: Column(
                     children: [
-                      // 🔍 Filter Section
-                      // 🔍 Filter Section
+                      // Filter Section
                       Container(
                         margin: const EdgeInsets.all(12),
                         padding: const EdgeInsets.symmetric(
@@ -318,7 +326,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                         ),
                       ),
 
-                      // 🧾 Logs List
+                      // Logs List
                       Expanded(
                         child: _filteredLogs.isEmpty
                             ? Center(

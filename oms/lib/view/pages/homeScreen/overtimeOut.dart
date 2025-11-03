@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:oms/blocs/overtime/overtime_bloc.dart';
+import 'package:oms/view/widgets/skeleton/employee_list_skeleton.dart';
 
 class OvertimeOutPage extends StatefulWidget {
   const OvertimeOutPage({super.key});
@@ -98,7 +99,7 @@ class _OvertimeOutPageState extends State<OvertimeOutPage> {
             child: BlocBuilder<OvertimeBloc, OvertimeState>(
               builder: (context, state) {
                 if (state is OvertimeLoading) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const EmployeeListSkeleton();
                 } else if (state is OvertimeError) {
                   return Center(child: Text("Error: ${state.message}"));
                 } else if (state is OvertimeLoaded) {
@@ -208,8 +209,7 @@ class _OvertimeOutPageState extends State<OvertimeOutPage> {
                     ),
                   );
                 }
-
-                return const SizedBox();
+                return const EmployeeListSkeleton();
               },
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/leave/leave_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:oms/view/widgets/skeleton/leave_skeleton.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:oms/controllers/services/leave_service.dart';
 import 'package:oms/view/widgets/toast.dart';
@@ -127,7 +128,7 @@ class _LeavePageState extends State<LeavePage> {
       body: BlocBuilder<LeaveBloc, LeaveState>(
         builder: (context, state) {
           if (state is LeaveLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const LeaveSkeleton();
           } else if (state is LeaveLoaded) {
             final leaves =
                 state.leaves
@@ -541,7 +542,7 @@ class LeaveCard extends StatelessWidget {
                               body: SfPdfViewer.network(
                                 attachment!,
                                 onDocumentLoadFailed: (details) {
-                                  print(
+                                  debugPrint(
                                     "PDF load failed: ${details.description}",
                                   );
                                 },

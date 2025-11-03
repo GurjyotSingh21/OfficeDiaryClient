@@ -28,7 +28,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
       final data = await EmployeeListService().getEmployeeById(id);
       return data.role.toUpperCase();
     } catch (e) {
-      print('Error fetching employee: $e');
+      debugPrint('Error fetching employee: $e');
       return "Unknown";
     }
   }
@@ -59,7 +59,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    print("Employee id: $empId and Employee Name: $employee");
+    debugPrint("Employee id: $empId and Employee Name: $employee");
 
     return Scaffold(
       appBar: AppBar(centerTitle: true, title: const Text("Task Details")),

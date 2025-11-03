@@ -112,17 +112,17 @@ class _EmployeeOvertimeScreenState extends State<EmployeeOvertimeScreen> {
                             width: double.infinity,
                             child: ElevatedButton(
                               onPressed: () {
-                                print("ClockOut button tapped");
+                                debugPrint("ClockOut button tapped");
                                 try {
                                   // Use the parent context — not innerContext
                                   parentContext.read<OvertimeDetailBloc>().add(
                                     OvertimeOutRequested(),
                                   );
-                                  print(
+                                  debugPrint(
                                     "Success dispatching ClockOutRequested",
                                   );
                                 } catch (e) {
-                                  print(
+                                  debugPrint(
                                     "Error dispatching ClockOutRequested: $e",
                                   );
                                 }

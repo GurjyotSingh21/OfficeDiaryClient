@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:oms/controllers/services/base_api_service.dart';
 import 'package:oms/model/leave_model.dart';
 
@@ -27,7 +28,7 @@ class LeaveService extends BaseApiService {
     try {
       final response = await getRequest('/api/leaves/');
       final body = jsonDecode(response.body);
-      print("Response of Leave: ${response.body}");
+      debugPrint("Response of Leave: ${response.body}");
       if (body['leaves'] != null) {
         return (body['leaves'] as List)
             .map((e) => LeaveModel.fromJson(e))

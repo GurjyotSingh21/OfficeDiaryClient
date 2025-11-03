@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
+import 'package:flutter/material.dart';
 import 'package:oms/controllers/services/overtime_service.dart';
 
 part 'overtime_details_event.dart';
@@ -51,10 +52,10 @@ class OvertimeDetailBloc
     emit(OvertimeDetailLoading()); // Optional: show spinner
     try {
       await service.endOvertime();
-      print("OvertimeOutRequested received");
+      debugPrint("OvertimeOutRequested received");
       emit(OvertimeOutSuccess());
     } catch (e) {
-      print("OvertimeOutRequested failed");
+      debugPrint("OvertimeOutRequested failed");
       emit(OvertimeOutFailure(e.toString()));
     }
   }

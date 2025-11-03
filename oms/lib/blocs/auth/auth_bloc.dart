@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:oms/controllers/services/auth_service.dart';
 import 'package:oms/controllers/services/profile_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -72,7 +72,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
                 jsonDecode(savedProfile) as Map<String, dynamic>;
             user = {...user, ...profileData};
           } catch (e) {
-            print("Error loading saved profile: $e");
+            debugPrint("Error loading saved profile: $e");
           }
         }
 
@@ -99,7 +99,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             "photoIdUrl": profile["photoidurl"],
           };
         } catch (e) {
-          print("Failed to fetch profile on init: $e");
+          debugPrint("Failed to fetch profile on init: $e");
         }
 
         emit(
@@ -227,7 +227,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         };
       } catch (e) {
         emit(Unauthenticated());
-        print("Failed to fetch profile on login: $e");
+        debugPrint("Failed to fetch profile on login: $e");
       }
 
       emit(
@@ -323,10 +323,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         key: _userProfileKey,
         value: jsonEncode(profileToSave),
       );
-      print(
+      debugPrint(
         "UpdateUserRequested: profileCompleted = ${event.userData['profileCompleted']}",
       );
-      print("Emitting isProfileSetupDone = $isProfileSetupDone");
+      debugPrint("Emitting isProfileSetupDone = $isProfileSetupDone");
 
       emit(
         Authenticated(

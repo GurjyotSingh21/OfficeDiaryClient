@@ -14,6 +14,7 @@ import 'package:oms/view/widgets/status_card.dart';
 import 'package:oms/themes/theme.dart';
 import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
+import 'package:oms/view/widgets/skeleton/home_skeleton.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -24,23 +25,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _hasInitialized = false;
-
-  // @override
-  // void didChangeDependencies() {
-  //   super.didChangeDependencies();
-
-  //   final route = ModalRoute.of(context);
-  //   if (route != null && route.isCurrent) {
-  //     // This screen is now visible again
-  //     if (!_hasInitialized) {
-  //       _dispatchInitialEvents(context);
-  //       _hasInitialized = true;
-  //     } else {
-  //       // Re-fetch when returning from another screen
-  //       _dispatchRefreshEvents(context);
-  //     }
-  //   }
-  // }
 
   @override
   void initState() {
@@ -54,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _dispatchInitialEvents(BuildContext context) {
-    print("HomeScreen: Dispatching initial events");
+    debugPrint("HomeScreen: Dispatching initial events");
     context.read<AttendanceHomescreenBloc>().add(
       FetchAttendanceHomescreenData(period: "today"),
     );
@@ -63,7 +47,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {
-      print("HomeScreen: Dispatching initial events");
       context.read<LeaveBloc>().add(
         FetchLeaveData(
           userId: authState.user?['id'].toString() ?? '',
@@ -72,11 +55,6 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
   }
-
-  // void _dispatchRefreshEvents(BuildContext context) {
-  //   print("HomeScreen: Refreshing after return");
-  //   context.read<AttendanceBloc>().add(FetchAttendanceData(period: "today"));
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -97,12 +75,6 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
         ),
         centerTitle: true,
-        // actions: [
-        //   IconButton(
-        //     icon: Icon(Icons.notifications_none_outlined, size: 27),
-        //     onPressed: () {},
-        //   ),
-        // ],
       ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: BlocBuilder<AttendanceHomescreenBloc, AttendanceHomescreenState>(
@@ -126,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           overtimeState is OvertimeError;
 
                       if (isLoading) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const HomeSkeleton();
                       }
 
                       if (hasError) {
@@ -147,6 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             overtimeState.overtimeOut['overtimeOut']
                                 as List<dynamic>? ??
                             [];
+
                         final statusCards = [
                           StatusCardData(
                             title: 'Not Clock In',
@@ -242,6 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: const EdgeInsets.all(16.0),
                           child: Column(
                             children: [
+                              // Status Cards Grid
                               GridView.builder(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
@@ -261,14 +235,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                         case "Not Clock In":
                                           context.goNamed(AppPath.notClockedIn);
                                           break;
-
                                         case "Clock In":
                                           context.goNamed(AppPath.clockIn);
-
                                           break;
                                         case "Clock Out":
                                           context.goNamed(AppPath.clockOut);
-
                                           break;
                                         case "Leave":
                                           context.goNamed(AppPath.leave);
@@ -284,7 +255,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                           break;
                                         case "Offline Time":
                                           context.goNamed(AppPath.offlineTime);
-
                                           break;
                                         default:
                                           showToast(
@@ -306,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 },
                               ),
                               const SizedBox(height: 16),
-                              const EmployeeGraph(),
+                              EmployeeGraph(),
                               const SizedBox(height: 16),
                               HoursWorkedCard(),
                             ],
@@ -316,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       return const SizedBox();
                     },
-                  ); // fallback
+                  );
                 },
               );
             },
