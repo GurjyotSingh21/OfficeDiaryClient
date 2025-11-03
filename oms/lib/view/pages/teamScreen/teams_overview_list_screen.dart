@@ -132,11 +132,14 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
     final theme = Theme.of(context);
 
     return GestureDetector(
-      onTap: () {
-        context.pushNamed(
-          PathName.teamDetails,
+      onTap: () async {
+        final created = await context.pushNamed(
+          AppPath.teamDetails,
           pathParameters: {'teamId': team.id},
         );
+        if (created == true && context.mounted) {
+          context.read<TeamsOverviewListBloc>().add(RefreshTeamsOverviewList());
+        }
       },
       child: Card(
         margin: const EdgeInsets.only(bottom: 16),
@@ -233,7 +236,7 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              "Tap the '+'  button to create your first team.",
+              "Tap the '+'  button to create your first team. \n Or wait till you get added to a team",
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: Colors.grey[600],
               ),

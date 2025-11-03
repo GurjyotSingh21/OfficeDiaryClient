@@ -87,6 +87,29 @@ class TeamService {
     }
   }
 
+  Future<List<TeamModel>> fetchMyTeams() async {
+    try {
+      final headers = await getHeaders(); // includes auth token
+      final uri = Uri.parse('$baseUrl/admin/employees/my-teams');
+
+      final response = await http.get(uri, headers: headers);
+      print("Fetch My Teams Status Code: ${response.statusCode}");
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        debugPrint("Teams Status: ${response.statusCode}");
+        debugPrint("Teams Message: ${response.body}");
+
+        final List<dynamic> teamsJson = data['teams'];
+        return teamsJson.map((json) => TeamModel.fromJson(json)).toList();
+      } else {
+        throw Exception("Failed to fetch teams: ${response.statusCode}");
+      }
+    } catch (e) {
+      throw Exception("Error fetching teams: $e");
+    }
+  }
+
   /// Adds a member to a specific team.
   ///
   /// Example usage:
@@ -165,23 +188,32 @@ class TeamService {
   ) async {
     try {
       final headers = await getHeaders();
-      final response = await http.delete(
-        Uri.parse(
-          "$baseUrl/admin/employees/teams/$teamId/remove-member?member_id=${member.id}",
-        ),
-        headers: headers,
+      final uri = Uri.parse(
+        "$baseUrl/admin/employees/teams/$teamId/remove-member",
       );
-      print("Remove Employee Status Code: ${response.statusCode}");
+      print("Remove member id: ${member.userId}");
+      final response = await http.delete(
+        uri,
+        headers: headers,
+        body: jsonEncode({'user_id': member.userId.toString()}),
+      );
+
+      print("Remove Member Status Code: ${response.statusCode}");
+      print("Remove Member Message: ${response.body}");
+      final responseBody = jsonDecode(response.body);
+
       if (response.statusCode == 200) {
-        print("remove worked");
-        return jsonDecode(response.body);
-      } else if (response.statusCode == 404) {
-        return {"success": false, "message": "Member not found"};
+        return responseBody;
+      } else if (response.statusCode == 403) {
+        return {
+          "success": false,
+          "message": "You do not have permission to remove this member.",
+        };
       } else {
         return {
           "success": false,
           "message": "Failed to remove member (code: ${response.statusCode})",
-          "details": jsonDecode(response.body),
+          "details": responseBody,
         };
       }
     } catch (e) {

@@ -49,6 +49,17 @@ class LoginScreen extends StatelessWidget {
                   const SizedBox(height: 32),
                   BlocListener<AuthBloc, AuthState>(
                     listener: (context, state) {
+                      if (state is AuthError) {
+                        print("Login failed: ${state.runtimeType}");
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          showToast(
+                            context,
+                            "Login Failed",
+                            state.message,
+                            ToastificationType.error,
+                          );
+                        });
+                      }
                       if (state is Authenticated) {
                         showToast(
                           context,
@@ -58,17 +69,6 @@ class LoginScreen extends StatelessWidget {
                         );
                         Future.delayed(const Duration(seconds: 2), () {
                           if (context.mounted) context.go(AppPath.home);
-                        });
-                      }
-                      if (state is AuthError) {
-                        debugPrint("Login failed: ${state.runtimeType}");
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          showToast(
-                            context,
-                            "Login Failed",
-                            state.message,
-                            ToastificationType.error,
-                          );
                         });
                       }
                       if (state is Unauthenticated) {

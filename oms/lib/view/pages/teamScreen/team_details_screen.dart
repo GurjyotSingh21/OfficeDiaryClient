@@ -293,7 +293,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:oms/blocs/team_details/team_details_bloc.dart';
 import 'package:oms/controllers/services/team_service.dart';
@@ -309,6 +311,7 @@ class TeamDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final role = context.watch<AuthBloc>().userRole;
     return BlocProvider(
       create: (_) =>
           TeamDetailsBloc(TeamService())..add(FetchTeamDetails(teamId)),
@@ -319,6 +322,10 @@ class TeamDetailsScreen extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           backgroundColor: Theme.of(context).colorScheme.primary,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => context.pop(true),
+          ),
           elevation: 0,
         ),
         body: BlocListener<TeamDetailsBloc, TeamDetailsState>(
@@ -380,15 +387,19 @@ class TeamDetailsScreen extends StatelessWidget {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.person_add_alt_1),
-                                tooltip: "Add Member",
-                                onPressed: () => _showAddMemberDialog(
-                                  context,
-                                  team.id,
-                                  employees,
+                              if (role == 'admin' ||
+                                  role == 'ceo' ||
+                                  role == 'product manager' ||
+                                  role == 'general manager')
+                                IconButton(
+                                  icon: const Icon(Icons.person_add_alt_1),
+                                  tooltip: "Add Member",
+                                  onPressed: () => _showAddMemberDialog(
+                                    context,
+                                    team.id,
+                                    employees,
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -412,6 +423,7 @@ class TeamDetailsScreen extends StatelessWidget {
                                     context,
                                     member,
                                     team.id,
+                                    role,
                                   );
                                 },
                               ),
@@ -474,6 +486,7 @@ class TeamDetailsScreen extends StatelessWidget {
     BuildContext context,
     TeamMember member,
     String teamId,
+    String? role,
   ) {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -499,23 +512,25 @@ class TeamDetailsScreen extends StatelessWidget {
         subtitle: Text(
           "${member.role.name} • Added on ${DateFormat.yMMMd().format(member.addedAt)}",
         ),
-        trailing: PopupMenuButton<String>(
-          onSelected: (value) {
-            if (value == 'Remove') {
-              context.read<TeamDetailsBloc>().add(
-                RemoveMemberFromTeam(teamId, member),
-              );
-            } else if (value == 'Block') {
-              context.read<TeamDetailsBloc>().add(
-                BlockTeamMember(teamId, member),
-              );
-            }
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'Remove', child: Text('Remove')),
-            PopupMenuItem(value: 'Block', child: Text('Block')),
-          ],
-        ),
+
+        trailing:
+            (role == 'admin' ||
+                role == 'ceo' ||
+                role == 'product manager' ||
+                role == 'general manager')
+            ? PopupMenuButton<String>(
+                onSelected: (value) {
+                  if (value == 'Remove') {
+                    context.read<TeamDetailsBloc>().add(
+                      RemoveMemberFromTeam(teamId, member),
+                    );
+                  }
+                },
+                itemBuilder: (context) => const [
+                  PopupMenuItem(value: 'Remove', child: Text('Remove')),
+                ],
+              )
+            : null,
       ),
     );
   }

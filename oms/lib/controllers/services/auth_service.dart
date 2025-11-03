@@ -27,6 +27,9 @@ class AuthService {
         final token = data['token'];
         final role = data['user']['role'];
 
+        await _storage.write(key: 'jwt_token', value: token); // ✅ Save token
+        await _storage.write(key: 'user_role', value: role); // ✅ Save role
+
         // Dispatch login event to AuthBloc
         authBloc.add(LoginRequested(token: token, role: role));
         return null; // success
@@ -39,14 +42,14 @@ class AuthService {
         }
         return '__RESET_REQUIRED__';
       } else if (response.statusCode == 402 || response.statusCode == 401) {
-        debugPrint(response.statusCode as String?);
+        debugPrint("Login error ${response.body}");
         final data = jsonDecode(response.body);
         authBloc.add(
           LoginFailed(message: data['message'] ?? 'Invalid credentials'),
         );
         return data['message'];
       } else {
-        debugPrint(response.statusCode as String?);
+        debugPrint(response.statusCode.toString());
         final data = jsonDecode(response.body);
         authBloc.add(
           LoginFailed(message: data['message'] ?? 'Invalid credentials'),

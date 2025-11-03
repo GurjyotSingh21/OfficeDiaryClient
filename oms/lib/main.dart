@@ -52,7 +52,9 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
+        BlocProvider<AuthBloc>(
+          create: (context) => AuthBloc()..add(AuthInit()),
+        ),
         BlocProvider<ThemeBloc>(create: (context) => ThemeBloc()),
         BlocProvider<AttendanceBloc>(
           create: (context) =>
@@ -101,7 +103,7 @@ class _MyAppState extends State<MyApp> {
           create: (context) => OvertimeBloc(service: OvertimeService()),
         ),
         BlocProvider<TeamsOverviewListBloc>(
-          create: (context) => TeamsOverviewListBloc(),
+          create: (context) => TeamsOverviewListBloc(authBloc: AuthBloc()),
         ),
         BlocProvider<TeamCreationBloc>(
           create: (context) => TeamCreationBloc(TeamService()),

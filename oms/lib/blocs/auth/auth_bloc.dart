@@ -41,9 +41,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ForgotPasswordNewPasswordSubmitted>(
       _onForgotPasswordNewPasswordSubmitted,
     );
-
-    // Initialize Auth State
-    add(AuthInit());
   }
 
   Future<void> _onAuthInit(AuthInit event, Emitter<AuthState> emit) async {
@@ -244,8 +241,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  void _onLoginFailed(LoginFailed event, Emitter<AuthState> emit) {
-    emit(AuthError(message: event.message));
+  void _onLoginFailed(LoginFailed event, Emitter<AuthState> emit) async {
+    print("Login failed recieved");
+
+    // 🧹 Ensure old/stale tokens are cleared
+    await _storage.delete(key: _tokenKey);
+    await _storage.delete(key: _roleKey);
+    await _storage.delete(key: _userProfileKey);
+
+    if (state is AuthError) {
+      emit(Unauthenticated());
+    } else {
+      emit(AuthError(message: event.message));
+    }
   }
 
   Future<void> _onLogoutRequested(
