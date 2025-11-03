@@ -36,8 +36,7 @@ class AppPath {
   static const notification = "notification";
   static const myAccount = "myAccount";
   static const breakInOut = "breakInOut";
-  static const empClockOut = "empClockOut";
-  static const empClockIn = "empClockIn";
+  static const empAttendance = "empAttendance";
   static const empLeavePage = "empLeavePage";
   static const empApplyLeaveForm = "empApplyLeaveForm";
 }
@@ -80,8 +79,7 @@ class PathName {
   static const notification = "notification";
   static const myAccount = "myAccount";
   static const breakInOut = "breakInOut";
-  static const empClockOut = "empClockOut";
-  static const empClockIn = "empClockIn";
+  static const empAttendance = "empAttendance";
   static const empLeavePage = "empLeavePage";
   static const empApplyLeaveForm = "empApplyLeaveForm";
 }

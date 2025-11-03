@@ -11,7 +11,6 @@ import 'package:oms/view/navigation_screen.dart';
 import 'package:oms/view/pages/Emp_User/apply_leave_screen.dart';
 import 'package:oms/view/pages/Emp_User/breakInOut.dart';
 import 'package:oms/view/pages/Emp_User/emp_attendance.dart';
-import 'package:oms/view/pages/Emp_User/emp_clock_out_screen.dart';
 import 'package:oms/view/pages/Emp_User/emp_leaveScreen.dart';
 import 'package:oms/view/pages/Emp_User/emp_overtime.dart';
 import 'package:oms/view/pages/Emp_User/user_employee.dart';
@@ -444,15 +443,10 @@ class AppGoRouter {
                 builder: (context, state) => const UserEmployeeScreen(),
                 routes: [
                   GoRoute(
-                    path: AppPath.empClockIn,
-                    name: PathName.empClockIn,
+                    path: AppPath.empAttendance,
+                    name: PathName.empAttendance,
                     builder: (context, state) =>
                         const EmployeeAttendanceScreen(),
-                  ),
-                  GoRoute(
-                    path: AppPath.empClockOut,
-                    name: PathName.empClockOut,
-                    builder: (context, state) => const EmployeeClockOutScreen(),
                   ),
                   GoRoute(
                     path: AppPath.empOvertime,

@@ -127,7 +127,7 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                         'Attendance',
                         Colors.green,
                         Colors.green,
-                        onTap: () => context.pushNamed(AppPath.empClockIn),
+                        onTap: () => context.pushNamed(AppPath.empAttendance),
                       ),
                       _buildActionButton(
                         context,

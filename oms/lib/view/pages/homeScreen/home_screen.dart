@@ -62,12 +62,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leadingWidth: 70,
+        leadingWidth: 35,
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
           child: Image.asset(
             "assets/logos/officediary_logo.png",
-            fit: BoxFit.fitWidth,
+            fit: BoxFit.contain,
           ),
         ),
         title: const Text(
