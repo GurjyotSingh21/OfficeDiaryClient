@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oms/view/widgets/skeleton/emp_attendance_skeleton.dart';
 import 'package:oms/view/widgets/threeBar_loading.dart';
 import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
 
@@ -276,7 +277,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                   },
                   builder: (context, state) {
                     if (state is AttendanceDetailLoading) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const EmpAttendanceSkeleton();
                     } else if (state is AttendanceDetailError) {
                       return Center(child: Text(state.message));
                     } else if (state is AttendanceDetailLoaded) {
@@ -291,9 +292,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                                 final totalHours = record['totalHours'];
                                 final checkin = record['checkin'];
                                 final checkout = record['checkout'];
-
                                 final timeRange = "$checkin - $checkout";
-
                                 return Column(
                                   children: [
                                     _buildHistoryCard(
@@ -312,7 +311,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                         ),
                       );
                     }
-                    return const SizedBox.shrink();
+                    return const EmpAttendanceSkeleton();
                   },
                 ),
               ),
