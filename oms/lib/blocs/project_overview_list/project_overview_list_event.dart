@@ -8,19 +8,9 @@ abstract class ProjectOverviewListEvent extends Equatable {
 }
 
 class FetchProjects extends ProjectOverviewListEvent {
-  final String token; // or any required filter
-
-  const FetchProjects({required this.token});
-
-  @override
-  List<Object?> get props => [token];
+  const FetchProjects();
 }
 
 class RefreshProjects extends ProjectOverviewListEvent {
-  final String token;
-
-  const RefreshProjects({required this.token});
-
-  @override
-  List<Object?> get props => [token];
+  const RefreshProjects();
 }

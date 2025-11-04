@@ -1,6 +1,6 @@
+import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:oms/model/project_model.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ProjectService {
@@ -18,5 +18,94 @@ class ProjectService {
       "Authorization": "Bearer $token",
       if (!isMultipart) "Content-Type": "application/json",
     };
+  }
+
+  ///create project
+  Future<Map<String, dynamic>> createProject({
+    required String projectName,
+    required String createdBy,
+    required String priority,
+    required String category,
+    required int teamId,
+    String? description,
+    String? startDate,
+    String? teamName,
+    String? status,
+  }) async {
+    try {
+      final headers = await getHeaders();
+      final uri = Uri.parse('$baseUrl/projects/create');
+
+      final body = {
+        "project_name": projectName,
+        "start_date":
+            startDate ?? DateFormat('yyyy-MM-dd').format(DateTime.now()),
+        "created_by": createdBy,
+        "priority": priority,
+        "category": category,
+        "team_id": teamId,
+        if (description != null) "description": description,
+        if (teamName != null) "team_name": teamName,
+        "status": status ?? "Active",
+      };
+
+      final response = await http.post(
+        uri,
+        headers: headers,
+        body: jsonEncode(body),
+      );
+
+      final responseBody = jsonDecode(response.body);
+      print("Create Project Status Code: ${response.statusCode}");
+      print("Response Body: $responseBody");
+
+      if (response.statusCode == 200) {
+        return {"success": true, ...responseBody};
+      } else if (response.statusCode == 403) {
+        return {
+          "success": false,
+          "message": "You do not have permission to create a project.",
+        };
+      } else if (response.statusCode == 404) {
+        return {
+          "success": false,
+          "message": "Required data not found (e.g. team or user).",
+        };
+      } else {
+        return {
+          "success": false,
+          "message": "Project creation failed (code: ${response.statusCode})",
+          "details": responseBody,
+        };
+      }
+    } catch (e) {
+      return {"success": false, "message": "Error creating project: $e"};
+    }
+  }
+
+  ///Fetch project admin
+  Future<Map<String, dynamic>> fetchAllProjects() async {
+    try {
+      final headers = await getHeaders();
+      final uri = Uri.parse('$baseUrl/projects/all');
+
+      final response = await http.get(uri, headers: headers);
+      final responseBody = jsonDecode(response.body);
+
+      print("Fetch Projects Status Code: ${response.statusCode}");
+      print("Response Body: $responseBody");
+
+      if (response.statusCode == 200 && responseBody['success'] == true) {
+        return {"success": true, "projects": responseBody['projects']};
+      } else {
+        return {
+          "success": false,
+          "message": "Failed to fetch projects",
+          "details": responseBody,
+        };
+      }
+    } catch (e) {
+      return {"success": false, "message": "Error fetching projects: $e"};
+    }
   }
 }

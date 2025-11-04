@@ -8,29 +8,38 @@ abstract class ProjectCreationEvent extends Equatable {
 }
 
 class CreateProjectRequested extends ProjectCreationEvent {
-  final String token;
-  final String name;
-  final String description;
-  final String teamId;
-  final String deadline;
+  final String projectName;
   final String createdBy;
+  final String priority;
+  final String category;
+  final int teamId;
+  final String? description;
+  final String? startDate;
+  final String? teamName;
+  final String? status;
 
   const CreateProjectRequested({
-    required this.token,
-    required this.name,
-    required this.description,
-    required this.teamId,
-    required this.deadline,
+    required this.projectName,
     required this.createdBy,
+    required this.priority,
+    required this.category,
+    required this.teamId,
+    this.description,
+    this.startDate,
+    this.teamName,
+    this.status,
   });
 
   @override
   List<Object?> get props => [
-    token,
-    name,
-    description,
-    teamId,
-    deadline,
+    projectName,
     createdBy,
+    priority,
+    category,
+    teamId,
+    description,
+    startDate,
+    teamName,
+    status,
   ];
 }

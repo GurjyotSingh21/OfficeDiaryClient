@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/blocs/project_overview_list/project_overview_list_bloc.dart';
 import 'package:oms/controllers/services/project_service.dart';
@@ -9,10 +10,10 @@ class ProjectOverviewListScreen extends StatefulWidget {
   final String userRole;
 
   const ProjectOverviewListScreen({
-    Key? key,
+    super.key,
     required this.token,
     required this.userRole,
-  }) : super(key: key);
+  });
 
   @override
   State<ProjectOverviewListScreen> createState() =>
@@ -26,11 +27,11 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
   void initState() {
     super.initState();
     _projectBloc = ProjectOverviewListBloc(projectService: ProjectService());
-    _projectBloc.add(FetchProjects(token: widget.token));
+    _projectBloc.add(FetchProjects());
   }
 
   Future<void> _refreshProjects() async {
-    _projectBloc.add(RefreshProjects(token: widget.token));
+    _projectBloc.add(RefreshProjects());
   }
 
   bool get canCreateProjects {
@@ -148,7 +149,7 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
       floatingActionButton: canCreateProjects
           ? FloatingActionButton.extended(
               onPressed: () {
-                Navigator.pushNamed(context, AppPath.createProject);
+                context.pushNamed(AppPath.createProject);
               },
               icon: const Icon(Icons.add),
               label: const Text("Create Project"),

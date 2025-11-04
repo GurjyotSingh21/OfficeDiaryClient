@@ -20,16 +20,20 @@ class ProjectCreationBloc
   ) async {
     emit(ProjectCreationLoading());
     try {
-      final response = await projectService.createProject(event.token, {
-        "name": event.name,
-        "description": event.description,
-        "team_id": event.teamId,
-        "deadline": event.deadline,
-        "created_by": event.createdBy,
-      });
+      final response = await projectService.createProject(
+        projectName: event.projectName,
+        createdBy: event.createdBy,
+        priority: event.priority,
+        category: event.category,
+        teamId: event.teamId,
+        description: event.description,
+        startDate: event.startDate,
+        teamName: event.teamName,
+        status: event.status,
+      );
 
       if (response['success'] == true) {
-        emit(ProjectCreationSuccess(response['project']));
+        emit(ProjectCreationSuccess(response));
       } else {
         emit(
           ProjectCreationFailure(

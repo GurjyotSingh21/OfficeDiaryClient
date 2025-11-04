@@ -21,10 +21,18 @@ class ProjectOverviewListBloc
   ) async {
     emit(ProjectOverviewListLoading());
     try {
-      final projects = await projectService.fetchAllProjects(event.token);
-      emit(ProjectOverviewListLoaded(projects: projects));
+      final response = await projectService.fetchAllProjects();
+      if (response['success'] == true) {
+        emit(ProjectOverviewListLoaded(projects: response['projects']));
+      } else {
+        emit(
+          ProjectOverviewListError(
+            message: response['message'] ?? 'Failed to load projects',
+          ),
+        );
+      }
     } catch (e) {
-      emit(ProjectOverviewListError(message: e.toString()));
+      emit(ProjectOverviewListError(message: 'Error: ${e.toString()}'));
     }
   }
 
@@ -33,10 +41,18 @@ class ProjectOverviewListBloc
     Emitter<ProjectOverviewListState> emit,
   ) async {
     try {
-      final projects = await projectService.fetchAllProjects(event.token);
-      emit(ProjectOverviewListLoaded(projects: projects));
+      final response = await projectService.fetchAllProjects();
+      if (response['success'] == true) {
+        emit(ProjectOverviewListLoaded(projects: response['projects']));
+      } else {
+        emit(
+          ProjectOverviewListError(
+            message: response['message'] ?? 'Failed to refresh projects',
+          ),
+        );
+      }
     } catch (e) {
-      emit(ProjectOverviewListError(message: e.toString()));
+      emit(ProjectOverviewListError(message: 'Error: ${e.toString()}'));
     }
   }
 }
