@@ -319,8 +319,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final current = state as Authenticated;
       final updatedUser = {...?current.user, ...event.userData};
       final role = event.userData['role'] ?? current.role;
-      final isProfileSetupDone =
-          event.userData['profileCompleted'] ?? current.isProfileSetupDone;
+      final isProfileSetupDone = event.userData['profileCompleted'] == true
+          ? true
+          : current.isProfileSetupDone;
 
       // Save to storage
       final profileToSave = Map<String, dynamic>.from(updatedUser);

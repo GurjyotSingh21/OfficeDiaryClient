@@ -7,6 +7,8 @@ import 'package:oms/blocs/teams_overview_list/teams_overview_list_event.dart';
 import 'package:oms/blocs/teams_overview_list/teams_overview_list_state.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:oms/model/team_model.dart';
+import 'package:toastification/toastification.dart';
+import 'package:oms/view/widgets/toast.dart';
 
 class TeamsOverviewListScreen extends StatefulWidget {
   const TeamsOverviewListScreen({super.key});
@@ -35,76 +37,101 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
         centerTitle: true,
         elevation: 2,
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          context.read<TeamsOverviewListBloc>().add(RefreshTeamsOverviewList());
+      body: BlocListener<TeamsOverviewListBloc, TeamsOverviewListState>(
+        listener: (context, state) {
+          if (state is TeamDeletedSuccessfully) {
+            showToast(
+              context,
+              "Team deleted successfully",
+              "",
+              ToastificationType.success,
+            );
+            context.read<TeamsOverviewListBloc>().add(FetchTeamsOverviewList());
+          }
+
+          if (state is TeamDeletionFailed) {
+            showToast(
+              context,
+              "Failed to delete team",
+              "",
+              ToastificationType.error,
+            );
+            context.read<TeamsOverviewListBloc>().add(FetchTeamsOverviewList());
+          }
         },
-        child: BlocBuilder<TeamsOverviewListBloc, TeamsOverviewListState>(
-          builder: (context, state) {
-            if (state is TeamsOverviewListLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
-            if (state is TeamsOverviewListError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        color: Colors.red,
-                        size: 40,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        "Failed to load teams",
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: Colors.red,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        state.message,
-                        style: theme.textTheme.bodySmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          context.read<TeamsOverviewListBloc>().add(
-                            FetchTeamsOverviewList(),
-                          );
-                        },
-                        icon: const Icon(Icons.refresh),
-                        label: const Text("Retry"),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-
-            if (state is TeamsOverviewListLoaded) {
-              final teams = state.teams;
-
-              if (teams.isEmpty) {
-                return _buildEmptyState(context);
+        child: RefreshIndicator(
+          onRefresh: () async {
+            context.read<TeamsOverviewListBloc>().add(
+              RefreshTeamsOverviewList(),
+            );
+          },
+          child: BlocBuilder<TeamsOverviewListBloc, TeamsOverviewListState>(
+            builder: (context, state) {
+              if (state is TeamsOverviewListLoading) {
+                return const Center(child: CircularProgressIndicator());
               }
 
-              return ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: teams.length,
-                itemBuilder: (context, index) {
-                  final team = teams[index];
-                  return _buildTeamCard(context, team);
-                },
-              );
-            }
+              if (state is TeamsOverviewListError) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          color: Colors.red,
+                          size: 40,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          "Failed to load teams",
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: Colors.red,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          state.message,
+                          style: theme.textTheme.bodySmall,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            context.read<TeamsOverviewListBloc>().add(
+                              FetchTeamsOverviewList(),
+                            );
+                          },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text("Retry"),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
 
-            return const SizedBox.shrink();
-          },
+              if (state is TeamsOverviewListLoaded) {
+                final teams = state.teams;
+
+                if (teams.isEmpty) {
+                  return _buildEmptyState(context);
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: teams.length,
+                  itemBuilder: (context, index) {
+                    final team = teams[index];
+                    return _buildTeamCard(context, team);
+                  },
+                );
+              }
+
+              return const SizedBox.shrink();
+            },
+          ),
         ),
       ),
 
@@ -130,6 +157,8 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
 
   Widget _buildTeamCard(BuildContext context, TeamModel team) {
     final theme = Theme.of(context);
+    final currentUserId = context.read<AuthBloc>().state.userId;
+    final role = context.watch<AuthBloc>().userRole;
 
     return GestureDetector(
       onTap: () async {
@@ -209,6 +238,54 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
                       ),
                     ],
                   ),
+                  if (role == 'admin' ||
+                      role == 'ceo' ||
+                      role == 'product manager' ||
+                      role == 'general manager') ...[
+                    const SizedBox(height: 8),
+                    PopupMenuButton<String>(
+                      onSelected: (value) {
+                        if (value == 'Delete') {
+                          showDialog(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text('Delete Team'),
+                              content: const Text(
+                                'Are you sure you want to delete this team? This action cannot be undone.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialogContext),
+                                  child: const Text('Cancel'),
+                                ),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red,
+                                  ),
+                                  onPressed: () {
+                                    Navigator.pop(dialogContext);
+                                    context.read<TeamsOverviewListBloc>().add(
+                                      DeleteTeamRequested(
+                                        teamId: team.id.toString(),
+                                        userId: currentUserId!,
+                                      ),
+                                    );
+                                  },
+                                  child: const Text(
+                                    'Delete',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                      },
+                      itemBuilder: (context) => const [
+                        PopupMenuItem(value: 'Delete', child: Text('Delete')),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ],

@@ -321,6 +321,9 @@ class AppGoRouter {
         }
 
         if (!profileSetup && role != 'admin') {
+          debugPrint(
+            "Redirect: profileSetup=$profileSetup, role=$role, path=$currentPath",
+          );
           return isOnProfileSetup ? null : AppPath.profileSetup;
         }
 

@@ -25,6 +25,25 @@ class TeamsOverviewListLoaded extends TeamsOverviewListState {
   List<Object?> get props => [teams];
 }
 
+///Delete team states
+class TeamDeletionInProgress extends TeamsOverviewListState {}
+
+class TeamDeletedSuccessfully extends TeamsOverviewListState {
+  final String message;
+  const TeamDeletedSuccessfully(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class TeamDeletionFailed extends TeamsOverviewListState {
+  final String error;
+  const TeamDeletionFailed(this.error);
+
+  @override
+  List<Object?> get props => [error];
+}
+
 /// Error state — when something goes wrong
 class TeamsOverviewListError extends TeamsOverviewListState {
   final String message;

@@ -18,6 +18,7 @@ class TeamsOverviewListBloc
       super(TeamsOverviewListInitial()) {
     on<FetchTeamsOverviewList>(_onFetchTeamsOverviewList);
     on<RefreshTeamsOverviewList>(_onRefreshTeamsOverviewList);
+    on<DeleteTeamRequested>(_onDeleteTeamRequested);
   }
 
   //Fetches current user role
@@ -76,6 +77,28 @@ class TeamsOverviewListBloc
       emit(TeamsOverviewListError(e.message));
     } catch (e) {
       emit(TeamsOverviewListError(e.toString()));
+    }
+  }
+
+  Future<void> _onDeleteTeamRequested(
+    DeleteTeamRequested event,
+    Emitter<TeamsOverviewListState> emit,
+  ) async {
+    emit(TeamDeletionInProgress());
+    try {
+      final result = await _teamService.deleteTeam(
+        teamId: event.teamId,
+        userId: event.userId,
+      );
+
+      if (result['success'] == true) {
+        emit(TeamDeletedSuccessfully(result['message'] ?? 'Team deleted.'));
+        add(FetchTeamsOverviewList()); // ✅ Refresh list after deletion
+      } else {
+        emit(TeamDeletionFailed(result['message'] ?? 'Failed to delete team.'));
+      }
+    } catch (e) {
+      emit(TeamDeletionFailed('Error deleting team: $e'));
     }
   }
 }

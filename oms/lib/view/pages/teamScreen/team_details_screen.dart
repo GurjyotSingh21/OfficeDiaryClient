@@ -517,7 +517,8 @@ class TeamDetailsScreen extends StatelessWidget {
             (role == 'admin' ||
                 role == 'ceo' ||
                 role == 'product manager' ||
-                role == 'general manager')
+                role == 'general manager' ||
+                role == 'team leader')
             ? PopupMenuButton<String>(
                 onSelected: (value) {
                   if (value == 'Remove') {

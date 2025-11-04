@@ -12,3 +12,14 @@ class FetchTeamsOverviewList extends TeamsOverviewListEvent {}
 
 /// Optional: Triggered when teams list is refreshed manually.
 class RefreshTeamsOverviewList extends TeamsOverviewListEvent {}
+
+///When team delete is used
+class DeleteTeamRequested extends TeamsOverviewListEvent {
+  final String teamId;
+  final String userId;
+
+  const DeleteTeamRequested({required this.teamId, required this.userId});
+
+  @override
+  List<Object?> get props => [teamId, userId];
+}

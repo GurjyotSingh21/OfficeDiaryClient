@@ -290,4 +290,44 @@ class TeamService {
       throw Exception("Error fetching team members: $e");
     }
   }
+
+  ///Delete team
+  Future<Map<String, dynamic>> deleteTeam({
+    required String teamId,
+    required String userId,
+  }) async {
+    try {
+      final headers = await getHeaders(); // includes auth token
+      final uri = Uri.parse('$baseUrl/admin/employees/teams/$teamId/delete');
+
+      final response = await http.delete(
+        uri,
+        headers: headers,
+        body: jsonEncode({'user_id': userId}),
+      );
+
+      print("Delete Team Status Code: ${response.statusCode}");
+      print("Delete Team Response Body: ${response.body}");
+      final responseBody = jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+        return responseBody;
+      } else if (response.statusCode == 403) {
+        return {
+          "success": false,
+          "message": "You do not have permission to delete this team.",
+        };
+      } else if (response.statusCode == 404) {
+        return {"success": false, "message": "Team or user not found."};
+      } else {
+        return {
+          "success": false,
+          "message": "Failed to delete team (code: ${response.statusCode})",
+          "details": responseBody,
+        };
+      }
+    } catch (e) {
+      return {"success": false, "message": "Error deleting team: $e"};
+    }
+  }
 }

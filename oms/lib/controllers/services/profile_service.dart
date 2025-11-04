@@ -261,7 +261,7 @@ class ProfileService {
     final response = await http.post(
       uri,
       headers: headers,
-      body: jsonEncode({"phoneNumber": phoneNumber}),
+      body: jsonEncode({"identifier": phoneNumber}),
     );
 
     final responseBody = jsonDecode(response.body);
@@ -284,7 +284,7 @@ class ProfileService {
     final response = await http.post(
       uri,
       headers: headers,
-      body: jsonEncode({"phoneNumber": phoneNumber, "otp": otp}),
+      body: jsonEncode({"identifier": phoneNumber, "otp": otp}),
     );
 
     final responseBody = jsonDecode(response.body);
