@@ -50,7 +50,7 @@ class LoginScreen extends StatelessWidget {
                   BlocListener<AuthBloc, AuthState>(
                     listener: (context, state) {
                       if (state is AuthError) {
-                        print("Login failed: ${state.runtimeType}");
+                        debugPrint("Login failed: ${state.runtimeType}");
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           showToast(
                             context,

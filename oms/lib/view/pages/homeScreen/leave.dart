@@ -129,6 +129,8 @@ class _LeavePageState extends State<LeavePage> {
         builder: (context, state) {
           if (state is LeaveLoading) {
             return const LeaveSkeleton();
+          } else if (state is LeaveError) {
+            return Center(child: Text("Error: ${state.message}"));
           } else if (state is LeaveLoaded) {
             final leaves =
                 state.leaves
@@ -218,11 +220,9 @@ class _LeavePageState extends State<LeavePage> {
                 },
               ),
             );
-          } else if (state is LeaveError) {
-            return Center(child: Text("Error: ${state.message}"));
           }
 
-          return const SizedBox.shrink();
+          return const LeaveSkeleton();
         },
       ),
     );

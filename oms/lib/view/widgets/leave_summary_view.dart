@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oms/blocs/emp_leave/emp_leave_bloc.dart';
+import 'package:oms/view/widgets/skeleton/emp_leave_skeleton.dart';
 import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
@@ -16,6 +17,7 @@ class LeaveSummaryView extends StatefulWidget {
   final String Function(String?) formatDate;
   final String Function(String?) formatDateMonth;
   final String Function(String, String) calculateDays;
+  final bool isLoading;
 
   const LeaveSummaryView({
     super.key,
@@ -27,6 +29,7 @@ class LeaveSummaryView extends StatefulWidget {
     required this.formatDate,
     required this.formatDateMonth,
     required this.calculateDays,
+    this.isLoading = false,
   });
 
   @override
@@ -48,7 +51,6 @@ class _LeaveSummaryViewState extends State<LeaveSummaryView> {
       children: [
         Column(
           children: [
-            // Header
             Container(
               height: 190,
               color: Theme.of(context).colorScheme.primary,
@@ -152,73 +154,80 @@ class _LeaveSummaryViewState extends State<LeaveSummaryView> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  Expanded(child: _buildLeaveHistory()),
+                  Expanded(
+                    child: widget.isLoading
+                        ? const LeaveHistorySkeletonList()
+                        : _buildLeaveHistory(),
+                  ),
                 ],
               ),
             ),
           ],
         ),
 
-        // Overlapping stats card
         Positioned(
           top: 162,
           left: 16,
           right: 16,
-          child: Card(
-            elevation: 4,
-            shadowColor: Colors.black.withValues(alpha: 0.3),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Total Leave",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).textTheme.bodyLarge!.color,
+          child: widget.isLoading
+              ? const LeaveStatsSkeleton()
+              : Card(
+                  elevation: 4,
+                  shadowColor: Colors.black.withValues(alpha: 0.3),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Total Leave",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).textTheme.bodyLarge!.color,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Period January 1st - December 31st",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium!.color,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _leaveStatCard(
+                                "Available",
+                                widget.availableLeave.toString(),
+                                Colors.green,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: _leaveStatCard(
+                                "Leave Used",
+                                widget.leaveUsed.toString(),
+                                Colors.orange,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "Period January 1st - December 31st",
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).textTheme.bodyMedium!.color,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _leaveStatCard(
-                          "Available",
-                          widget.availableLeave.toString(),
-                          Colors.green,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: _leaveStatCard(
-                          "Leave Used",
-                          widget.leaveUsed.toString(),
-                          Colors.orange,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
+                ),
         ),
       ],
     );

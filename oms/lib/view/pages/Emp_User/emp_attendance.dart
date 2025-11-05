@@ -45,6 +45,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
           value: attendanceDetailBloc,
           child: Builder(
             builder: (innerContext) {
+              final colorScheme = Theme.of(innerContext).colorScheme;
               return SafeArea(
                 child: Center(
                   child: ConstrainedBox(
@@ -63,30 +64,31 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                         borderRadius: BorderRadius.circular(32),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.10),
-                            blurRadius: 18,
-                            offset: const Offset(0, 6),
+                            color: Colors.black.withValues(alpha: 0.12),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
                           ),
                         ],
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
+                          Text(
                             "Confirm Clock-Out",
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF23213A),
+                              color: colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 14),
-                          const Text(
-                            "Once you clock out, you won't be able to change it. Please double-check your hours before proceeding.",
+                          Text(
+                            "Once you clock out, you won't be able to change it. "
+                            "Please double-check your hours before proceeding.",
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Color(0xFF757299),
                               fontSize: 16,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 24),
@@ -94,17 +96,17 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                             children: [
                               Expanded(
                                 child: _buildTimeDialogCard(
+                                  innerContext,
                                   "Today",
                                   timeToday,
-                                  const Color(0xFF7F60FB),
                                 ),
                               ),
                               const SizedBox(width: 16),
                               Expanded(
                                 child: _buildTimeDialogCard(
+                                  innerContext,
                                   "This Week",
                                   weekTime,
-                                  const Color(0xFF7F60FB),
                                 ),
                               ),
                             ],
@@ -116,7 +118,6 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                               onPressed: () {
                                 debugPrint("ClockOut button tapped");
                                 try {
-                                  // Use the parent context — not innerContext
                                   parentContext
                                       .read<AttendanceDetailBloc>()
                                       .add(ClockOutRequested());
@@ -131,7 +132,10 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                                 Navigator.pop(innerContext);
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF7F60FB),
+                                backgroundColor: Theme.of(
+                                  context,
+                                ).colorScheme.primary,
+                                foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 16,
                                 ),
@@ -143,7 +147,6 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                               child: const Text(
                                 "Yes, Clock out",
                                 style: TextStyle(
-                                  color: Colors.white,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 16,
                                 ),
@@ -156,9 +159,12 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                             child: OutlinedButton(
                               onPressed: () => Navigator.pop(innerContext),
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(
-                                  color: Color(0xFF7F60FB),
-                                  width: 1.5,
+                                foregroundColor: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface,
+                                side: BorderSide(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  width: 1.8,
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 16,
@@ -170,7 +176,6 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                               child: const Text(
                                 "No, Let me check",
                                 style: TextStyle(
-                                  color: Color(0xFF7F60FB),
                                   fontWeight: FontWeight.w600,
                                   fontSize: 16,
                                 ),
@@ -190,20 +195,31 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
     );
   }
 
-  Widget _buildTimeDialogCard(String title, String value, Color color) {
+  Widget _buildTimeDialogCard(
+    BuildContext context,
+    String title,
+    String value,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final backgroundColor = colorScheme.surfaceContainerHighest.withValues(
+      alpha: 0.4,
+    );
+    final primaryColor = colorScheme.primary;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F3FF),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color, width: 2),
+        border: Border.all(color: primaryColor, width: 2),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             title,
             style: TextStyle(
-              color: color,
+              color: primaryColor,
               fontSize: 18,
               fontWeight: FontWeight.w600,
             ),
@@ -211,8 +227,8 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
           const SizedBox(height: 7),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.black,
+            style: TextStyle(
+              color: colorScheme.onSurface,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -392,6 +408,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                             "Today",
                             todayTime,
                           ),
+                          SizedBox(width: 16),
                           _buildTimeInfo(
                             context,
                             Icons.calendar_today,
@@ -422,7 +439,9 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
                                 }
                               : null,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF4838D1),
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
