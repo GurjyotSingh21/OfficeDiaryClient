@@ -202,8 +202,18 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
     'Product Manager',
     'HR',
     'Team Leader',
+    'Tech Lead',
+    'Frontend Lead',
+    'Backend Lead',
     'Developer',
     'UI-UX Designer',
+    'Employee',
+    'Content Writer',
+    'Video Editor',
+    'Field Executive',
+    'Social Media Handler',
+    'Intern',
+    'Telemarketer',
   ];
 
   String mapRoleForBackend(String role) {
@@ -218,10 +228,30 @@ class _CreateEmployeeScreenState extends State<CreateEmployeeScreen> {
         return 'hr';
       case 'Team Leader':
         return 'team leader';
+      case 'Tech Lead':
+        return 'tech lead';
+      case 'Frontend Lead':
+        return 'frontend lead';
+      case 'Backend Lead':
+        return 'backend lead';
       case 'Developer':
         return 'developer';
       case 'UI-UX Designer':
         return 'ui-ux designer';
+      case 'Employee':
+        return 'employee';
+      case 'Content Writer':
+        return 'content writer';
+      case 'Video Editor':
+        return 'video editor';
+      case 'Field Executive':
+        return 'field executive';
+      case 'Social Media Handler':
+        return 'social media handler';
+      case 'Intern':
+        return 'intern';
+      case 'Telemarketer':
+        return 'telemarketer';
       default:
         return role.toLowerCase();
     }
