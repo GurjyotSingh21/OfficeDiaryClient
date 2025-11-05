@@ -27,7 +27,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   void _goBranch(int index) {
     if (index == 0) {
-      // 👇 Always send to the correct home depending on role
       if (widget.role == 'admin') {
         context.go(AppPath.home);
       } else {
@@ -57,7 +56,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         iconSize: 32,
         items: <BottomNavigationBarItem>[
           BottomNavigationBarItem(
-            // icon: Icon(Icons.home_outlined),
             icon: Image.asset(
               "assets/logos/homePage.png",
               color: unselectedColor,
@@ -73,7 +71,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            // icon: Icon(Icons.task_outlined),
             icon: Image.asset(
               "assets/logos/taskPage.png",
               color: unselectedColor,
@@ -89,6 +86,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Task',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.event, color: unselectedColor, size: 26),
+            activeIcon: Icon(Icons.event, color: selectedColor, size: 26),
+            label: 'Meeting',
+          ),
+          BottomNavigationBarItem(
             icon: Image.asset(
               "assets/logos/employeePage.png",
               color: unselectedColor,
@@ -102,7 +104,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               height: 30,
             ),
             label: 'Teams',
-            // activeIcon:
           ),
           BottomNavigationBarItem(
             icon: Image.asset(
@@ -118,7 +119,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               height: 30,
             ),
             label: 'Employee',
-            // activeIcon:
           ),
           BottomNavigationBarItem(
             icon: Image.asset(

@@ -44,6 +44,7 @@ import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
 import 'package:oms/view/pages/teamScreen/team_details_screen.dart';
 import 'package:oms/view/pages/teamScreen/teams_overview_list_screen.dart';
+import 'package:oms/view/pages/meeting/meeting_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
 import 'package:oms/view/pages/employeeScreen/employee_screen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -512,6 +513,16 @@ class AppGoRouter {
             ],
           ),
           StatefulShellBranch(
+            navigatorKey: _shellNavigatorMeetingKey,
+            routes: [
+              GoRoute(
+                path: AppPath.meeting,
+                name: PathName.meeting,
+                builder: (context, state) => const MeetingScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
             navigatorKey: _shellNavigatorTeamsKey,
             routes: [
               GoRoute(
@@ -625,6 +636,9 @@ class AppGoRouter {
   );
   static final _shellNavigatorTeamsKey = GlobalKey<NavigatorState>(
     debugLabel: 'teams',
+  );
+  static final _shellNavigatorMeetingKey = GlobalKey<NavigatorState>(
+    debugLabel: 'meeting',
   );
   static final _shellNavigatorEmployeeKey = GlobalKey<NavigatorState>(
     debugLabel: 'employee',
