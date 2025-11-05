@@ -70,14 +70,11 @@ class EmpLeaveScreen extends StatelessWidget {
               return Center(child: Text("Error: ${state.error}"));
             }
             if (state is LeaveLoaded) {
-              final leaves = state.leaves;
-
-              // Split leaves by status
               final pending = <LeaveModel>[];
               final approved = <LeaveModel>[];
               final rejected = <LeaveModel>[];
 
-              for (final leave in leaves) {
+              for (final leave in state.leaves) {
                 final status = leave.status.toLowerCase();
                 if (status == "pending") {
                   pending.add(leave);
@@ -101,6 +98,7 @@ class EmpLeaveScreen extends StatelessWidget {
                 formatDate: _formatDate,
                 formatDateMonth: _formatDateMonth,
                 calculateDays: _calculateDays,
+                isLoading: state.isLoading,
               );
             }
             return const SizedBox.shrink();

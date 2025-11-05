@@ -247,7 +247,6 @@ class _TaskScreenState extends State<TaskScreen> {
               tooltip: 'Create Task',
               child: const Icon(Icons.add, color: Colors.white),
             ),
-      // body: const TaskScreenSkeleton()
       body: BlocConsumer<TaskBloc, TaskState>(
         listener: (context, state) {
           if (state is TaskActionSuccess) {

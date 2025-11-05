@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -56,8 +57,8 @@ class ProjectService {
       );
 
       final responseBody = jsonDecode(response.body);
-      print("Create Project Status Code: ${response.statusCode}");
-      print("Response Body: $responseBody");
+      debugPrint("Create Project Status Code: ${response.statusCode}");
+      debugPrint("Response Body: $responseBody");
 
       if (response.statusCode == 200) {
         return {"success": true, ...responseBody};
@@ -92,8 +93,8 @@ class ProjectService {
       final response = await http.get(uri, headers: headers);
       final responseBody = jsonDecode(response.body);
 
-      print("Fetch Projects Status Code: ${response.statusCode}");
-      print("Response Body: $responseBody");
+      debugPrint("Fetch Projects Status Code: ${response.statusCode}");
+      debugPrint("Response Body: $responseBody");
 
       if (response.statusCode == 200 && responseBody['success'] == true) {
         return {

@@ -94,7 +94,7 @@ class TeamService {
       final uri = Uri.parse('$baseUrl/admin/employees/my-teams');
 
       final response = await http.get(uri, headers: headers);
-      print("Fetch My Teams Status Code: ${response.statusCode}");
+      debugPrint("Fetch My Teams Status Code: ${response.statusCode}");
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -192,15 +192,15 @@ class TeamService {
       final uri = Uri.parse(
         "$baseUrl/admin/employees/teams/$teamId/remove-member",
       );
-      print("Remove member id: ${member.userId}");
+      debugPrint("Remove member id: ${member.userId}");
       final response = await http.delete(
         uri,
         headers: headers,
         body: jsonEncode({'user_id': member.userId.toString()}),
       );
 
-      print("Remove Member Status Code: ${response.statusCode}");
-      print("Remove Member Message: ${response.body}");
+      debugPrint("Remove Member Status Code: ${response.statusCode}");
+      debugPrint("Remove Member Message: ${response.body}");
       final responseBody = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
@@ -273,8 +273,8 @@ class TeamService {
       final response = await http.get(uri, headers: headers);
       final responseBody = jsonDecode(response.body);
 
-      print("My Team Details Status Code: ${response.statusCode}");
-      print("My Team Details Response Body: $responseBody");
+      debugPrint("My Team Details Status Code: ${response.statusCode}");
+      debugPrint("My Team Details Response Body: $responseBody");
 
       if (response.statusCode == 200 &&
           responseBody is Map &&
@@ -307,8 +307,8 @@ class TeamService {
         body: jsonEncode({'user_id': userId}),
       );
 
-      print("Delete Team Status Code: ${response.statusCode}");
-      print("Delete Team Response Body: ${response.body}");
+      debugPrint("Delete Team Status Code: ${response.statusCode}");
+      debugPrint("Delete Team Response Body: ${response.body}");
       final responseBody = jsonDecode(response.body);
 
       if (response.statusCode == 200) {

@@ -99,15 +99,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       if (isLoading) {
                         return const HomeSkeleton();
-                      }
-
-                      if (hasError) {
+                      } else if (hasError) {
                         return const Center(
                           child: Text("Failed to load dashboard data"),
                         );
-                      }
-
-                      if (attendanceState is AttendanceHomescreenLoaded &&
+                      } else if (attendanceState
+                              is AttendanceHomescreenLoaded &&
                           breakState is BreakLoaded &&
                           leaveState is LeaveLoaded &&
                           overtimeState is OvertimeLoaded) {
@@ -284,7 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       }
 
-                      return const SizedBox();
+                      return const HomeSkeleton();
                     },
                   );
                 },

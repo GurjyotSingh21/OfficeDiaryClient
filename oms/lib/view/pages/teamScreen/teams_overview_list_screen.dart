@@ -218,7 +218,7 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Chip(
-                    label: Text("${team.memberCount ?? '0'} Members"),
+                    label: Text("${team.memberCount} Members"),
                     backgroundColor: Colors.blue.shade50,
                     labelStyle: const TextStyle(color: Colors.blue),
                     visualDensity: VisualDensity.compact,

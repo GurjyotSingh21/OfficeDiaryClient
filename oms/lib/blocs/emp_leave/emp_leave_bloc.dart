@@ -20,12 +20,13 @@ class LeaveBloc extends Bloc<LeaveEvent, LeaveState> {
     FetchLeavesEvent event,
     Emitter<LeaveState> emit,
   ) async {
-    emit(LeaveLoading());
+    emit(const LeaveLoaded(leaves: [], isLoading: true));
+
     try {
       final authState = authBloc.state;
       if (authState is Authenticated) {
         final leaves = await leaveService.getLeaveByEmpId();
-        emit(LeaveLoaded(leaves: leaves));
+        emit(LeaveLoaded(leaves: leaves, isLoading: false));
       } else {
         emit(const LeaveFailure("User not authenticated"));
       }
