@@ -2,7 +2,7 @@ class AppPath {
   static const home = "/home";
   static const empHome = "/empHome";
   static const profile = "/profile";
-  static const task = "/task";
+  static const task = "task";
   static const teams = "/teams";
   static const project = "/project";
   static const createProject = "createProject";
