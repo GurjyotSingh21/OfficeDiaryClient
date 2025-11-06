@@ -1,12 +1,11 @@
 class AppPath {
-  static String get fullMeeting => '$home/$meeting';
   static const home = "/home";
   static const empHome = "/empHome";
   static const profile = "/profile";
   static const task = "task";
   static const meeting = "meeting";
-  static const joinMeeting = '${AppPath.meeting}/join';
-  static const createMeeting = '${AppPath.meeting}/create';
+  static const joinMeeting = 'join';
+  static const createMeeting = 'create';
   static const teams = "/teams";
   static const project = "/project";
   static const createProject = "createProject";

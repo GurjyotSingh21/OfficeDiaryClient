@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oms/view/widgets/media_toggle_tile.dart';
 
 class JoinMeeting extends StatefulWidget {
   const JoinMeeting({super.key});
@@ -17,7 +18,7 @@ class _JoinMeetingState extends State<JoinMeeting> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text('Join Meeting'),
+        title: const Text('Join Meeting'),
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -62,18 +63,16 @@ class _JoinMeetingState extends State<JoinMeeting> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
-            _buildMediaToggle(
+            MediaToggleTile(
               icon: Icons.mic,
               label: 'Microphone',
-              subtitle: 'Enabled',
               enabled: micEnabled,
               onChanged: (val) => setState(() => micEnabled = val),
             ),
             const SizedBox(height: 12),
-            _buildMediaToggle(
+            MediaToggleTile(
               icon: Icons.videocam,
               label: 'Camera',
-              subtitle: 'Enabled',
               enabled: cameraEnabled,
               onChanged: (val) => setState(() => cameraEnabled = val),
             ),
@@ -152,58 +151,6 @@ class _JoinMeetingState extends State<JoinMeeting> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildMediaToggle({
-    required IconData icon,
-    required String label,
-    required String subtitle,
-    required bool enabled,
-    required Function(bool) onChanged,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.4),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            color: enabled
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).disabledColor,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-                ),
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch(value: enabled, onChanged: onChanged),
-        ],
-      ),
     );
   }
 }
