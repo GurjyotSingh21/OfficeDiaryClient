@@ -3,7 +3,7 @@ class AppPath {
   static const home = "/home";
   static const empHome = "/empHome";
   static const profile = "/profile";
-  static const task = "/task";
+  static const task = "task";
   static const meeting = "meeting";
   static const joinMeeting = '${AppPath.meeting}/join';
   static const createMeeting = '${AppPath.meeting}/create';
