@@ -45,13 +45,25 @@ class _InMeetScreenState extends State<InMeetScreen> {
     super.dispose();
   }
 
+  Color _iconColor(bool active, {Color? activeColor}) {
+    final theme = Theme.of(context);
+    final baseColor = theme.iconTheme.color ?? theme.colorScheme.onSurface;
+    if (!active && theme.brightness == Brightness.light) {
+      return baseColor.withValues(alpha: 0.75);
+    }
+    return active ? (activeColor ?? theme.colorScheme.error) : baseColor;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: 'Leave',
+          tooltip: 'Back',
           onPressed: () => context.pop(),
         ),
         title: Flexible(
@@ -101,47 +113,40 @@ class _InMeetScreenState extends State<InMeetScreen> {
           PopupMenuButton<int>(
             icon: const Icon(Icons.settings),
             tooltip: 'Settings',
-            onSelected: (value) {
-              switch (value) {
-                case 0:
-                  // Screen share
-                  break;
-                case 1:
-                  // Participants
-                  break;
-                case 2:
-                  // Chat
-                  break;
-              }
-            },
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 0,
                 child: Row(
                   children: [
-                    Icon(Icons.screen_share),
-                    SizedBox(width: 12),
-                    Text('Screen share'),
+                    Icon(
+                      Icons.screen_share,
+                      color: Theme.of(context).iconTheme.color,
+                    ),
+                    const SizedBox(width: 12),
+                    const Text('Screen share'),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 1,
                 child: Row(
                   children: [
-                    Icon(Icons.people),
-                    SizedBox(width: 12),
-                    Text('Participants'),
+                    Icon(
+                      Icons.people,
+                      color: Theme.of(context).iconTheme.color,
+                    ),
+                    const SizedBox(width: 12),
+                    const Text('Participants'),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 2,
                 child: Row(
                   children: [
-                    Icon(Icons.chat),
-                    SizedBox(width: 12),
-                    Text('Open Chats'),
+                    Icon(Icons.chat, color: Theme.of(context).iconTheme.color),
+                    const SizedBox(width: 12),
+                    const Text('Open Chats'),
                   ],
                 ),
               ),
@@ -158,39 +163,60 @@ class _InMeetScreenState extends State<InMeetScreen> {
             onLongPress: () => _showParticipantPopup(context, p['name']!),
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                children: [
-                  Container(
-                    height: 200,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[900],
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      p['initials']!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 48,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          p['name']!,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          overflow: TextOverflow.ellipsis,
+              child: Container(
+                height: 200,
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.grey[900] : Colors.grey[200],
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: Text(
+                        p['initials']!,
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black87,
+                          fontSize: 48,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      // ---- PopupMenu for each participant ----
-                      PopupMenuButton<String>(
-                        icon: const Icon(Icons.more_vert, color: Colors.grey),
+                    ),
+                    Positioned(
+                      bottom: 8,
+                      left: 12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark ? Colors.black54 : Colors.white70,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          p['name']!,
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black87,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: PopupMenuButton<String>(
+                        icon: Icon(
+                          Icons.more_vert,
+                          color: Theme.of(context).iconTheme.color?.withValues(
+                            alpha: isDark ? 0.7 : 0.6,
+                          ),
+                        ),
                         tooltip: 'More options',
+                        color: isDark ? Colors.grey[800] : Colors.grey[300],
                         onSelected: (action) {
                           if (action == 'message') {
                             // TODO: open private chat
@@ -199,75 +225,95 @@ class _InMeetScreenState extends State<InMeetScreen> {
                           }
                         },
                         itemBuilder: (ctx) => [
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'message',
                             child: Row(
                               children: [
-                                Icon(Icons.message),
-                                SizedBox(width: 12),
-                                Text('Message'),
+                                Icon(
+                                  Icons.message,
+                                  color: Theme.of(ctx).iconTheme.color,
+                                ),
+                                const SizedBox(width: 12),
+                                const Text('Message'),
                               ],
                             ),
                           ),
                           PopupMenuItem(
                             value: 'mute',
                             child: Row(
-                              children: const [
-                                Icon(Icons.volume_off),
-                                SizedBox(width: 12),
-                                Text(
-                                  'Mute',
-                                ), // name is appended dynamically below
+                              children: [
+                                Icon(
+                                  Icons.volume_off,
+                                  color: Theme.of(ctx).iconTheme.color,
+                                ),
+                                const SizedBox(width: 12),
+                                const Text('Mute'),
                               ],
                             ),
                           ),
                         ],
-                        // Dynamically change the mute label to include the name
-                        // (PopupMenuButton doesn't support per-item text changes,
-                        // so we rebuild the items inside onSelected if needed)
-                        // For simplicity we keep it generic; you can pass the name
-                        // via a closure if you need the exact name in the label.
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
           );
         },
       ),
-      bottomNavigationBar: _bottomBar(context),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: _bottomBar(context),
+      ),
     );
   }
 
   Widget _bottomBar(BuildContext context) {
+    final theme = Theme.of(context);
+
     return BottomAppBar(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           IconButton(
             icon: Icon(_isMuted ? Icons.mic_off : Icons.mic),
-            color: _isMuted ? Colors.red : null,
+            color: _iconColor(_isMuted, activeColor: theme.colorScheme.error),
             tooltip: _isMuted ? 'Unmute' : 'Mute',
             onPressed: () => setState(() => _isMuted = !_isMuted),
           ),
           IconButton(
             icon: Icon(_isVideoOn ? Icons.videocam : Icons.videocam_off),
-            color: _isVideoOn ? null : Colors.red,
+            color: _iconColor(
+              !_isVideoOn,
+              activeColor: theme.colorScheme.error,
+            ),
             tooltip: _isVideoOn ? 'Turn off video' : 'Turn on video',
             onPressed: () => setState(() => _isVideoOn = !_isVideoOn),
           ),
           IconButton(
             icon: Icon(
               Icons.pan_tool,
-              color: _isHandRaised ? Colors.blue : null,
+              color: _isHandRaised ? Colors.blue : _iconColor(false),
             ),
             tooltip: _isHandRaised ? 'Lower hand' : 'Raise hand',
             onPressed: () => setState(() => _isHandRaised = !_isHandRaised),
           ),
           IconButton(
-            icon: const Icon(Icons.call_end, color: Colors.white),
-            color: Colors.pink,
+            icon: const Icon(Icons.call_end),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.all(12),
+            ),
             tooltip: 'Leave meeting',
             onPressed: () => context.go(AppPath.home),
           ),
@@ -276,19 +322,22 @@ class _InMeetScreenState extends State<InMeetScreen> {
     );
   }
 
-  /// Shows the same popup when the tile is long-pressed.
   void _showParticipantPopup(BuildContext ctx, String name) {
+    final theme = Theme.of(ctx);
+    final isDark = theme.brightness == Brightness.dark;
+
     showMenu<String>(
       context: ctx,
-      position: RelativeRect.fromLTRB(100, 100, 100, 100), // adjust as needed
+      position: const RelativeRect.fromLTRB(100, 100, 100, 100),
+      color: isDark ? Colors.grey[800] : Colors.grey[100],
       items: [
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'message',
           child: Row(
             children: [
-              Icon(Icons.message),
-              SizedBox(width: 12),
-              Text('Message'),
+              Icon(Icons.message, color: theme.iconTheme.color),
+              const SizedBox(width: 12),
+              const Text('Message'),
             ],
           ),
         ),
@@ -296,7 +345,7 @@ class _InMeetScreenState extends State<InMeetScreen> {
           value: 'mute',
           child: Row(
             children: [
-              const Icon(Icons.volume_off),
+              Icon(Icons.volume_off, color: theme.iconTheme.color),
               const SizedBox(width: 12),
               Text('Mute $name'),
             ],
