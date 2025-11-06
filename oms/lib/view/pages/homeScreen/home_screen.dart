@@ -83,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
               if (role == 'admin') {
                 return IconButton(
                   tooltip: 'Meetings',
-                  onPressed: () => context.go(AppPath.fullMeeting),
+                  onPressed: () => context.goNamed(PathName.meeting),
                   icon: const Icon(Icons.video_call_outlined),
                 );
               }

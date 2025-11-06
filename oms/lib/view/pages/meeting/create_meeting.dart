@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/router.dart';
 import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
+import 'package:oms/view/widgets/media_toggle_tile.dart';
 
 class CreateMeeting extends StatefulWidget {
   const CreateMeeting({super.key});
@@ -23,7 +25,7 @@ class _CreateMeetingState extends State<CreateMeeting> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text('Create Meeting'),
+        title: const Text('Create Meeting'),
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -96,7 +98,7 @@ class _CreateMeetingState extends State<CreateMeeting> {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
-            _buildTextField('Meeting Owner', 'Name'),
+            _buildTextField('Meeting Owner', 'Enter Name'),
             const SizedBox(height: 16),
             _buildDropdown(),
             const SizedBox(height: 32),
@@ -112,26 +114,23 @@ class _CreateMeetingState extends State<CreateMeeting> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
-            _buildMediaToggle(
+            MediaToggleTile(
               icon: Icons.mic,
               label: 'Microphone',
-              subtitle: 'Enabled',
               enabled: micEnabled,
               onChanged: (val) => setState(() => micEnabled = val),
             ),
             const SizedBox(height: 12),
-            _buildMediaToggle(
+            MediaToggleTile(
               icon: Icons.videocam,
               label: 'Camera',
-              subtitle: 'Enabled',
               enabled: cameraEnabled,
               onChanged: (val) => setState(() => cameraEnabled = val),
             ),
             const SizedBox(height: 12),
-            _buildMediaToggle(
+            MediaToggleTile(
               icon: Icons.lock_open,
               label: 'Open to all',
-              subtitle: 'Enabled',
               enabled: openToAll,
               onChanged: (val) => setState(() => openToAll = val),
             ),
@@ -139,7 +138,7 @@ class _CreateMeetingState extends State<CreateMeeting> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {},
+                onPressed: () => context.pushNamed(PathName.inMeet),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   backgroundColor: Theme.of(context).colorScheme.primary,
@@ -161,7 +160,7 @@ class _CreateMeetingState extends State<CreateMeeting> {
     );
   }
 
-  Widget _buildTextField(String label, String value) {
+  Widget _buildTextField(String label, String hintText) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -181,11 +180,8 @@ class _CreateMeetingState extends State<CreateMeeting> {
         ),
         const SizedBox(height: 6),
         TextField(
-          controller: TextEditingController(text: value)
-            ..selection = TextSelection.fromPosition(
-              TextPosition(offset: value.length),
-            ),
           decoration: InputDecoration(
+            hintText: hintText,
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             contentPadding: const EdgeInsets.symmetric(
@@ -251,9 +247,12 @@ class _CreateMeetingState extends State<CreateMeeting> {
               ),
             ),
           ),
-          items: [5, 10, 25, 50, 100].map((int value) {
-            return DropdownMenuItem<int>(value: value, child: Text('$value'));
-          }).toList(),
+          items: [5, 10, 25, 50, 100]
+              .map(
+                (int value) =>
+                    DropdownMenuItem<int>(value: value, child: Text('$value')),
+              )
+              .toList(),
           onChanged: (int? newValue) {
             setState(() {
               maxParticipants = newValue!;
@@ -261,58 +260,6 @@ class _CreateMeetingState extends State<CreateMeeting> {
           },
         ),
       ],
-    );
-  }
-
-  Widget _buildMediaToggle({
-    required IconData icon,
-    required String label,
-    required String subtitle,
-    required bool enabled,
-    required Function(bool) onChanged,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.4),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            color: enabled
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).disabledColor,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-                ),
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch(value: enabled, onChanged: onChanged),
-        ],
-      ),
     );
   }
 }
