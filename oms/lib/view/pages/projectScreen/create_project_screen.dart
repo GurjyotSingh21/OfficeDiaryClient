@@ -392,10 +392,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oms/blocs/project_creation/project_creation_bloc.dart';
 import 'package:oms/controllers/services/project_service.dart';
 import 'package:oms/model/team_list_model.dart';
 import 'package:oms/view/widgets/team_list_dropdown.dart';
+import 'package:toastification/toastification.dart';
+import 'package:oms/view/widgets/toast.dart';
 
 class ProjectCreationScreen extends StatefulWidget {
   final String createdBy;
@@ -445,14 +448,20 @@ class _ProjectCreationScreenState extends State<ProjectCreationScreen> {
         body: BlocConsumer<ProjectCreationBloc, ProjectCreationState>(
           listener: (context, state) {
             if (state is ProjectCreationSuccess) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Project created successfully!')),
-              );
-              Navigator.pop(context, true);
-            } else if (state is ProjectCreationFailure) {
-              ScaffoldMessenger.of(
+              showToast(
                 context,
-              ).showSnackBar(SnackBar(content: Text(state.message)));
+                "Project created successfully",
+                "",
+                ToastificationType.success,
+              );
+              context.pop(true);
+            } else if (state is ProjectCreationFailure) {
+              showToast(
+                context,
+                "Project Creation Failed",
+                state.message,
+                ToastificationType.success,
+              );
             }
           },
           builder: (context, state) {
@@ -585,7 +594,7 @@ class _ProjectCreationScreenState extends State<ProjectCreationScreen> {
                             );
                           }
                         },
-                        icon: const Icon(Icons.check),
+                        icon: const Icon(Icons.check, color: Colors.white),
                         label: const Text(
                           "Create Project",
                           style: TextStyle(color: Colors.white),

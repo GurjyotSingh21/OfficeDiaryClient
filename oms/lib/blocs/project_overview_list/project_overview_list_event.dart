@@ -8,9 +8,20 @@ abstract class ProjectOverviewListEvent extends Equatable {
 }
 
 class FetchProjects extends ProjectOverviewListEvent {
-  const FetchProjects();
+  final String userRole;
+
+  const FetchProjects({required this.userRole});
 }
 
 class RefreshProjects extends ProjectOverviewListEvent {
-  const RefreshProjects();
+  final String userRole;
+
+  const RefreshProjects({required this.userRole});
+}
+
+class DeleteProjectRequested extends ProjectOverviewListEvent {
+  final String projectId;
+  final String userId;
+
+  const DeleteProjectRequested({required this.projectId, required this.userId});
 }

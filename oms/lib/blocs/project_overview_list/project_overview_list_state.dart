@@ -20,6 +20,15 @@ class ProjectOverviewListLoaded extends ProjectOverviewListState {
   List<Object?> get props => [projects];
 }
 
+class ProjectDeleted extends ProjectOverviewListState {
+  final String message;
+
+  const ProjectDeleted({required this.message});
+
+  @override
+  List<Object> get props => [message];
+}
+
 class ProjectOverviewListError extends ProjectOverviewListState {
   final String message;
 
