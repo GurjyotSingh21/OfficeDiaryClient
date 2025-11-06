@@ -6,6 +6,7 @@ class AppPath {
   static const meeting = "meeting";
   static const joinMeeting = 'join';
   static const createMeeting = 'create';
+  static const inMeet = "inMeet";
   static const teams = "/teams";
   static const project = "/project";
   static const createProject = "createProject";
@@ -52,6 +53,7 @@ class PathName {
   static const meeting = "meeting";
   static const joinMeeting = 'joinMeeting';
   static const createMeeting = 'createMeeting';
+  static const inMeet = "inMeet";
   static const teams = "teams";
   static const project = " project";
   static const createProject = "createProject";

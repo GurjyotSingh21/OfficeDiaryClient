@@ -33,6 +33,7 @@ import 'package:oms/view/pages/homeScreen/overtimeIn.dart';
 import 'package:oms/view/pages/homeScreen/overtimeOut.dart';
 import 'package:oms/view/pages/homeScreen/welcome.dart';
 import 'package:oms/view/pages/meeting/create_meeting.dart';
+import 'package:oms/view/pages/meeting/in_meet_screen.dart';
 import 'package:oms/view/pages/meeting/join_meeting.dart';
 import 'package:oms/view/pages/meeting/meeting_screen.dart';
 import 'package:oms/view/pages/profileScreen/about_screen.dart';
@@ -457,6 +458,11 @@ class AppGoRouter {
                         path: 'create',
                         name: PathName.createMeeting,
                         builder: (context, state) => const CreateMeeting(),
+                      ),
+                      GoRoute(
+                        path: AppPath.inMeet,
+                        name: PathName.inMeet,
+                        builder: (context, state) => const InMeetScreen(),
                       ),
                     ],
                   ),
