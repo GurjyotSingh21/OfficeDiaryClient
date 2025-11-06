@@ -111,4 +111,63 @@ class ProjectService {
       return {"success": false, "message": "Error fetching projects: $e"};
     }
   }
+
+  /// Fetches all projects assigned to the authenticated employee's team(s)
+  Future<Map<String, dynamic>> fetchMyProjects() async {
+    try {
+      // Retrieve JWT token from secure storage
+      final headers = await getHeaders();
+
+      final uri = Uri.parse('$baseUrl/admin/employees/projects/my');
+      final response = await http.get(uri, headers: headers);
+
+      final responseBody = jsonDecode(response.body);
+      print("Fetch My Projects Status Code: ${response.statusCode}");
+      print("Response Body: $responseBody");
+
+      if (response.statusCode == 200 && responseBody['success'] == true) {
+        return {
+          "success": true,
+          "projects": List<Map<String, dynamic>>.from(responseBody['projects']),
+        };
+      } else {
+        return {
+          "success": false,
+          "message": responseBody['message'] ?? 'Failed to fetch projects',
+          "details": responseBody,
+        };
+      }
+    } catch (e) {
+      return {"success": false, "message": "Error fetching projects: $e"};
+    }
+  }
+
+  /// Deletes a project by its ID (admin-level roles only)
+  Future<Map<String, dynamic>> deleteProjectById(String projectId) async {
+    try {
+      final headers = await getHeaders();
+      final uri = Uri.parse('$baseUrl/admin/employees/projects/$projectId');
+      final response = await http.delete(uri, headers: headers);
+
+      final responseBody = jsonDecode(response.body);
+      print("Delete Project Status Code: ${response.statusCode}");
+      print("Response Body: $responseBody");
+
+      if (response.statusCode == 200 && responseBody['success'] == true) {
+        return {
+          "success": true,
+          "message": responseBody['message'],
+          "deletedProject": responseBody['deletedProject'],
+        };
+      } else {
+        return {
+          "success": false,
+          "message": responseBody['message'] ?? 'Failed to delete project',
+          "statusCode": response.statusCode,
+        };
+      }
+    } catch (e) {
+      return {"success": false, "message": "Error deleting project: $e"};
+    }
+  }
 }
