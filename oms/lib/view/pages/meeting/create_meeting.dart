@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
@@ -26,13 +27,9 @@ class _CreateMeetingState extends State<CreateMeeting> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color:
-                Theme.of(context).appBarTheme.foregroundColor ??
-                Theme.of(context).iconTheme.color,
-          ),
-          onPressed: () => Navigator.pop(context),
+          tooltip: "Back",
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
         ),
       ),
       body: SingleChildScrollView(

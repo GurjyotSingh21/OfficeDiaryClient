@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class JoinMeeting extends StatefulWidget {
   const JoinMeeting({super.key});
@@ -20,13 +21,9 @@ class _JoinMeetingState extends State<JoinMeeting> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color:
-                Theme.of(context).appBarTheme.foregroundColor ??
-                Theme.of(context).iconTheme.color,
-          ),
-          onPressed: () => Navigator.pop(context),
+          tooltip: "Back",
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
         ),
       ),
       body: Padding(

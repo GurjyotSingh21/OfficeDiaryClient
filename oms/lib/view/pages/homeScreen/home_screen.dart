@@ -75,6 +75,22 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
         ),
         centerTitle: true,
+        actions: [
+          Builder(
+            builder: (context) {
+              final authState = context.read<AuthBloc>().state;
+              final String? role = authState.userRole;
+              if (role == 'admin') {
+                return IconButton(
+                  tooltip: 'Meetings',
+                  onPressed: () => context.go(AppPath.fullMeeting),
+                  icon: const Icon(Icons.video_call_outlined),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+        ],
       ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: BlocBuilder<AttendanceHomescreenBloc, AttendanceHomescreenState>(
@@ -207,7 +223,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 .toList(),
                           ),
                         ];
-
                         return SingleChildScrollView(
                           padding: const EdgeInsets.all(16.0),
                           child: Column(
