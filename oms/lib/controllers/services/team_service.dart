@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:oms/model/team_list_model.dart';
 import 'dart:convert';
 import 'package:oms/model/team_model.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -328,6 +329,22 @@ class TeamService {
       }
     } catch (e) {
       return {"success": false, "message": "Error deleting team: $e"};
+    }
+  }
+
+  Future<List<TeamListModel>> fetchTeams() async {
+    final headers = await getHeaders();
+    final uri = Uri.parse('$baseUrl/admin/employees/teams/list');
+    final response = await http.get(uri, headers: headers);
+    print(
+      "Fetch teams list: Response: ${response.statusCode} : ${response.body}",
+    );
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      final List<dynamic> teamsJson = data['teams'];
+      return teamsJson.map((json) => TeamListModel.fromJson(json)).toList();
+    } else {
+      throw Exception('Failed to load teams');
     }
   }
 }

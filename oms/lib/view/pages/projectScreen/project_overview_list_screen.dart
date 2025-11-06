@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oms/controllers/router/router.dart';
+import 'package:oms/blocs/auth/auth_bloc.dart';
 import 'package:oms/blocs/project_overview_list/project_overview_list_bloc.dart';
 import 'package:oms/controllers/services/project_service.dart';
 
@@ -41,6 +42,8 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final userId = context.read<AuthBloc>().state.userId;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -89,7 +92,7 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
                       elevation: 3,
                       child: ListTile(
                         title: Text(
-                          project['name'] ?? 'Untitled Project',
+                          project['project_name'] ?? 'Untitled Project',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -103,12 +106,36 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
                               project['description'] ?? 'No description',
                               style: const TextStyle(fontSize: 14),
                             ),
+                            const SizedBox(height: 6),
+                            Text(
+                              "Team: ${project['team_name'] ?? 'Unknown'}",
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              "Priority: ${project['priority'] ?? 'N/A'} | Category: ${project['category'] ?? 'N/A'}",
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              "Status: ${project['status'] ?? 'N/A'}",
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                            ),
                             const SizedBox(height: 8),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  "Created by: ${project['created_by'] ?? 'Unknown'}",
+                                  "Created by: ${project['created_by_name'] ?? 'Unknown'}",
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey,
@@ -126,13 +153,12 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
                           ],
                         ),
                         onTap: () {
-                          Navigator.pushNamed(
-                            context,
+                          context.pushNamed(
                             AppPath.task,
-                            arguments: {
-                              'projectId': project['id'],
-                              'projectName': project['name'],
-                            },
+                            // pathParameters: {
+                            //   'projectId': project['id'].toString(),
+                            //   'projectName': project['project_name'] ?? '',
+                            // },
                           );
                         },
                       ),
@@ -149,7 +175,10 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
       floatingActionButton: canCreateProjects
           ? FloatingActionButton.extended(
               onPressed: () {
-                context.pushNamed(AppPath.createProject);
+                context.pushNamed(
+                  PathName.createProject,
+                  pathParameters: {'createdBy': userId ?? ''},
+                );
               },
               icon: const Icon(Icons.add),
               label: const Text("Create Project"),

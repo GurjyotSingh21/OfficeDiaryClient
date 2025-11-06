@@ -35,7 +35,7 @@ class ProjectService {
   }) async {
     try {
       final headers = await getHeaders();
-      final uri = Uri.parse('$baseUrl/projects/create');
+      final uri = Uri.parse('$baseUrl/admin/employees/projects/create');
 
       final body = {
         "project_name": projectName,
@@ -88,7 +88,7 @@ class ProjectService {
   Future<Map<String, dynamic>> fetchAllProjects() async {
     try {
       final headers = await getHeaders();
-      final uri = Uri.parse('$baseUrl/projects/all');
+      final uri = Uri.parse('$baseUrl/admin/employees/projects/all');
 
       final response = await http.get(uri, headers: headers);
       final responseBody = jsonDecode(response.body);
@@ -97,7 +97,10 @@ class ProjectService {
       debugPrint("Response Body: $responseBody");
 
       if (response.statusCode == 200 && responseBody['success'] == true) {
-        return {"success": true, "projects": responseBody['projects']};
+        return {
+          "success": true,
+          "projects": List<Map<String, dynamic>>.from(responseBody['projects']),
+        };
       } else {
         return {
           "success": false,

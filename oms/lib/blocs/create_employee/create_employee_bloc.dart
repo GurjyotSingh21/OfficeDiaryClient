@@ -37,6 +37,9 @@ class CreateEmployeeBloc
           "role": event.role,
         }),
       );
+      print(
+        "Create Emoloyee Response: ${response.statusCode} \n Create Employee Message: ${response.body}",
+      );
 
       if (response.statusCode == 201) {
         final body = jsonDecode(response.body);

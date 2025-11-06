@@ -17,7 +17,9 @@ import 'package:oms/blocs/leave/leave_bloc.dart';
 import 'package:oms/blocs/profile_setup/profile_setup_bloc.dart';
 import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
 import 'package:oms/blocs/task/task_bloc.dart';
+import 'package:oms/controllers/services/auth_instance.dart';
 import 'package:oms/controllers/services/team_service.dart';
+import 'package:oms/view/pages/SplashScreen/splash_screen.dart';
 import 'blocs/employee/employee_bloc.dart';
 import 'blocs/create_employee/create_employee_bloc.dart';
 import 'package:oms/blocs/task_form/task_form_bloc.dart';
@@ -47,6 +49,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   dynamic _router;
+  String? _lastRole;
 
   @override
   Widget build(BuildContext context) {
@@ -112,26 +115,71 @@ class _MyAppState extends State<MyApp> {
           create: (context) => TeamDetailsBloc(TeamService()),
         ),
       ],
-      child: Builder(
-        builder: (context) {
-          _router ??= AppGoRouter.getRouter(context.read<AuthBloc>());
+      // child: Builder(
+      //   builder: (context) {
+      //     final role = context.read<AuthBloc>().state.userRole ?? '';
+      //     _router ??= AppGoRouter.getRouter(context.read<AuthBloc>(), role);
 
-          return BlocBuilder<ThemeBloc, ThemeState>(
-            builder: (context, themeState) {
-              ThemeMode themeMode = ThemeMode.system;
-              if (themeState is ThemeLoaded) {
-                themeMode = themeState.themeMode;
-              }
+      //     return BlocBuilder<ThemeBloc, ThemeState>(
+      //       builder: (context, themeState) {
+      //         ThemeMode themeMode = ThemeMode.system;
+      //         if (themeState is ThemeLoaded) {
+      //           themeMode = themeState.themeMode;
+      //         }
 
-              return MaterialApp.router(
-                title: 'OMS',
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: themeMode,
-                routerConfig: _router,
-              );
-            },
+      //         return MaterialApp.router(
+      //           title: 'OMS',
+      //           debugShowCheckedModeBanner: false,
+      //           theme: AppTheme.lightTheme,
+      //           darkTheme: AppTheme.darkTheme,
+      //           themeMode: themeMode,
+      //           routerConfig: _router,
+      //         );
+      //       },
+      //     );
+      //   },
+      // ),
+      child: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, authState) {
+          if (authState is AuthLoading || authState is AuthInitial) {
+            return const MaterialApp(
+              home: SplashScreen(),
+              debugShowCheckedModeBanner: false,
+            );
+          }
+
+          if (authState is Authenticated) {
+            final role = authState.userRole!;
+            // print("MAIN DART ROLE: $role");
+            if (_lastRole != role) {
+              _lastRole = role;
+              _router = AppGoRouter.getRouter(context.read<AuthBloc>(), role);
+            }
+
+            return BlocBuilder<ThemeBloc, ThemeState>(
+              builder: (context, themeState) {
+                ThemeMode themeMode = ThemeMode.system;
+                if (themeState is ThemeLoaded) {
+                  themeMode = themeState.themeMode;
+                }
+
+                return MaterialApp.router(
+                  title: 'OMS',
+                  debugShowCheckedModeBanner: false,
+                  theme: AppTheme.lightTheme,
+                  darkTheme: AppTheme.darkTheme,
+                  themeMode: themeMode,
+                  routerConfig: _router,
+                );
+              },
+            );
+          }
+
+          return MaterialApp(
+            home: AuthInstance(),
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
           );
         },
       ),

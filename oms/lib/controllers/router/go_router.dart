@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:oms/controllers/router/router.dart';
@@ -41,6 +42,8 @@ import 'package:oms/view/pages/profileScreen/notification_page.dart';
 import 'package:oms/view/pages/profileScreen/password_reset_page.dart';
 import 'package:oms/view/pages/profileScreen/settings_screen.dart';
 import 'package:oms/view/pages/profileScreen/theme_selector_page.dart';
+import 'package:oms/view/pages/projectScreen/create_project_screen.dart';
+import 'package:oms/view/pages/projectScreen/project_overview_list_screen.dart';
 import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_daily_logs.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
@@ -283,7 +286,7 @@ class AuthNotifier extends ChangeNotifier {
 }
 
 class AppGoRouter {
-  static GoRouter getRouter(AuthBloc authBloc) => GoRouter(
+  static GoRouter getRouter(AuthBloc authBloc, String role) => GoRouter(
     navigatorKey: _rootNavigatorKey,
 
     initialLocation: AppPath.splash,
@@ -497,34 +500,66 @@ class AppGoRouter {
             ],
           ),
           StatefulShellBranch(
-            navigatorKey: _shellNavigatorTaskKey,
+            navigatorKey: _shellNavigatorProjectKey,
             routes: [
               GoRoute(
-                path: AppPath.task,
-                name: PathName.task,
-                builder: (context, state) => const TaskScreen(),
+                path: AppPath.project,
+                name: PathName.project,
+                builder: (context, state) {
+                  final token = context.read<AuthBloc>().getToken();
+                  final userRole = context.read<AuthBloc>().state.userRole;
+
+                  if (token == null || userRole == null) {
+                    return const Scaffold(
+                      body: Center(child: Text("Missing auth data")),
+                    );
+                  }
+
+                  return ProjectOverviewListScreen(
+                    token: token,
+                    userRole: userRole,
+                  );
+                },
                 routes: [
                   GoRoute(
-                    path: AppPath.taskDetail,
-                    name: PathName.taskDetail,
+                    path: '${AppPath.createProject}/:createdBy',
+                    name: PathName.createProject,
                     builder: (context, state) {
-                      final tasks = state.extra as List<TaskModel>?;
-                      if (tasks != null) {
-                        return TaskDetailScreen(tasks: tasks);
-                      } else {
-                        return const Center(child: Text("No Tasks Assigned"));
-                      }
+                      final createdBy = state.pathParameters['createdBy']!;
+                      return ProjectCreationScreen(createdBy: createdBy);
                     },
                   ),
+
                   GoRoute(
-                    path: AppPath.addTask,
-                    name: PathName.addTask,
-                    builder: (context, state) => const AddTaskScreen(),
-                  ),
-                  GoRoute(
-                    path: AppPath.dailyLogs,
-                    name: PathName.dailyLogs,
-                    builder: (context, state) => const DailyLogsScreen(),
+                    path: AppPath.task,
+                    name: PathName.task,
+                    builder: (context, state) => const TaskScreen(),
+                    routes: [
+                      GoRoute(
+                        path: AppPath.taskDetail,
+                        name: PathName.taskDetail,
+                        builder: (context, state) {
+                          final tasks = state.extra as List<TaskModel>?;
+                          if (tasks != null) {
+                            return TaskDetailScreen(tasks: tasks);
+                          } else {
+                            return const Center(
+                              child: Text("No Tasks Assigned"),
+                            );
+                          }
+                        },
+                      ),
+                      GoRoute(
+                        path: AppPath.addTask,
+                        name: PathName.addTask,
+                        builder: (context, state) => const AddTaskScreen(),
+                      ),
+                      GoRoute(
+                        path: AppPath.dailyLogs,
+                        name: PathName.dailyLogs,
+                        builder: (context, state) => const DailyLogsScreen(),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -555,23 +590,28 @@ class AppGoRouter {
               ),
             ],
           ),
-          StatefulShellBranch(
-            navigatorKey: _shellNavigatorEmployeeKey,
-            routes: [
-              GoRoute(
-                path: AppPath.employee,
-                name: PathName.employee,
-                builder: (context, state) => const EmployeeScreen(),
-                routes: [
-                  GoRoute(
-                    path: AppPath.createEmployee,
-                    name: PathName.createEmployee,
-                    builder: (context, state) => const CreateEmployeeScreen(),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          if (role == 'admin' ||
+              role == 'ceo' ||
+              role == 'product manager' ||
+              role == 'general manager') ...[
+            StatefulShellBranch(
+              navigatorKey: _shellNavigatorEmployeeKey,
+              routes: [
+                GoRoute(
+                  path: AppPath.employee,
+                  name: PathName.employee,
+                  builder: (context, state) => const EmployeeScreen(),
+                  routes: [
+                    GoRoute(
+                      path: AppPath.createEmployee,
+                      name: PathName.createEmployee,
+                      builder: (context, state) => const CreateEmployeeScreen(),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
           StatefulShellBranch(
             navigatorKey: _shellNavigatorProfileKey,
             routes: [
@@ -639,8 +679,8 @@ class AppGoRouter {
   static final _shellNavigatorHomeKey = GlobalKey<NavigatorState>(
     debugLabel: 'home',
   );
-  static final _shellNavigatorTaskKey = GlobalKey<NavigatorState>(
-    debugLabel: 'task',
+  static final _shellNavigatorProjectKey = GlobalKey<NavigatorState>(
+    debugLabel: 'project',
   );
   static final _shellNavigatorTeamsKey = GlobalKey<NavigatorState>(
     debugLabel: 'teams',
