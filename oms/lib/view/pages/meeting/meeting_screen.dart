@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:oms/view/pages/meeting/create_meeting.dart';
-import 'package:oms/view/pages/meeting/join_meeting.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/router.dart';
 
 class MeetingScreen extends StatelessWidget {
   const MeetingScreen({super.key});
@@ -8,6 +8,15 @@ class MeetingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Meeting'),
+        leading: IconButton(
+          tooltip: "Back",
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
+        ),
+        centerTitle: true,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
@@ -36,9 +45,7 @@ class MeetingScreen extends StatelessWidget {
             ),
             const Spacer(),
             GestureDetector(
-              onTap: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const JoinMeeting())),
+              onTap: () => context.pushNamed(PathName.joinMeeting),
               child: Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -116,10 +123,7 @@ class MeetingScreen extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CreateMeeting()),
-                  );
+                  context.pushNamed(PathName.createMeeting);
                 },
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),

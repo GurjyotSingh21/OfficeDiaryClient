@@ -86,11 +86,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Task',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.event, color: unselectedColor, size: 26),
-            activeIcon: Icon(Icons.event, color: selectedColor, size: 26),
-            label: 'Meeting',
-          ),
-          BottomNavigationBarItem(
             icon: Image.asset(
               "assets/logos/employeePage.png",
               color: unselectedColor,

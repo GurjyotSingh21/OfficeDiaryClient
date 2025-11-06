@@ -31,6 +31,9 @@ import 'package:oms/view/pages/homeScreen/offlineTime.dart';
 import 'package:oms/view/pages/homeScreen/overtimeIn.dart';
 import 'package:oms/view/pages/homeScreen/overtimeOut.dart';
 import 'package:oms/view/pages/homeScreen/welcome.dart';
+import 'package:oms/view/pages/meeting/create_meeting.dart';
+import 'package:oms/view/pages/meeting/join_meeting.dart';
+import 'package:oms/view/pages/meeting/meeting_screen.dart';
 import 'package:oms/view/pages/profileScreen/about_screen.dart';
 import 'package:oms/view/pages/profileScreen/help_and_support_screen.dart';
 import 'package:oms/view/pages/profileScreen/my_account_screen.dart';
@@ -44,7 +47,6 @@ import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
 import 'package:oms/view/pages/teamScreen/team_details_screen.dart';
 import 'package:oms/view/pages/teamScreen/teams_overview_list_screen.dart';
-import 'package:oms/view/pages/meeting/meeting_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
 import 'package:oms/view/pages/employeeScreen/employee_screen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -438,9 +440,25 @@ class AppGoRouter {
                     name: PathName.overtimeOut,
                     builder: (context, state) => const OvertimeOutPage(),
                   ),
+                  GoRoute(
+                    path: AppPath.meeting,
+                    name: PathName.meeting,
+                    builder: (context, state) => const MeetingScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'join',
+                        name: PathName.joinMeeting,
+                        builder: (context, state) => const JoinMeeting(),
+                      ),
+                      GoRoute(
+                        path: 'create',
+                        name: PathName.createMeeting,
+                        builder: (context, state) => const CreateMeeting(),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-
               GoRoute(
                 path: AppPath.empHome,
                 name: PathName.empHome,
@@ -509,16 +527,6 @@ class AppGoRouter {
                     builder: (context, state) => const DailyLogsScreen(),
                   ),
                 ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            navigatorKey: _shellNavigatorMeetingKey,
-            routes: [
-              GoRoute(
-                path: AppPath.meeting,
-                name: PathName.meeting,
-                builder: (context, state) => const MeetingScreen(),
               ),
             ],
           ),
@@ -636,9 +644,6 @@ class AppGoRouter {
   );
   static final _shellNavigatorTeamsKey = GlobalKey<NavigatorState>(
     debugLabel: 'teams',
-  );
-  static final _shellNavigatorMeetingKey = GlobalKey<NavigatorState>(
-    debugLabel: 'meeting',
   );
   static final _shellNavigatorEmployeeKey = GlobalKey<NavigatorState>(
     debugLabel: 'employee',
