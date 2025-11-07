@@ -1,4 +1,4 @@
-package com.example.oms
+package com.shopcardd.oms
 
 import io.flutter.embedding.android.FlutterActivity
 
