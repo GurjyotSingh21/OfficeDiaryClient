@@ -10,6 +10,7 @@ import 'package:toastification/toastification.dart';
 Future<bool> showSubmitDailyLogDialog({
   required BuildContext context,
   required String taskId,
+  required String projectId,
 }) async {
   final logController = TextEditingController();
   Map<String, dynamic>? result;
@@ -71,6 +72,7 @@ Future<bool> showSubmitDailyLogDialog({
                             log: result!["log"],
                             hoursWorked: result!["hoursWorked"],
                             images: result!["images"],
+                            projectId: projectId,
                           ),
                         );
                       }

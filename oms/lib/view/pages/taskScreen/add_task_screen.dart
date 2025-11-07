@@ -7,7 +7,13 @@ import 'package:oms/model/employee_model.dart';
 import 'package:oms/blocs/task_form/task_form_bloc.dart';
 
 class AddTaskScreen extends StatefulWidget {
-  const AddTaskScreen({super.key});
+  final String projectId;
+  final String projectName;
+  const AddTaskScreen({
+    super.key,
+    required this.projectId,
+    required this.projectName,
+  });
 
   @override
   State<AddTaskScreen> createState() => _AddTaskScreenState();
@@ -63,6 +69,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
             employee: state.employee!.name,
             empId: state.employee!.id,
             taskPriority: state.priority!,
+            projectId: widget.projectId,
+            projectName: widget.projectName,
           ),
         ),
       ).then((_) {

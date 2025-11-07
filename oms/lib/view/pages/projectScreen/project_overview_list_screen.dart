@@ -171,10 +171,11 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
                               onTap: () {
                                 context.pushNamed(
                                   AppPath.task,
-                                  // pathParameters: {
-                                  //   'projectId': project['id'].toString(),
-                                  //   'projectName': project['project_name'] ?? '',
-                                  // },
+                                  pathParameters: {
+                                    'projectId': project['id'].toString(),
+                                    'projectName':
+                                        project['project_name'] ?? '',
+                                  },
                                 );
                               },
                             ),

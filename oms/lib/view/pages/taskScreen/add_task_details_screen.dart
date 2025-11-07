@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oms/controllers/router/router.dart';
 import 'package:oms/controllers/services/task_service.dart';
 import 'package:oms/controllers/services/employee_list_service.dart';
 import 'package:oms/view/widgets/toast.dart';
@@ -12,6 +13,8 @@ class AddTaskDetailsScreen extends StatelessWidget {
   final String employee;
   final int empId;
   final String taskPriority;
+  final String projectId;
+  final String projectName;
 
   const AddTaskDetailsScreen({
     super.key,
@@ -21,6 +24,8 @@ class AddTaskDetailsScreen extends StatelessWidget {
     required this.employee,
     required this.empId,
     required this.taskPriority,
+    required this.projectId,
+    required this.projectName,
   });
 
   Future<String> getEmployeeById(int id) async {
@@ -121,6 +126,7 @@ class AddTaskDetailsScreen extends StatelessWidget {
                         "priority": taskPriority,
                         "assignedTo": empId,
                         "dueDate": deadline.toIso8601String(),
+                        "projectId": projectId,
                       });
 
                       if (response.containsKey("task")) {
@@ -130,7 +136,13 @@ class AddTaskDetailsScreen extends StatelessWidget {
                           "Task assigned successfully!",
                           ToastificationType.success,
                         );
-                        context.pushReplacement('/task');
+                        context.pushReplacementNamed(
+                          AppPath.task,
+                          pathParameters: {
+                            'projectId': projectId,
+                            'projectName': projectName,
+                          },
+                        );
                       } else {
                         showToast(
                           context,

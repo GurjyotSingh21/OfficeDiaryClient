@@ -29,4 +29,8 @@ class UpdatePriorityEvent extends TaskFormEvent {
   UpdatePriorityEvent(this.priority);
 }
 
-class SubmitTaskEvent extends TaskFormEvent {}
+class SubmitTaskEvent extends TaskFormEvent {
+  final int projectId;
+
+  SubmitTaskEvent({required this.projectId});
+}

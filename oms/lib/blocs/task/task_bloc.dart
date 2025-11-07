@@ -36,7 +36,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       };
 
       if (isAdmin) {
-        final resp = await TaskService.getAllTasks();
+        final resp = await TaskService.getAllTasks(event.projectId);
         if (resp["success"] == true && resp["data"] is List) {
           final allTasks = resp["data"] as List;
           for (var t in allTasks) {
@@ -58,7 +58,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           }
         }
       } else {
-        final resp = await TaskService.getMyTasks();
+        final resp = await TaskService.getMyTasks(event.projectId);
         groupedTasks = {
           "To Do": List<Map<String, dynamic>>.from(resp["todo"] ?? []),
           "In Progress": List<Map<String, dynamic>>.from(
@@ -113,7 +113,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     Emitter<TaskState> emit,
   ) async {
     // simply call fetch
-    add(FetchTasksEvent(force: true));
+    add(FetchTasksEvent(projectId: event.projectId, force: true));
   }
 
   Future<void> _onUpdateTaskStatus(
@@ -133,10 +133,10 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           : "Task moved to $status";
 
       // Refresh after updating
-      add(FetchTasksEvent());
+      add(FetchTasksEvent(projectId: event.projectId));
       emit(TaskActionSuccess(message));
     } catch (e) {
-      add(FetchTasksEvent());
+      add(FetchTasksEvent(projectId: event.projectId));
       emit(TaskError("Failed to update task status: $e"));
     }
   }
@@ -155,11 +155,11 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         imagesWithGPS: event.images ?? [],
       );
       debugPrint("Logs submit message: ${resp["message"]}");
-      add(FetchTasksEvent());
+      add(FetchTasksEvent(projectId: event.projectId));
       emit(TaskActionSuccess(resp["message"] ?? "Log submitted"));
     } catch (e) {
       debugPrint("Failed log submition");
-      add(FetchTasksEvent());
+      add(FetchTasksEvent(projectId: event.projectId));
       emit(TaskError("Failed to submit log: $e"));
     }
   }
@@ -171,7 +171,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     emit(TaskActionInProgress());
     try {
       final resp = await TaskService.deleteTask(event.taskId);
-      add(FetchTasksEvent());
+      add(FetchTasksEvent(projectId: event.projectId));
       emit(TaskActionSuccess(resp["message"] ?? "Task deleted"));
     } catch (e) {
       emit(TaskError("Failed to delete task: $e"));

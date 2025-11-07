@@ -14,7 +14,14 @@ import 'package:oms/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class TaskScreen extends StatefulWidget {
-  const TaskScreen({super.key});
+  final String projectId;
+  final String projectName;
+
+  const TaskScreen({
+    super.key,
+    required this.projectId,
+    required this.projectName,
+  });
 
   @override
   State<TaskScreen> createState() => _TaskScreenState();
@@ -51,7 +58,7 @@ class _TaskScreenState extends State<TaskScreen> {
 
       // fetch tasks via bloc
       final taskBloc = context.read<TaskBloc>();
-      taskBloc.add(FetchTasksEvent());
+      taskBloc.add(FetchTasksEvent(projectId: widget.projectId));
     });
   }
 
@@ -59,76 +66,6 @@ class _TaskScreenState extends State<TaskScreen> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
-  }
-
-  Widget _buildStatusChip(
-    IconData icon,
-    String label,
-    Color color,
-    String pathname,
-  ) {
-    return GestureDetector(
-      onTap: () => context.goNamed(pathname),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.onPrimary,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: color),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 18),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(color: color, fontWeight: FontWeight.w500),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProjectTile(String title) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onPrimary,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface),
-      ),
-      child: ExpansionTile(
-        leading: const Icon(Icons.file_copy_outlined),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-        childrenPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 8,
-        ),
-        children: [
-          _buildStatusChip(
-            Icons.access_time,
-            "To-Do",
-            Colors.red,
-            PathName.task,
-          ),
-          const SizedBox(height: 8),
-          _buildStatusChip(
-            Icons.bar_chart,
-            "In-Progress",
-            Colors.orange,
-            PathName.task,
-          ),
-          const SizedBox(height: 8),
-          _buildStatusChip(
-            Icons.check_circle,
-            "Completed",
-            Colors.green,
-            PathName.task,
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _buildActionButton({
@@ -185,6 +122,21 @@ class _TaskScreenState extends State<TaskScreen> {
     );
   }
 
+  bool isStandardRole(String role) {
+    final standardRoles = [
+      'developer',
+      'ui-ux designer',
+      'employee',
+      'content writer',
+      'video editor',
+      'field executive',
+      'social media handler',
+      'intern',
+      'telemarketer',
+    ];
+    return standardRoles.contains(role.toLowerCase());
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -192,58 +144,40 @@ class _TaskScreenState extends State<TaskScreen> {
     final role = authState.userRole;
 
     return Scaffold(
-      drawer: Drawer(
-        surfaceTintColor: theme.colorScheme.primary,
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    "Projects",
-                    style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-                  ),
-                  IconButton(
-                    tooltip: "Close",
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildProjectTile("Project One"),
-              _buildProjectTile("Project Two"),
-              _buildProjectTile("Project Three"),
-              _buildProjectTile("Project Four"),
-            ],
-          ),
-        ),
-      ),
       appBar: AppBar(
         centerTitle: true,
         title: const Text("Tasks"),
-        leading: Builder(
-          builder: (context) {
-            return IconButton(
-              icon: const Icon(Icons.menu),
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            );
+        leading: IconButton(
+          tooltip: "Back",
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            context.pop();
           },
         ),
         actions: [
           IconButton(
             tooltip: "Daily Logs",
             icon: const Icon(Icons.list_alt_rounded),
-            onPressed: () => context.goNamed(AppPath.dailyLogs),
+            onPressed: () => context.goNamed(
+              AppPath.dailyLogs,
+              pathParameters: {
+                'projectId': widget.projectId,
+                'projectName': widget.projectName,
+              },
+            ),
           ),
         ],
       ),
-      floatingActionButton: role == 'developer' || role == 'ui-ux designer'
+      floatingActionButton: isStandardRole(role!)
           ? null
           : FloatingActionButton(
-              onPressed: () => context.goNamed(AppPath.addTask),
+              onPressed: () => context.goNamed(
+                PathName.addTask,
+                pathParameters: {
+                  'projectId': widget.projectId,
+                  'projectName': widget.projectName,
+                },
+              ),
               tooltip: 'Create Task',
               child: const Icon(Icons.add, color: Colors.white),
             ),
@@ -326,6 +260,15 @@ class _TaskScreenState extends State<TaskScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  "Project Name: ${widget.projectName}",
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Divider(height: 30),
                 TextButton.icon(
                   onPressed: () {
                     setState(() {
@@ -378,14 +321,14 @@ class _TaskScreenState extends State<TaskScreen> {
                   duration: const Duration(milliseconds: 300),
                 ),
                 const Divider(height: 30),
-                Text("Project Board", style: theme.textTheme.titleLarge),
-                Text(
-                  "Use the 3-dot menu on each task to move between columns",
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const Divider(height: 20),
+                // Text("Project Board", style: theme.textTheme.titleLarge),
+                // Text(
+                //   "Use the 3-dot menu on each task to move between columns",
+                //   style: theme.textTheme.bodyMedium?.copyWith(
+                //     color: theme.colorScheme.onSurfaceVariant,
+                //   ),
+                // ),
+                // const Divider(height: 20),
 
                 // Tabs
                 Row(
@@ -603,6 +546,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                       await showSubmitDailyLogDialog(
                                         context: context,
                                         taskId: taskId.toString(),
+                                        projectId: widget.projectId,
                                       );
                                   if (submitted) {
                                     showToast(
@@ -757,6 +701,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                       UpdateTaskStatusEvent(
                                         taskId: taskId,
                                         newStatus: newStatus,
+                                        projectId: widget.projectId,
                                       ),
                                     );
                                   }
@@ -793,7 +738,10 @@ class _TaskScreenState extends State<TaskScreen> {
 
                                 if (confirm == true) {
                                   context.read<TaskBloc>().add(
-                                    DeleteTaskEvent(taskId: taskId.toString()),
+                                    DeleteTaskEvent(
+                                      taskId: taskId.toString(),
+                                      projectId: widget.projectId,
+                                    ),
                                   );
                                 }
                               } else {
@@ -934,6 +882,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                     UpdateTaskStatusEvent(
                                       taskId: taskId,
                                       newStatus: newStatus,
+                                      projectId: widget.projectId,
                                     ),
                                   );
                                 }

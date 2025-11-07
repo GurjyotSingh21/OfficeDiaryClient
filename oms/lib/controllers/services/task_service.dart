@@ -38,9 +38,9 @@ class TaskService {
         body: jsonEncode(taskData),
       );
 
-      //print("Status Code: ${response.statusCode}");
+      print("Status Code: ${response.statusCode}");
       final responseBody = jsonDecode(response.body);
-      //print(response.body);
+      print(response.body);
       if (response.statusCode == 200 || response.statusCode == 201) {
         return responseBody as Map<String, dynamic>;
       } else {
@@ -49,15 +49,15 @@ class TaskService {
         );
       }
     } catch (e) {
-      //print("Error creating task: $e");
+      print("Error creating task: $e");
       rethrow;
     }
   }
 
   //Get My Tasks (Grouped) Api
-  static Future<Map<String, dynamic>> getMyTasks() async {
+  static Future<Map<String, dynamic>> getMyTasks(String projectId) async {
     final headers = await getHeaders();
-    final uri = Uri.parse("$baseUrl/api/tasks");
+    final uri = Uri.parse("$baseUrl/api/tasks?projectId=$projectId");
 
     try {
       final response = await http.get(uri, headers: headers);
@@ -80,10 +80,10 @@ class TaskService {
   }
 
   //Admin: Get All Tasks Api
-  static Future<Map<String, dynamic>> getAllTasks() async {
+  static Future<Map<String, dynamic>> getAllTasks(String projectId) async {
     final headers = await getHeaders();
     final response = await http.get(
-      Uri.parse("$baseUrl/api/tasks/all"),
+      Uri.parse("$baseUrl/api/tasks/all?projectId=$projectId"),
       headers: headers,
     );
     debugPrint("All Task ${response.body}");

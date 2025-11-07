@@ -49,6 +49,7 @@ import 'package:oms/view/pages/taskScreen/add_task_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_daily_logs.dart';
 import 'package:oms/view/pages/taskScreen/task_detail_screen.dart';
 import 'package:oms/view/pages/taskScreen/task_screen.dart';
+import 'package:oms/view/pages/taskScreen/task_screen_wrapper.dart';
 import 'package:oms/view/pages/teamScreen/team_details_screen.dart';
 import 'package:oms/view/pages/teamScreen/teams_overview_list_screen.dart';
 import 'package:oms/view/widgets/error_Screen.dart';
@@ -537,9 +538,16 @@ class AppGoRouter {
                   ),
 
                   GoRoute(
-                    path: AppPath.task,
+                    path: '/project/task/:projectId/:projectName',
                     name: PathName.task,
-                    builder: (context, state) => const TaskScreen(),
+                    builder: (context, state) {
+                      final projectId = state.pathParameters['projectId']!;
+                      final projectName = state.pathParameters['projectName']!;
+                      return TaskScreenWrapper(
+                        projectId: projectId,
+                        projectName: projectName,
+                      );
+                    },
                     routes: [
                       GoRoute(
                         path: AppPath.taskDetail,
@@ -556,9 +564,17 @@ class AppGoRouter {
                         },
                       ),
                       GoRoute(
-                        path: AppPath.addTask,
+                        path: '/addTask',
                         name: PathName.addTask,
-                        builder: (context, state) => const AddTaskScreen(),
+                        builder: (context, state) {
+                          final projectId = state.pathParameters['projectId']!;
+                          final projectName =
+                              state.pathParameters['projectName']!;
+                          return AddTaskScreen(
+                            projectId: projectId,
+                            projectName: projectName,
+                          );
+                        },
                       ),
                       GoRoute(
                         path: AppPath.dailyLogs,
