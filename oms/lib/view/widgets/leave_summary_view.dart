@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:oms/model/leave_model.dart';
+import '/model/leave_model.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
+import '/controllers/router/router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/emp_leave/emp_leave_bloc.dart';
-import 'package:oms/view/widgets/skeleton/emp_leave_skeleton.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/blocs/emp_leave/emp_leave_bloc.dart';
+import '/view/widgets/skeleton/emp_leave_skeleton.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class LeaveSummaryView extends StatefulWidget {

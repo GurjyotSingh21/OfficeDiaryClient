@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
-import 'package:oms/controllers/services/break_service.dart';
+import '/controllers/services/break_service.dart';
 
 part 'break_event.dart';
 part 'break_state.dart';

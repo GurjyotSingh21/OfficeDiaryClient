@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:oms/model/team_model.dart';
+import '/model/team_model.dart';
 
 /// Base abstract class for all states
 abstract class TeamsOverviewListState extends Equatable {

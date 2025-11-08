@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/blocs/employee/employee_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/blocs/employee/employee_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
+import '/controllers/router/router.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:oms/view/widgets/skeleton/employee_skeleton_item.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/view/widgets/skeleton/employee_skeleton_item.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';

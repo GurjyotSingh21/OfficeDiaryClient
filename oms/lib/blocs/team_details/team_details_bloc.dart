@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/controllers/services/team_service.dart';
+import '/controllers/services/team_service.dart';
 import 'package:equatable/equatable.dart';
-import 'package:oms/model/team_model.dart';
-import 'package:oms/model/employee_model.dart';
-import 'package:oms/controllers/services/employee_list_service.dart';
+import '/model/team_model.dart';
+import '/model/employee_model.dart';
+import '/controllers/services/employee_list_service.dart';
 
 part 'team_details_event.dart';
 part 'team_details_state.dart';

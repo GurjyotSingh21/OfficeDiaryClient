@@ -1,10 +1,10 @@
 // import 'package:flutter/material.dart';
 // import 'package:flutter_bloc/flutter_bloc.dart';
 // import 'package:go_router/go_router.dart';
-// import 'package:oms/blocs/auth/auth_bloc.dart';
-// import 'package:oms/blocs/team_creation/team_creation_bloc.dart';
+// import '/blocs/auth/auth_bloc.dart';
+// import '/blocs/team_creation/team_creation_bloc.dart';
 // import 'package:dropdown_search/dropdown_search.dart';
-// import 'package:oms/model/employee_model.dart';
+// import '/model/employee_model.dart';
 
 // class TeamCreationScreen extends StatefulWidget {
 //   const TeamCreationScreen({super.key});
@@ -221,12 +221,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/blocs/team_creation/team_creation_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/blocs/team_creation/team_creation_bloc.dart';
 import 'package:dropdown_search/dropdown_search.dart';
-import 'package:oms/model/employee_model.dart';
+import '/model/employee_model.dart';
 import 'package:toastification/toastification.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/view/widgets/toast.dart';
 
 class TeamCreationScreen extends StatefulWidget {
   const TeamCreationScreen({super.key});

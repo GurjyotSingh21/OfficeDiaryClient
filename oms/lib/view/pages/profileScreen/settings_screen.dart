@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/blocs/theme/theme_bloc.dart';
+import '/controllers/router/router.dart';
+import '/blocs/theme/theme_bloc.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});

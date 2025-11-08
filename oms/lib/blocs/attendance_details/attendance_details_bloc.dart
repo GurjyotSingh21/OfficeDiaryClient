@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:oms/controllers/services/attendance_service.dart';
+import '/controllers/services/attendance_service.dart';
 
 part 'attendance_details_event.dart';
 part 'attendance_details_state.dart';

@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/blocs/task/task_bloc.dart';
-import 'package:oms/blocs/employee_name_cache/employee_name_cache_bloc.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/view/widgets/skeleton/task_skeleton.dart';
-import 'package:oms/view/widgets/task_status_card.dart';
-import 'package:oms/view/widgets/task_item_card.dart';
-import 'package:oms/view/widgets/submit_daily_log_dialog.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/blocs/task/task_bloc.dart';
+import '/blocs/employee_name_cache/employee_name_cache_bloc.dart';
+import '/controllers/router/router.dart';
+import '/view/widgets/skeleton/task_skeleton.dart';
+import '/view/widgets/task_status_card.dart';
+import '/view/widgets/task_item_card.dart';
+import '/view/widgets/submit_daily_log_dialog.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class TaskScreen extends StatefulWidget {

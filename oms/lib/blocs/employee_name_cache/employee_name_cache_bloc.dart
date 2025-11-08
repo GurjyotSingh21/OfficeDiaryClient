@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:oms/controllers/services/employee_list_service.dart';
+import '/controllers/services/employee_list_service.dart';
 
 part 'employee_name_cache_event.dart';
 part 'employee_name_cache_state.dart';

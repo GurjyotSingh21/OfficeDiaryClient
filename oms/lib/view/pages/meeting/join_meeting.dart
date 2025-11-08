@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/view/widgets/media_toggle_tile.dart';
+import '/controllers/router/router.dart';
+import '/view/widgets/media_toggle_tile.dart';
 
 class JoinMeeting extends StatefulWidget {
   const JoinMeeting({super.key});

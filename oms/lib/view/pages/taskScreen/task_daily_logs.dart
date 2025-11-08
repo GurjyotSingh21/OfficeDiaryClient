@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:oms/controllers/services/task_service.dart';
-import 'package:oms/view/widgets/skeleton/daily_log_skeleton_item.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/controllers/services/task_service.dart';
+import '/view/widgets/skeleton/daily_log_skeleton_item.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 import 'package:url_launcher/url_launcher.dart';
 

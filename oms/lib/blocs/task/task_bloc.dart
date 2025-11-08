@@ -2,8 +2,8 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:oms/controllers/services/task_service.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
+import '/controllers/services/task_service.dart';
+import '/blocs/auth/auth_bloc.dart';
 
 part 'task_event.dart';
 part 'task_state.dart';

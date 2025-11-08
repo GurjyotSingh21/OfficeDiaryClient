@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/blocs/emp_leave/emp_leave_bloc.dart';
-import 'package:oms/model/leave_model.dart';
-import 'package:oms/view/widgets/leave_summary_view.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/blocs/emp_leave/emp_leave_bloc.dart';
+import '/model/leave_model.dart';
+import '/view/widgets/leave_summary_view.dart';
 import 'package:intl/intl.dart';
-import 'package:oms/controllers/services/leave_service.dart';
+import '/controllers/services/leave_service.dart';
 
 class EmpLeaveScreen extends StatelessWidget {
   const EmpLeaveScreen({super.key});

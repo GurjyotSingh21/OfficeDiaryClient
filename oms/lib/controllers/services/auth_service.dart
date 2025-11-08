@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
 
 class AuthService {
   static const String baseUrl =

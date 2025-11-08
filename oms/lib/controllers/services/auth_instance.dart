@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:oms/view/pages/auth/login_screen.dart';
-import 'package:oms/view/pages/welcome_screen/homepage.dart';
+import '/view/pages/auth/login_screen.dart';
+import '/view/pages/welcome_screen/homepage.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
 
 class AuthInstance extends StatefulWidget {
   const AuthInstance({super.key});

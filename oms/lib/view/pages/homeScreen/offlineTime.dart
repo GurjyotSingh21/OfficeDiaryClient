@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:oms/blocs/attendance/attendance_bloc.dart';
+import '/blocs/attendance/attendance_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/view/widgets/skeleton/employee_list_skeleton.dart';
+import '/view/widgets/skeleton/employee_list_skeleton.dart';
 
 class OfflineTimePage extends StatefulWidget {
   const OfflineTimePage({super.key});

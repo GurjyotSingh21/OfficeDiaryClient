@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
 import 'teams_overview_list_event.dart';
 import 'teams_overview_list_state.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:oms/controllers/services/team_service.dart';
-import 'package:oms/controllers/services/base_api_service.dart';
+import '/controllers/services/team_service.dart';
+import '/controllers/services/base_api_service.dart';
 
 class TeamsOverviewListBloc
     extends Bloc<TeamsOverviewListEvent, TeamsOverviewListState> {

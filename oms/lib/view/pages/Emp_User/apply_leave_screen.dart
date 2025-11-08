@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/services/leave_service.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/controllers/services/leave_service.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class ApplyLeaveScreen extends StatefulWidget {

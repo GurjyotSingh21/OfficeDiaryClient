@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:oms/controllers/services/team_service.dart';
-import 'package:oms/model/team_list_model.dart';
+import '/controllers/services/team_service.dart';
+import '/model/team_list_model.dart';
 
 class TeamDropdown extends StatefulWidget {
   final void Function(TeamListModel?) onChanged;

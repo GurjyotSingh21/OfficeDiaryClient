@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/blocs/attendance_homescreen/attendance_homescreen_bloc.dart';
-import 'package:oms/blocs/overtime/overtime_bloc.dart';
-import 'package:oms/blocs/break/break_bloc.dart';
-import 'package:oms/blocs/leave/leave_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/model/statusCard.dart';
-import 'package:oms/view/pages/homeScreen/employee_graph.dart';
-import 'package:oms/view/pages/homeScreen/hoursWorkedCard.dart';
-import 'package:oms/view/widgets/status_card.dart';
-import 'package:oms/themes/theme.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/blocs/attendance_homescreen/attendance_homescreen_bloc.dart';
+import '/blocs/overtime/overtime_bloc.dart';
+import '/blocs/break/break_bloc.dart';
+import '/blocs/leave/leave_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/controllers/router/router.dart';
+import '/model/statusCard.dart';
+import '/view/pages/homeScreen/employee_graph.dart';
+import '/view/pages/homeScreen/hoursWorkedCard.dart';
+import '/view/widgets/status_card.dart';
+import '/themes/theme.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
-import 'package:oms/view/widgets/skeleton/home_skeleton.dart';
+import '/view/widgets/skeleton/home_skeleton.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

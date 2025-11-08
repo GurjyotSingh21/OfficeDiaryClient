@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/view/widgets/skeleton/emp_overtime_skeleton.dart';
-import 'package:oms/view/widgets/threeBar_loading.dart';
-import 'package:oms/blocs/overtime_details/overtime_details_bloc.dart';
+import '/view/widgets/skeleton/emp_overtime_skeleton.dart';
+import '/view/widgets/threeBar_loading.dart';
+import '/blocs/overtime_details/overtime_details_bloc.dart';
 
 class EmployeeOvertimeScreen extends StatefulWidget {
   const EmployeeOvertimeScreen({super.key});

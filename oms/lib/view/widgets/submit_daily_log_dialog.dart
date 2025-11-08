@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:oms/blocs/task/task_bloc.dart';
+import '/blocs/task/task_bloc.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:oms/controllers/services/task_service.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/controllers/services/task_service.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 Future<bool> showSubmitDailyLogDialog({

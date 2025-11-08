@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/blocs/teams_overview_list/teams_overview_list_bloc.dart';
-import 'package:oms/blocs/teams_overview_list/teams_overview_list_event.dart';
-import 'package:oms/blocs/teams_overview_list/teams_overview_list_state.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/model/team_model.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/blocs/teams_overview_list/teams_overview_list_bloc.dart';
+import '/blocs/teams_overview_list/teams_overview_list_event.dart';
+import '/blocs/teams_overview_list/teams_overview_list_state.dart';
+import '/controllers/router/router.dart';
+import '/model/team_model.dart';
 import 'package:toastification/toastification.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/view/widgets/toast.dart';
 
 class TeamsOverviewListScreen extends StatefulWidget {
   const TeamsOverviewListScreen({super.key});

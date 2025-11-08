@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:oms/controllers/services/employee_list_service.dart';
-import 'package:oms/model/employee_model.dart' as model;
+import '/controllers/services/employee_list_service.dart';
+import '/model/employee_model.dart' as model;
 
 part 'employee_event.dart';
 part 'employee_state.dart';

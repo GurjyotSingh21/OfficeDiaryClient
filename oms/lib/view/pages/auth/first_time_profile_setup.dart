@@ -5,11 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/blocs/profile_setup/profile_setup_bloc.dart';
-import 'package:oms/controllers/router/router.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/blocs/profile_setup/profile_setup_bloc.dart';
+import '/controllers/router/router.dart';
 
 class FirstTimeProfileSetupScreen extends StatefulWidget {
   const FirstTimeProfileSetupScreen({super.key});

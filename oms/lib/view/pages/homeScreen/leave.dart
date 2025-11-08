@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/blocs/leave/leave_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/blocs/leave/leave_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:oms/view/widgets/skeleton/leave_skeleton.dart';
+import '/view/widgets/skeleton/leave_skeleton.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
-import 'package:oms/controllers/services/leave_service.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/controllers/services/leave_service.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class LeavePage extends StatefulWidget {

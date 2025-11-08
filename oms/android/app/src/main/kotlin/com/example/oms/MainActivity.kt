@@ -1,4 +1,4 @@
-package com.shopcardd.oms
+package com.shopcardd.officediary
 
 import io.flutter.embedding.android.FlutterActivity
 

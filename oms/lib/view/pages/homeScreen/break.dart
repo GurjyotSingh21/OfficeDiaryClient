@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:oms/blocs/break/break_bloc.dart';
-import 'package:oms/view/widgets/skeleton/employee_list_skeleton.dart';
+import '/blocs/break/break_bloc.dart';
+import '/view/widgets/skeleton/employee_list_skeleton.dart';
 
 class BreakPage extends StatefulWidget {
   const BreakPage({super.key});

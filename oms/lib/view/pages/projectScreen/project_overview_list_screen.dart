@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/blocs/project_overview_list/project_overview_list_bloc.dart';
-import 'package:oms/controllers/services/project_service.dart';
+import '/controllers/router/router.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/blocs/project_overview_list/project_overview_list_bloc.dart';
+import '/controllers/services/project_service.dart';
 import 'package:toastification/toastification.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/view/widgets/toast.dart';
 
 class ProjectOverviewListScreen extends StatefulWidget {
   final String token;

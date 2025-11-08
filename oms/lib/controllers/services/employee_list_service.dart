@@ -1,7 +1,7 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:oms/model/employee_model.dart';
+import '/model/employee_model.dart';
 
 class EmployeeListService {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
