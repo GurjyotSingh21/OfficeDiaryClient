@@ -116,30 +116,6 @@ class _MyAppState extends State<MyApp> {
           create: (context) => TeamDetailsBloc(TeamService()),
         ),
       ],
-      // child: Builder(
-      //   builder: (context) {
-      //     final role = context.read<AuthBloc>().state.userRole ?? '';
-      //     _router ??= AppGoRouter.getRouter(context.read<AuthBloc>(), role);
-
-      //     return BlocBuilder<ThemeBloc, ThemeState>(
-      //       builder: (context, themeState) {
-      //         ThemeMode themeMode = ThemeMode.system;
-      //         if (themeState is ThemeLoaded) {
-      //           themeMode = themeState.themeMode;
-      //         }
-
-      //         return MaterialApp.router(
-      //           title: 'OMS',
-      //           debugShowCheckedModeBanner: false,
-      //           theme: AppTheme.lightTheme,
-      //           darkTheme: AppTheme.darkTheme,
-      //           themeMode: themeMode,
-      //           routerConfig: _router,
-      //         );
-      //       },
-      //     );
-      //   },
-      // ),
       child: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, authState) {
           if (authState is AuthLoading || authState is AuthInitial) {
@@ -165,7 +141,7 @@ class _MyAppState extends State<MyApp> {
                 }
 
                 return MaterialApp.router(
-                  title: 'OMS',
+                  title: 'Office Diary',
                   debugShowCheckedModeBanner: false,
                   theme: AppTheme.lightTheme,
                   darkTheme: AppTheme.darkTheme,

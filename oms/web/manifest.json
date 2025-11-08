@@ -1,6 +1,6 @@
 {
-    "name": "oms",
-    "short_name": "oms",
+    "name": "officediary",
+    "short_name": "officediary",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

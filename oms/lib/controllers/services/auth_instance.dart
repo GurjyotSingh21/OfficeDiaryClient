@@ -43,7 +43,7 @@ class _AuthInstanceState extends State<AuthInstance> {
           return const SizedBox.shrink(); // still initializing
         }
         if (!_seenOnboarding) {
-          return const Showcase(title: "OMS");
+          return const Showcase(title: "officediary");
         }
 
         return const LoginScreen();
