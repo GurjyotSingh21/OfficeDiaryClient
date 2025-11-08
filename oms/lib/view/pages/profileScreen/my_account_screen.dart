@@ -1,0 +1,276 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/controllers/services/profile_service.dart';
+import '/view/widgets/toast.dart';
+import 'package:toastification/toastification.dart';
+
+class MyAccountScreen extends StatefulWidget {
+  const MyAccountScreen({super.key});
+
+  @override
+  State<MyAccountScreen> createState() => _MyAccountScreenState();
+}
+
+class _MyAccountScreenState extends State<MyAccountScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  // Controllers
+  late TextEditingController _phoneController;
+  late String oldPhoneNumber;
+  late TextEditingController _currAddressController;
+  // late TextEditingController _otpController;
+
+  // // OTP state
+  // bool _otpRequested = false;
+  // bool _phoneValidated = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      oldPhoneNumber = authState.user?['phoneNumber'] ?? "";
+
+      _phoneController = TextEditingController(
+        text: authState.user?['phoneNumber'] ?? "",
+      );
+      _currAddressController = TextEditingController(
+        text: authState.user?['currentAddress'] ?? "",
+      );
+      // _otpController = TextEditingController();
+    }
+  }
+
+  // 📲 Send OTP
+  /*Future<void> _requestOtp() async {
+    try {
+      if (_phoneController.text.length == 10) {
+        await ProfileService.sendOtp(_phoneController.text);
+        setState(() => _otpRequested = true);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("OTP sent to your phone number.")),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Enter a valid phone number.")),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to send OTP: $e")));
+    }
+  }*/
+
+  // ✅ Verify OTP
+  /*Future<void> _validateOtp() async {
+    try {
+      await ProfileService.verifyOtp(
+        _phoneController.text,
+        _otpController.text,
+      );
+
+      setState(() => _phoneValidated = true);
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Phone number validated ✅")));
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Invalid OTP ❌ $e")));
+    }
+  }
+
+  void _showNotValidNumber() {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text("New phone number not validated❌")));
+  }*/
+
+  // 📝 Update Profile
+  Future<void> _updateProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    try {
+      final response = await ProfileService.updateProfile(
+        phoneNumber: _phoneController.text,
+        currentAddress: _currAddressController.text,
+      );
+
+      showToast(
+        context,
+        "Success",
+        response["message"] ?? "Profile updated",
+        ToastificationType.success,
+      );
+
+      context.pop();
+    } catch (e) {
+      showToast(context, "Error", "Error: $e", ToastificationType.error);
+    }
+  }
+
+  // Widget for read-only fields
+  Widget _buildReadOnlyField(String label, String value, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon),
+          border: const OutlineInputBorder(),
+        ),
+        child: Text(value),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    final authState = context.read<AuthBloc>().state;
+    if (authState is Authenticated) {
+      final String name = authState.user?['name'] ?? "Unknown";
+      final String role = authState.userRole ?? "N/A";
+      final String email = authState.user?['email'] ?? "no-email";
+      final String permanentAdd =
+          authState.user?['permanentAddress'] ?? "no-PermanentAddress";
+      final String phoneNumber = authState.user?['phoneNumber'] ?? "no-phone";
+
+      return Scaffold(
+        appBar: AppBar(centerTitle: true, title: const Text("Edit Profile")),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                Text("You can edit some of your personal details here"),
+                const SizedBox(height: 30),
+
+                // Read-only fields
+                _buildReadOnlyField("Name", name, Icons.person_outline),
+                _buildReadOnlyField(
+                  "Role",
+                  role.toUpperCase(),
+                  Icons.work_outline,
+                ),
+                _buildReadOnlyField("Email", email, Icons.email_outlined),
+                _buildReadOnlyField(
+                  "Phone Number",
+                  phoneNumber,
+                  Icons.phone_outlined,
+                ),
+
+                // Commented out original phone number and OTP section
+                /*
+                // Phone with OTP
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _phoneController,
+                        decoration: InputDecoration(
+                          labelText: "Phone Number",
+                          prefixIcon: const Icon(Icons.phone_outlined),
+                          suffixIcon: _phoneValidated
+                              ? const Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                )
+                              : null,
+                        ),
+                        keyboardType: TextInputType.phone,
+                        validator: (v) => v == null || v.isEmpty
+                            ? "Enter phone number"
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    if (!_otpRequested)
+                      ElevatedButton(
+                        onPressed: _requestOtp,
+                        child: const Text("Get OTP"),
+                      ),
+                  ],
+                ),
+                if (_otpRequested && !_phoneValidated) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _otpController,
+                          decoration: const InputDecoration(
+                            labelText: "Enter OTP",
+                            prefixIcon: Icon(Icons.lock_outlined),
+                          ),
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      ElevatedButton(
+                        onPressed: _validateOtp,
+                        child: const Text("Validate"),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 15),
+                */
+
+                // Addresses
+                _buildReadOnlyField(
+                  "Permanent Address",
+                  permanentAdd,
+                  Icons.home_outlined,
+                ),
+                const SizedBox(height: 15),
+                TextFormField(
+                  controller: _currAddressController,
+                  decoration: const InputDecoration(
+                    labelText: "Current Address",
+                    prefixIcon: Icon(Icons.location_on_outlined),
+                  ),
+                  validator: (v) =>
+                      v == null || v.isEmpty ? "Enter current address" : null,
+                ),
+                const SizedBox(height: 30),
+
+                // Update button
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                    ),
+                    onPressed: _updateProfile,
+                    // onPressed:
+                    //     _phoneController.text != oldPhoneNumber &&
+                    //         _phoneValidated
+                    //     ? _updateProfile
+                    //     : _phoneController.text == oldPhoneNumber
+                    //     ? _updateProfile
+                    //     : _showNotValidNumber,
+                    child: const Text(
+                      "Update",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return const Center(child: CircularProgressIndicator());
+  }
+}

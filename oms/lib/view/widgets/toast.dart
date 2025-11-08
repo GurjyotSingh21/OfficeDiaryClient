@@ -1,0 +1,24 @@
+import 'package:flutter/material.dart';
+import 'package:toastification/toastification.dart';
+
+void showToast(
+  BuildContext context,
+  String title,
+  String description,
+  ToastificationType type, {
+  Duration duration = const Duration(seconds: 3),
+}) {
+  toastification.show(
+    context: context,
+    type: type,
+    style: ToastificationStyle.flat,
+    title: Text(title),
+    description: Text(description),
+    alignment: Alignment.bottomCenter,
+    autoCloseDuration: duration,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    foregroundColor: Theme.of(context).colorScheme.onSurface,
+    borderRadius: BorderRadius.circular(12),
+    padding: const EdgeInsets.all(16),
+  );
+}
