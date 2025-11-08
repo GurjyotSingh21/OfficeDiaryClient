@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:oms/view/widgets/threeBar_loading.dart';
+import '/view/widgets/threeBar_loading.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/controllers/router/router.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class InMeetScreen extends StatefulWidget {

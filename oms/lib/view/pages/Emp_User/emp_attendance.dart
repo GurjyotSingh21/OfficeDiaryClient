@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/view/widgets/skeleton/emp_attendance_skeleton.dart';
-import 'package:oms/view/widgets/threeBar_loading.dart';
-import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
+import '/view/widgets/skeleton/emp_attendance_skeleton.dart';
+import '/view/widgets/threeBar_loading.dart';
+import '/blocs/attendance_details/attendance_details_bloc.dart';
 
 class EmployeeAttendanceScreen extends StatefulWidget {
   const EmployeeAttendanceScreen({super.key});

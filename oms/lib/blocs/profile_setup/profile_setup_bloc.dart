@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/controllers/services/profile_service.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/controllers/services/profile_service.dart';
 
 part 'profile_setup_event.dart';
 part 'profile_setup_state.dart';

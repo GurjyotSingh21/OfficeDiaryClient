@@ -1,6 +1,6 @@
 // import 'package:flutter_bloc/flutter_bloc.dart';
-// import 'package:oms/blocs/auth/auth_bloc.dart';
-// import 'package:oms/controllers/router/router.dart';
+// import '/blocs/auth/auth_bloc.dart';
+// import '/controllers/router/router.dart';
 // import 'package:flutter/material.dart';
 // import 'package:go_router/go_router.dart';
 
@@ -155,8 +155,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/controllers/router/router.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/controllers/router/router.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key, this.navigationShell, this.role});

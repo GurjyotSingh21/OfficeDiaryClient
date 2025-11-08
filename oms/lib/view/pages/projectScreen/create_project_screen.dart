@@ -1,7 +1,7 @@
 // // import 'package:flutter/material.dart';
 // // import 'package:flutter_bloc/flutter_bloc.dart';
-// // import 'package:oms/blocs/project_creation/project_creation_bloc.dart';
-// // import 'package:oms/controllers/services/project_service.dart';
+// // import '/blocs/project_creation/project_creation_bloc.dart';
+// // import '/controllers/services/project_service.dart';
 
 // // class ProjectCreationScreen extends StatefulWidget {
 // //   final String token;
@@ -158,8 +158,8 @@
 
 // import 'package:flutter/material.dart';
 // import 'package:flutter_bloc/flutter_bloc.dart';
-// import 'package:oms/blocs/project_creation/project_creation_bloc.dart';
-// import 'package:oms/controllers/services/project_service.dart';
+// import '/blocs/project_creation/project_creation_bloc.dart';
+// import '/controllers/services/project_service.dart';
 
 // class ProjectCreationScreen extends StatefulWidget {
 //   final String createdBy;
@@ -393,12 +393,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/blocs/project_creation/project_creation_bloc.dart';
-import 'package:oms/controllers/services/project_service.dart';
-import 'package:oms/model/team_list_model.dart';
-import 'package:oms/view/widgets/team_list_dropdown.dart';
+import '/blocs/project_creation/project_creation_bloc.dart';
+import '/controllers/services/project_service.dart';
+import '/model/team_list_model.dart';
+import '/view/widgets/team_list_dropdown.dart';
 import 'package:toastification/toastification.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/view/widgets/toast.dart';
 
 class ProjectCreationScreen extends StatefulWidget {
   final String createdBy;

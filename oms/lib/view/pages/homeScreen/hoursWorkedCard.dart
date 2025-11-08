@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:oms/controllers/services/attendance_service.dart';
-import 'package:oms/model/hours_worked_data.dart';
+import '/controllers/services/attendance_service.dart';
+import '/model/hours_worked_data.dart';
 
 class HoursWorkedCard extends StatefulWidget {
   const HoursWorkedCard({super.key});

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/controllers/services/leave_service.dart';
-import 'package:oms/model/leave_model.dart';
+import '/controllers/services/leave_service.dart';
+import '/model/leave_model.dart';
 
 part 'leave_event.dart';
 part 'leave_state.dart';

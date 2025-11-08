@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:oms/controllers/services/leave_service.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/model/leave_model.dart';
+import '/controllers/services/leave_service.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/model/leave_model.dart';
 
 part 'emp_leave_event.dart';
 part 'emp_leave_state.dart';

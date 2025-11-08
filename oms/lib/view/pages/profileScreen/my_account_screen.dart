@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/controllers/services/profile_service.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/controllers/services/profile_service.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class MyAccountScreen extends StatefulWidget {

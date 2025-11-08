@@ -1,14 +1,14 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
+import '/blocs/auth/auth_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/controllers/services/auth_service.dart';
-import 'package:oms/view/widgets/toast.dart';
-import 'package:oms/view/widgets/threeBar_loading.dart';
-import 'package:oms/view/widgets/CustomTextField.dart';
+import '/controllers/router/router.dart';
+import '/controllers/services/auth_service.dart';
+import '/view/widgets/toast.dart';
+import '/view/widgets/threeBar_loading.dart';
+import '/view/widgets/CustomTextField.dart';
 import 'package:toastification/toastification.dart';
 
 class LoginScreen extends StatelessWidget {

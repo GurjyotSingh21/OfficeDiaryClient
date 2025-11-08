@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/controllers/services/task_service.dart';
-import 'package:oms/controllers/services/employee_list_service.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/controllers/router/router.dart';
+import '/controllers/services/task_service.dart';
+import '/controllers/services/employee_list_service.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class AddTaskDetailsScreen extends StatelessWidget {

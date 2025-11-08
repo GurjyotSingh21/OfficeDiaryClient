@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
-import 'package:oms/controllers/services/overtime_service.dart';
+import '/controllers/services/overtime_service.dart';
 
 part 'overtime_event.dart';
 part 'overtime_state.dart';

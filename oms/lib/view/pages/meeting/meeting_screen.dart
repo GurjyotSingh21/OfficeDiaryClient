@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
+import '/controllers/router/router.dart';
 
 class MeetingScreen extends StatelessWidget {
   const MeetingScreen({super.key});

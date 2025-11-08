@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:oms/themes/theme.dart';
-import 'package:oms/view/pages/auth/login_screen.dart';
+import '/themes/theme.dart';
+import '/view/pages/auth/login_screen.dart';
 
 class FluidCard extends StatelessWidget {
   final String color;

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:oms/controllers/services/base_api_service.dart';
-import 'package:oms/model/leave_model.dart';
+import '/controllers/services/base_api_service.dart';
+import '/model/leave_model.dart';
 
 class LeaveService extends BaseApiService {
   final String userId;

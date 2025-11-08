@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:oms/model/task_model.dart';
+import '/model/task_model.dart';
 
 class TaskDetailScreen extends StatelessWidget {
   // This screen expects a list of tasks.

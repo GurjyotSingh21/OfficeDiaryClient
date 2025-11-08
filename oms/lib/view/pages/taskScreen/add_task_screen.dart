@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/view/pages/taskScreen/add_task_details_screen.dart';
-import 'package:oms/model/employee_model.dart';
-import 'package:oms/blocs/task_form/task_form_bloc.dart';
+import '/view/pages/taskScreen/add_task_details_screen.dart';
+import '/model/employee_model.dart';
+import '/blocs/task_form/task_form_bloc.dart';
 
 class AddTaskScreen extends StatefulWidget {
   final String projectId;

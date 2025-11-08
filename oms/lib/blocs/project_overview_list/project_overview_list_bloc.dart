@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:oms/controllers/services/project_service.dart';
+import '/controllers/services/project_service.dart';
 
 part 'project_overview_list_event.dart';
 part 'project_overview_list_state.dart';

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oms/controllers/router/router.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/controllers/router/router.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
-import 'package:oms/view/widgets/media_toggle_tile.dart';
+import '/view/widgets/media_toggle_tile.dart';
 
 class CreateMeeting extends StatefulWidget {
   const CreateMeeting({super.key});

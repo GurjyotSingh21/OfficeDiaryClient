@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:oms/blocs/auth/auth_bloc.dart';
-import 'package:oms/blocs/attendance_details/attendance_details_bloc.dart';
-import 'package:oms/controllers/router/router.dart';
+import '/blocs/auth/auth_bloc.dart';
+import '/blocs/attendance_details/attendance_details_bloc.dart';
+import '/controllers/router/router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:oms/view/widgets/toast.dart';
+import '/view/widgets/toast.dart';
 import 'package:toastification/toastification.dart';
 
 class UserEmployeeScreen extends StatefulWidget {
