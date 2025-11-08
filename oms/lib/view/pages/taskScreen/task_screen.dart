@@ -15,11 +15,13 @@ import 'package:toastification/toastification.dart';
 
 class TaskScreen extends StatefulWidget {
   final String projectId;
+  final String teamId;
   final String projectName;
 
   const TaskScreen({
     super.key,
     required this.projectId,
+    required this.teamId,
     required this.projectName,
   });
 
@@ -176,6 +178,7 @@ class _TaskScreenState extends State<TaskScreen> {
                 pathParameters: {
                   'projectId': widget.projectId,
                   'projectName': widget.projectName,
+                  'teamId': widget.teamId,
                 },
               ),
               tooltip: 'Create Task',

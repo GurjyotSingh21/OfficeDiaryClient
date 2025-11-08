@@ -159,6 +159,7 @@ class TaskService {
   static Future<Map<String, dynamic>> submitDailyLog({
     required String taskId,
     required String log,
+    required String projectId,
     required double hoursWorked,
     required List<Map<String, dynamic>> imagesWithGPS, // must include imageUrl
   }) async {
@@ -209,8 +210,11 @@ class TaskService {
   }
 
   //Get daily Logs Admin & Employees
-  static Future<List<Map<String, dynamic>>> fetchTaskLogs(String token) async {
-    final url = Uri.parse("$baseUrl/api/tasks/logs");
+  static Future<List<Map<String, dynamic>>> fetchTaskLogs(
+    String token,
+    String projectId,
+  ) async {
+    final url = Uri.parse("$baseUrl/api/tasks/logs?projectId=$projectId");
 
     final response = await http.get(
       url,

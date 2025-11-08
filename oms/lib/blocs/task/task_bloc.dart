@@ -153,6 +153,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         log: event.log,
         hoursWorked: event.hoursWorked,
         imagesWithGPS: event.images ?? [],
+        projectId: event.projectId,
       );
       debugPrint("Logs submit message: ${resp["message"]}");
       add(FetchTasksEvent(projectId: event.projectId));

@@ -2,7 +2,11 @@ part of 'task_form_bloc.dart';
 
 abstract class TaskFormEvent {}
 
-class LoadEmployeesEvent extends TaskFormEvent {}
+class LoadEmployeesEvent extends TaskFormEvent {
+  final int teamId;
+
+  LoadEmployeesEvent(this.teamId);
+}
 
 class UpdateTitleEvent extends TaskFormEvent {
   final String title;

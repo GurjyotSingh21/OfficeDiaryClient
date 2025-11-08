@@ -538,14 +538,16 @@ class AppGoRouter {
                   ),
 
                   GoRoute(
-                    path: '/project/task/:projectId/:projectName',
+                    path: '/project/task/:projectId/:projectName/:teamId',
                     name: PathName.task,
                     builder: (context, state) {
                       final projectId = state.pathParameters['projectId']!;
                       final projectName = state.pathParameters['projectName']!;
+                      final teamId = state.pathParameters['teamId']!;
                       return TaskScreenWrapper(
                         projectId: projectId,
                         projectName: projectName,
+                        teamId: teamId,
                       );
                     },
                     routes: [
@@ -570,8 +572,10 @@ class AppGoRouter {
                           final projectId = state.pathParameters['projectId']!;
                           final projectName =
                               state.pathParameters['projectName']!;
+                          final teamId = state.pathParameters['teamId']!;
                           return AddTaskScreen(
                             projectId: projectId,
+                            teamId: teamId,
                             projectName: projectName,
                           );
                         },
@@ -579,7 +583,15 @@ class AppGoRouter {
                       GoRoute(
                         path: AppPath.dailyLogs,
                         name: PathName.dailyLogs,
-                        builder: (context, state) => const DailyLogsScreen(),
+                        builder: (context, state) {
+                          final projectId = state.pathParameters['projectId']!;
+                          final projectName =
+                              state.pathParameters['projectName']!;
+                          return DailyLogsScreen(
+                            projectId: projectId,
+                            projectName: projectName,
+                          );
+                        },
                       ),
                     ],
                   ),

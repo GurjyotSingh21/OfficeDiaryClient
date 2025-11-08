@@ -36,6 +36,42 @@ class EmployeeListService {
     }
   }
 
+  Future<List<Employee>> fetchTeamEmployees(int teamId) async {
+    final token = await _storage.read(key: 'jwt_token');
+    print("Passed Team ID: $teamId");
+    if (token == null) return [];
+    final uri = Uri.parse(
+      '$baseUrl/api/admin/employees/employees/team?teamId=$teamId',
+    );
+
+    try {
+      final response = await http.get(
+        uri,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+      final responseBody = jsonDecode(response.body);
+      print("Team Employee List: ${response.statusCode}");
+      print("Team Employee List Response: $responseBody");
+
+      if (response.statusCode == 200 && responseBody['success'] == true) {
+        final decoded = jsonDecode(response.body);
+        final List<dynamic>? data = decoded['employees'] ?? decoded['data'];
+        if (data == null) return [];
+
+        return data.map((e) => Employee.fromJson(e)).toList();
+      } else {
+        throw Exception(
+          'Failed to fetch team employees: ${responseBody['message'] ?? 'Unknown error'}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error fetching team employees: $e');
+    }
+  }
+
   // Employee Details By id: username & role.
   Future<Employee> getEmployeeById(int userId) async {
     try {

@@ -79,18 +79,18 @@ class _MyAppState extends State<MyApp> {
           create: (context) =>
               ProfileSetupBloc(authBloc: context.read<AuthBloc>()),
         ),
-        // BlocProvider<TaskBloc>(
-        //   create: (context) {
-        //     return TaskBloc(authBloc: context.read<AuthBloc>())
-        //       ..add(FetchTasksEvent());
-        //   },
-        // ),
+        BlocProvider<TaskBloc>(
+          create: (context) {
+            return TaskBloc(authBloc: context.read<AuthBloc>())
+              ..add(FetchTasksEvent(projectId: ''));
+          },
+        ),
         BlocProvider<EmployeeNameCacheBloc>(
           create: (context) =>
               EmployeeNameCacheBloc(employeeService: EmployeeListService()),
         ),
         BlocProvider<TaskFormBloc>(
-          create: (context) => TaskFormBloc()..add(LoadEmployeesEvent()),
+          create: (context) => TaskFormBloc()..add(LoadEmployeesEvent(0)),
         ),
         BlocProvider<EmployeeBloc>(
           create: (context) =>

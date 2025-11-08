@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:oms/view/pages/taskScreen/task_screen_wrapper.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:oms/blocs/task/task_bloc.dart';
@@ -62,34 +63,38 @@ Future<bool> showSubmitDailyLogDialog({
                   ),
                 ),
               ),
-              FilledButton.icon(
-                onPressed: isSubmitted
-                    ? () {
-                        Navigator.pop(dialogContext);
-                        context.read<TaskBloc>().add(
-                          SubmitDailyLogEvent(
-                            taskId: taskId,
-                            log: result!["log"],
-                            hoursWorked: result!["hoursWorked"],
-                            images: result!["images"],
-                            projectId: projectId,
-                          ),
-                        );
-                      }
-                    : null,
-                label: const Text("Submit"),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
+              Builder(
+                builder: (blocContext) => FilledButton.icon(
+                  onPressed: isSubmitted
+                      ? () {
+                          Navigator.pop(dialogContext);
+                          blocContext.read<TaskBloc>().add(
+                            SubmitDailyLogEvent(
+                              taskId: taskId,
+                              log: result!["log"],
+                              hoursWorked: result!["hoursWorked"],
+                              images: result!["images"],
+                              projectId: projectId,
+                            ),
+                          );
+                        }
+                      : null,
+                  icon: const Icon(Icons.send),
+                  label: const Text("Submit"),
+
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    backgroundColor: isSubmitted
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.primary.withAlpha(100),
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  backgroundColor: isSubmitted
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.primary.withAlpha(100),
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
               ),
             ],

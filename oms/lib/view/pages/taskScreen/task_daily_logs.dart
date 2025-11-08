@@ -9,7 +9,13 @@ import 'package:toastification/toastification.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DailyLogsScreen extends StatefulWidget {
-  const DailyLogsScreen({super.key});
+  final String projectId;
+  final String projectName;
+  const DailyLogsScreen({
+    super.key,
+    required this.projectId,
+    required this.projectName,
+  });
 
   @override
   State<DailyLogsScreen> createState() => _DailyLogsScreenState();
@@ -34,7 +40,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
       if (authState is Authenticated) {
         setState(() => isAdmin = authState.role.toLowerCase() == 'admin');
         final token = authState.token;
-        final logs = await TaskService.fetchTaskLogs(token);
+        final logs = await TaskService.fetchTaskLogs(token, widget.projectId);
         setState(() {
           _allLogs = logs;
           _filteredLogs = logs;
@@ -414,9 +420,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                                       BorderRadius.circular(12),
                                                 ),
                                                 child: Text(
-                                                  _formatDate(
-                                                    log['created_at'],
-                                                  ),
+                                                  _formatDate(log['createdAt']),
                                                   style: theme
                                                       .textTheme
                                                       .bodySmall
@@ -433,7 +437,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                           ),
                                           const SizedBox(height: 12),
 
-                                          if (log['hours_worked'] != null)
+                                          if (log['hoursWorked'] != null)
                                             Row(
                                               children: [
                                                 Icon(
@@ -445,7 +449,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                                 ),
                                                 const SizedBox(width: 4),
                                                 Text(
-                                                  '${log['hours_worked']} hrs worked',
+                                                  '${log['hoursWorked']} hrs worked',
                                                   style: theme
                                                       .textTheme
                                                       .bodyMedium
@@ -470,7 +474,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                               const SizedBox(width: 4),
                                               Expanded(
                                                 child: Text(
-                                                  'Assigned By: ${log['assigned_by_name'] ?? 'N/A'}',
+                                                  'Assigned By: ${log['assignedByName'] ?? 'N/A'}',
                                                   style: theme
                                                       .textTheme
                                                       .bodyMedium,
@@ -491,7 +495,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                               const SizedBox(width: 4),
                                               Expanded(
                                                 child: Text(
-                                                  'Assigned To: ${log['assigned_to_name'] ?? 'N/A'}',
+                                                  'Assigned To: ${log['assignedToName'] ?? 'N/A'}',
                                                   style: theme
                                                       .textTheme
                                                       .bodyMedium,
@@ -520,7 +524,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
                                               ),
                                             ),
                                             child: Text(
-                                              log['daily_log'] ??
+                                              log['dailyLog'] ??
                                                   'No log message available.',
                                               style: theme.textTheme.bodyLarge
                                                   ?.copyWith(

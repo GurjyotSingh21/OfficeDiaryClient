@@ -9,9 +9,11 @@ import 'package:oms/blocs/task_form/task_form_bloc.dart';
 class AddTaskScreen extends StatefulWidget {
   final String projectId;
   final String projectName;
+  final String teamId;
   const AddTaskScreen({
     super.key,
     required this.projectId,
+    required this.teamId,
     required this.projectName,
   });
 
@@ -32,7 +34,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<TaskFormBloc>().add(LoadEmployeesEvent());
+    context.read<TaskFormBloc>().add(
+      LoadEmployeesEvent(int.tryParse(widget.teamId)!),
+    );
 
     _selectedEmployee = null;
     _selectedPriority = null;
@@ -76,7 +80,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       ).then((_) {
         _titleController.clear();
         _descController.clear();
-        context.read<TaskFormBloc>().add(LoadEmployeesEvent());
+        context.read<TaskFormBloc>().add(
+          LoadEmployeesEvent(int.tryParse(widget.teamId)!),
+        );
       });
       setState(() {
         _selectedEmployee = null;

@@ -173,6 +173,7 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
                                   AppPath.task,
                                   pathParameters: {
                                     'projectId': project['id'].toString(),
+                                    'teamId': project['team_id'].toString(),
                                     'projectName':
                                         project['project_name'] ?? '',
                                   },
