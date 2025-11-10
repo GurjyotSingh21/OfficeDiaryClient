@@ -27,7 +27,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>OD Office Diary</string>
+				<string>OfficeDiary</string>
 			</array>
 		</dict>
 	</array>
