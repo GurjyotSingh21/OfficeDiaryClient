@@ -60,6 +60,7 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<ThemeBloc>(create: (context) => ThemeBloc()),
         BlocProvider<AttendanceBloc>(
+          lazy: true,
           create: (context) =>
               AttendanceBloc(attendanceService: AttendanceService()),
         ),
@@ -68,10 +69,12 @@ class _MyAppState extends State<MyApp> {
               AttendanceHomescreenBloc(attendanceService: AttendanceService()),
         ),
         BlocProvider<BreakBloc>(
+          lazy: true,
           create: (context) => BreakBloc(breakService: BreakService()),
         ),
-        BlocProvider<LeaveBloc>(create: (context) => LeaveBloc()),
+        BlocProvider<LeaveBloc>(lazy: true, create: (context) => LeaveBloc()),
         BlocProvider<AttendanceDetailBloc>(
+          lazy: true,
           create: (context) =>
               AttendanceDetailBloc(service: AttendanceService()),
         ),
@@ -80,51 +83,54 @@ class _MyAppState extends State<MyApp> {
               ProfileSetupBloc(authBloc: context.read<AuthBloc>()),
         ),
         BlocProvider<TaskBloc>(
+          lazy: true,
           create: (context) {
             return TaskBloc(authBloc: context.read<AuthBloc>())
               ..add(FetchTasksEvent(projectId: ''));
           },
         ),
         BlocProvider<EmployeeNameCacheBloc>(
+          lazy: true,
           create: (context) =>
               EmployeeNameCacheBloc(employeeService: EmployeeListService()),
         ),
         BlocProvider<TaskFormBloc>(
+          lazy: true,
           create: (context) => TaskFormBloc()..add(LoadEmployeesEvent(0)),
         ),
         BlocProvider<EmployeeBloc>(
+          lazy: true,
           create: (context) =>
               EmployeeBloc(employeeService: EmployeeListService()),
         ),
         BlocProvider<CreateEmployeeBloc>(
+          lazy: true,
           create: (context) =>
               CreateEmployeeBloc(storage: const FlutterSecureStorage()),
         ),
         BlocProvider<OvertimeDetailBloc>(
+          lazy: true,
           create: (context) => OvertimeDetailBloc(service: OvertimeService()),
         ),
         BlocProvider<OvertimeBloc>(
+          lazy: true,
           create: (context) => OvertimeBloc(service: OvertimeService()),
         ),
         BlocProvider<TeamsOverviewListBloc>(
+          lazy: true,
           create: (context) => TeamsOverviewListBloc(authBloc: AuthBloc()),
         ),
         BlocProvider<TeamCreationBloc>(
+          lazy: true,
           create: (context) => TeamCreationBloc(TeamService()),
         ),
         BlocProvider<TeamDetailsBloc>(
+          lazy: true,
           create: (context) => TeamDetailsBloc(TeamService()),
         ),
       ],
       child: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, authState) {
-          if (authState is AuthLoading || authState is AuthInitial) {
-            return const MaterialApp(
-              home: SplashScreen(),
-              debugShowCheckedModeBanner: false,
-            );
-          }
-
           if (authState is Authenticated) {
             final role = authState.userRole!;
             // print("MAIN DART ROLE: $role");
@@ -152,11 +158,12 @@ class _MyAppState extends State<MyApp> {
             );
           }
 
-          return MaterialApp(
-            home: AuthInstance(),
+          return MaterialApp.router(
+            title: 'Office Diary',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
+            routerConfig: AppGoRouter.getRouter(context.read<AuthBloc>()),
           );
         },
       ),

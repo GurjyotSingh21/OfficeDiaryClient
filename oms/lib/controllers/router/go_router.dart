@@ -288,7 +288,7 @@ class AuthNotifier extends ChangeNotifier {
 }
 
 class AppGoRouter {
-  static GoRouter getRouter(AuthBloc authBloc, String role) => GoRouter(
+  static GoRouter getRouter(AuthBloc authBloc, [String? role]) => GoRouter(
     navigatorKey: _rootNavigatorKey,
 
     initialLocation: AppPath.splash,
