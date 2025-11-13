@@ -313,6 +313,13 @@ class AppGoRouter {
         return (isOnLogin || isOnForgotPassword) ? null : AppPath.auth;
       }
 
+      if (authState is ForgotPasswordLoading ||
+          authState is ForgotPasswordIdentifierSent ||
+          authState is ForgotPasswordOtpVerified ||
+          authState is ForgotPasswordResetSuccess) {
+        return null;
+      }
+
       if (authState is Authenticated) {
         final isLoggedIn = authState.isLoggedIn;
         final role = authState.userRole;
@@ -350,7 +357,6 @@ class AppGoRouter {
 
       return null;
     },
-
     routes: [
       GoRoute(
         path: AppPath.splash,

@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:od_office_diary/blocs/create_meeting/create_meeting_bloc.dart';
+import 'package:od_office_diary/blocs/in_meet/in_meet_bloc.dart';
+import 'package:od_office_diary/blocs/join_meeting/join_meeting_bloc.dart';
 import '/blocs/auth/auth_bloc.dart';
 import '/blocs/overtime_details/overtime_details_bloc.dart';
 import '/blocs/team_creation/team_creation_bloc.dart';
@@ -28,6 +31,7 @@ import '/controllers/services/employee_list_service.dart';
 import '/controllers/services/attendance_service.dart';
 import '/controllers/services/overtime_service.dart';
 import '/controllers/services/break_service.dart';
+import '/controllers/services/meeting_service.dart';
 import '/controllers/router/go_router.dart';
 import '/themes/theme.dart';
 
@@ -50,6 +54,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   dynamic _router;
   String? _lastRole;
+  final meetingService = MeetingService();
 
   @override
   Widget build(BuildContext context) {
@@ -128,22 +133,42 @@ class _MyAppState extends State<MyApp> {
           lazy: true,
           create: (context) => TeamDetailsBloc(TeamService()),
         ),
+        BlocProvider<CreateMeetingBloc>(
+          lazy: true,
+          create: (context) => CreateMeetingBloc(meetingService),
+        ),
+
+        BlocProvider<JoinMeetingBloc>(
+          lazy: true,
+          create: (context) => JoinMeetingBloc(meetingService),
+        ),
+
+        // BlocProvider<InMeetBloc>(
+        //   lazy: true,
+        //   create: (context) => InMeetBloc(meetingService),
+        // ),
       ],
       child: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, authState) {
-          if (authState is Authenticated) {
-            final role = authState.userRole!;
-            // print("MAIN DART ROLE: $role");
-            if (_lastRole != role) {
-              _lastRole = role;
-              _router = AppGoRouter.getRouter(context.read<AuthBloc>(), role);
-            }
+          // Initialize theme
+          return BlocBuilder<ThemeBloc, ThemeState>(
+            builder: (context, themeState) {
+              ThemeMode themeMode = ThemeMode.system;
+              if (themeState is ThemeLoaded) {
+                themeMode = themeState.themeMode;
+              }
 
-            return BlocBuilder<ThemeBloc, ThemeState>(
-              builder: (context, themeState) {
-                ThemeMode themeMode = ThemeMode.system;
-                if (themeState is ThemeLoaded) {
-                  themeMode = themeState.themeMode;
+              // ✅ Authenticated user
+              if (authState is Authenticated) {
+                final role = authState.userRole ?? 'employee';
+
+                // Rebuild router *only* if role has changed
+                if (_router == null || _lastRole != role) {
+                  _lastRole = role;
+                  _router = AppGoRouter.getRouter(
+                    context.read<AuthBloc>(),
+                    role,
+                  );
                 }
 
                 return MaterialApp.router(
@@ -152,18 +177,22 @@ class _MyAppState extends State<MyApp> {
                   theme: AppTheme.lightTheme,
                   darkTheme: AppTheme.darkTheme,
                   themeMode: themeMode,
-                  routerConfig: _router,
+                  routerConfig: _router!,
                 );
-              },
-            );
-          }
+              }
 
-          return MaterialApp.router(
-            title: 'Office Diary',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            routerConfig: AppGoRouter.getRouter(context.read<AuthBloc>()),
+              // ✅ Not authenticated yet (login, forgot password, etc.)
+              _router ??= AppGoRouter.getRouter(context.read<AuthBloc>());
+
+              return MaterialApp.router(
+                title: 'Office Diary',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: themeMode,
+                routerConfig: _router!,
+              );
+            },
           );
         },
       ),

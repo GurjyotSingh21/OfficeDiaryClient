@@ -165,6 +165,7 @@ class _TaskScreenState extends State<TaskScreen> {
               pathParameters: {
                 'projectId': widget.projectId,
                 'projectName': widget.projectName,
+                'teamId': widget.teamId,
               },
             ),
           ),
