@@ -143,10 +143,7 @@ class _MyAppState extends State<MyApp> {
           create: (context) => JoinMeetingBloc(meetingService),
         ),
 
-        // BlocProvider<InMeetBloc>(
-        //   lazy: true,
-        //   create: (context) => InMeetBloc(meetingService),
-        // ),
+        BlocProvider<InMeetBloc>(lazy: true, create: (context) => InMeetBloc()),
       ],
       child: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, authState) {

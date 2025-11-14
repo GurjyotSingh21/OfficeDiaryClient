@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:od_office_diary/view/pages/empMeeting/emp_create_meeting.dart';
+import 'package:od_office_diary/view/pages/empMeeting/emp_in_meet.dart';
+import 'package:od_office_diary/view/pages/empMeeting/emp_join_meeting.dart';
+import 'package:od_office_diary/view/pages/empMeeting/emp_meeting_screen.dart';
 import '/controllers/router/router.dart';
 import '/controllers/services/auth_instance.dart';
 import '/controllers/services/profile_service.dart';
@@ -467,9 +471,22 @@ class AppGoRouter {
                         builder: (context, state) => const CreateMeeting(),
                       ),
                       GoRoute(
-                        path: AppPath.inMeet,
+                        path:
+                            '${AppPath.inMeet}/:meetingId/:userId/:displayName',
                         name: PathName.inMeet,
-                        builder: (context, state) => const InMeetScreen(),
+                        builder: (context, state) {
+                          final meetingId =
+                              state.pathParameters['meetingId'] ?? '';
+                          final userId = state.pathParameters['userId'] ?? '';
+                          final displayName =
+                              state.pathParameters['displayName'] ?? '';
+
+                          return InMeetScreen(
+                            meetingId: meetingId,
+                            userId: userId,
+                            displayName: displayName,
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -505,6 +522,41 @@ class AppGoRouter {
                         path: AppPath.empApplyLeaveForm,
                         name: PathName.empApplyLeaveForm,
                         builder: (context, state) => const ApplyLeaveScreen(),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: AppPath.empMeeting,
+                    name: PathName.empMeeting,
+                    builder: (context, state) => const EmpMeetingScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'empJoin',
+                        name: PathName.empJoinMeeting,
+                        builder: (context, state) => const EmpJoinMeeting(),
+                      ),
+                      GoRoute(
+                        path: 'empCreate',
+                        name: PathName.empCreateMeeting,
+                        builder: (context, state) => const EmpCreateMeeting(),
+                      ),
+                      GoRoute(
+                        path:
+                            '${AppPath.empInMeet}/:meetingId/:userId/:displayName',
+                        name: PathName.empInMeet,
+                        builder: (context, state) {
+                          final meetingId =
+                              state.pathParameters['meetingId'] ?? '';
+                          final userId = state.pathParameters['userId'] ?? '';
+                          final displayName =
+                              state.pathParameters['displayName'] ?? '';
+
+                          return EmpInMeetScreen(
+                            meetingId: meetingId,
+                            userId: userId,
+                            displayName: displayName,
+                          );
+                        },
                       ),
                     ],
                   ),

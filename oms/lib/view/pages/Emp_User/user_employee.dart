@@ -65,13 +65,17 @@ class _UserEmployeeScreenState extends State<UserEmployeeScreen> {
                 'Office Diary',
                 style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
               ),
-              // actions: [
-              //   IconButton(
-              //     tooltip: "Notifications",
-              //     icon: const Icon(Icons.notifications_none_outlined, size: 27),
-              //     onPressed: () {},
-              //   ),
-              // ],
+              actions: [
+                Builder(
+                  builder: (context) {
+                    return IconButton(
+                      tooltip: 'Meetings',
+                      onPressed: () => context.goNamed(PathName.empMeeting),
+                      icon: const Icon(Icons.video_call_outlined),
+                    );
+                  },
+                ),
+              ],
             ),
             body: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(
