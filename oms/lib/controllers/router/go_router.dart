@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:od_office_diary/view/pages/auth/setup_complete_screen.dart';
 import 'package:od_office_diary/view/pages/empMeeting/emp_create_meeting.dart';
 import 'package:od_office_diary/view/pages/empMeeting/emp_in_meet.dart';
 import 'package:od_office_diary/view/pages/empMeeting/emp_join_meeting.dart';
@@ -328,7 +329,8 @@ class AppGoRouter {
         final isLoggedIn = authState.isLoggedIn;
         final role = authState.userRole;
         final resetRequired = authState.resetRequired;
-        final profileSetup = authState.isProfileSetupDone;
+        final isSetupDone = authState.isProfileSetupDone;
+        final isOnSetupComplete = currentPath == '/setupComplete';
 
         if (isOnSplash) {
           if (!isLoggedIn) return AppPath.auth;
@@ -339,11 +341,17 @@ class AppGoRouter {
           return isOnFirstReset ? null : AppPath.firstReset;
         }
 
-        if (!profileSetup && role != 'admin') {
-          debugPrint(
-            "Redirect: profileSetup=$profileSetup, role=$role, path=$currentPath",
-          );
-          return isOnProfileSetup ? null : AppPath.profileSetup;
+        //Profile setup required for non-admin
+        if (role != 'admin') {
+          if (!isSetupDone) {
+            debugPrint("Redirect → profileSetup required. path=$currentPath");
+            if (isOnProfileSetup || isOnSetupComplete) return null;
+            return AppPath.profileSetup;
+          }
+          if (isOnProfileSetup) {
+            debugPrint("Redirect → profileSetup Done. path=$currentPath");
+            return AppPath.empHome;
+          }
         }
 
         if (isLoggedIn && isOnLogin) {
@@ -393,6 +401,13 @@ class AppGoRouter {
           );
         },
       ),
+      GoRoute(
+        path: '/setupComplete',
+        name: 'setupComplete',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const SetupCompleteScreen(),
+      ),
+
       GoRoute(
         path: AppPath.profileSetup,
         name: PathName.profileSetup,
@@ -788,10 +803,9 @@ class AppGoRouter {
 /// 👇 Listenable wrapper for AuthBloc
 class AuthListenable extends ChangeNotifier {
   final AuthBloc bloc;
-
   AuthListenable(this.bloc) {
     bloc.stream.listen((_) {
-      Future.microtask(() => notifyListeners()); // ✅ defer to next frame
+      Future.microtask(() => notifyListeners());
     });
   }
 }

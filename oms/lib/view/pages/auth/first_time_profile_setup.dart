@@ -245,7 +245,10 @@ class _FirstTimeProfileSetupScreenState
               "Profile set up successfully",
               ToastificationType.success,
             );
-            context.go(AppPath.home);
+
+            Future.microtask(() {
+              context.go('/setupComplete');
+            });
           } else if (state is ProfileSetupFailure) {
             showToast(
               context,

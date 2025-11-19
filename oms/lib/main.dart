@@ -20,9 +20,7 @@ import '/blocs/leave/leave_bloc.dart';
 import '/blocs/profile_setup/profile_setup_bloc.dart';
 import '/blocs/attendance_details/attendance_details_bloc.dart';
 import '/blocs/task/task_bloc.dart';
-import '/controllers/services/auth_instance.dart';
 import '/controllers/services/team_service.dart';
-import '/view/pages/SplashScreen/splash_screen.dart';
 import 'blocs/employee/employee_bloc.dart';
 import 'blocs/create_employee/create_employee_bloc.dart';
 import '/blocs/task_form/task_form_bloc.dart';
@@ -123,7 +121,8 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<TeamsOverviewListBloc>(
           lazy: true,
-          create: (context) => TeamsOverviewListBloc(authBloc: AuthBloc()),
+          create: (context) =>
+              TeamsOverviewListBloc(authBloc: context.read<AuthBloc>()),
         ),
         BlocProvider<TeamCreationBloc>(
           lazy: true,

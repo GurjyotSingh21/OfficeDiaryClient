@@ -419,5 +419,5 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   bool get isProfileSetupDone => state is Authenticated
       ? (state as Authenticated).isProfileSetupDone
-      : true;
+      : false;
 }
