@@ -61,37 +61,128 @@ class _HomeScreenState extends State<HomeScreen> {
     final statusColors = Theme.of(context).extension<StatusColors>()!;
 
     return Scaffold(
+      // appBar: AppBar(
+      //   leadingWidth: 90,
+      //   leading: Padding(
+      //     padding: const EdgeInsets.only(left: 12),
+      //     child: Image.asset(
+      //       "assets/logos/OfficeDiaryHeader.png",
+      //       fit: BoxFit.contain,
+      //     ),
+      //   ),
+      //   // title: const Text(
+      //   //   'Office Diary',
+      //   //   style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
+      //   // ),
+      //   // centerTitle: true,
+      //   actions: [
+      //     Builder(
+      //       builder: (context) {
+      //         final authState = context.read<AuthBloc>().state;
+      //         final String? role = authState.userRole;
+      //         if (role == 'admin') {
+      //           return IconButton(
+      //             tooltip: 'Meetings',
+      //             onPressed: () => context.goNamed(PathName.meeting),
+      //             icon: const Icon(Icons.video_call_outlined),
+      //           );
+      //         }
+      //         return const SizedBox.shrink();
+      //       },
+      //     ),
+      //   ],
+      // ),
       appBar: AppBar(
-        leadingWidth: 35,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 12),
-          child: Image.asset(
-            "assets/logos/officediary_logo.png",
-            fit: BoxFit.contain,
+        elevation: 0,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+        title: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Row(
+            children: [
+              // Gradient "Office Diary" Text
+              ShaderMask(
+                shaderCallback: (bounds) {
+                  return const LinearGradient(
+                    colors: [Color(0xFFF8A03C), Color(0xFF5F8CDD)],
+                  ).createShader(bounds);
+                },
+                child: const Text(
+                  "Office Diary",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white, // masked by gradient shader
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        title: const Text(
-          'Office Diary',
-          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
-        ),
-        centerTitle: true,
+
         actions: [
           Builder(
             builder: (context) {
               final authState = context.read<AuthBloc>().state;
               final String? role = authState.userRole;
+
               if (role == 'admin') {
-                return IconButton(
-                  tooltip: 'Meetings',
-                  onPressed: () => context.goNamed(PathName.meeting),
-                  icon: const Icon(Icons.video_call_outlined),
+                return Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Row(
+                    children: [
+                      // Rounded " + Meeting " button
+                      GestureDetector(
+                        onTap: () => context.goNamed(PathName.meeting),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: Theme.of(context).cardColor,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 6,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.add, size: 18),
+                              const SizedBox(width: 6),
+                              Text(
+                                "Meeting",
+                                style: Theme.of(context).textTheme.labelLarge
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(width: 16),
+
+                      // Bell icon
+                      IconButton(
+                        onPressed: () {},
+                        icon: const Icon(Icons.notifications_none_rounded),
+                      ),
+                    ],
+                  ),
                 );
               }
+
               return const SizedBox.shrink();
             },
           ),
         ],
       ),
+
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: BlocBuilder<AttendanceHomescreenBloc, AttendanceHomescreenState>(
         builder: (context, attendanceState) {

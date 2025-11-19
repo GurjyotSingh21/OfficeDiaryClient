@@ -49,7 +49,12 @@ class _AccountScreenState extends State<AccountScreen> {
               alignment: Alignment.center,
               clipBehavior: Clip.none,
               children: [
-                Container(height: 180, color: theme.colorScheme.primary),
+                Container(
+                  height: 180,
+                  color: theme.brightness == Brightness.light
+                      ? Color.fromRGBO(183, 183, 179, 1)
+                      : Color.fromRGBO(35, 35, 35, 1),
+                ),
                 Positioned(
                   bottom: -75,
                   child: Stack(

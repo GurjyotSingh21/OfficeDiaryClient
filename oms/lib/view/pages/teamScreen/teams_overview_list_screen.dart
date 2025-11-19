@@ -35,7 +35,7 @@ class _TeamsOverviewListScreenState extends State<TeamsOverviewListScreen> {
       appBar: AppBar(
         title: const Text("Teams"),
         centerTitle: true,
-        elevation: 2,
+        elevation: 0,
       ),
       body: BlocListener<TeamsOverviewListBloc, TeamsOverviewListState>(
         listener: (context, state) {

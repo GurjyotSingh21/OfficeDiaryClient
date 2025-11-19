@@ -149,7 +149,7 @@ class _DailyLogsScreenState extends State<DailyLogsScreen> {
             tooltip: 'Refresh Logs',
           ),
         ],
-        elevation: 2,
+        elevation: 0,
         shadowColor: theme.colorScheme.shadow.withValues(alpha: 0.2),
       ),
       body: _logsFuture == null

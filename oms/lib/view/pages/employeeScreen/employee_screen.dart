@@ -119,7 +119,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                 }
               },
               tooltip: 'Add Employee',
-              child: const Icon(Icons.add, color: Colors.white),
+              child: const Icon(Icons.add),
             )
           : null,
       body: BlocConsumer<EmployeeBloc, EmployeeState>(

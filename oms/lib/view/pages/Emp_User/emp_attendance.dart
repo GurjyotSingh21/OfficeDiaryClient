@@ -517,7 +517,7 @@ class _EmployeeAttendanceScreenState extends State<EmployeeAttendanceScreen> {
           width: double.infinity,
           height: 220,
           padding: const EdgeInsets.only(top: 50, left: 16, right: 16),
-          decoration: const BoxDecoration(color: Color(0xFF4838D1)),
+          decoration: const BoxDecoration(color: Color(0xFFF8A03C)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

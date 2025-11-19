@@ -373,7 +373,10 @@ class TeamDetailsScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildTeamHeader(team),
+                        _buildTeamHeader(
+                          team,
+                          Theme.of(context).colorScheme.primary,
+                        ),
                         const SizedBox(height: 20),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -442,12 +445,12 @@ class TeamDetailsScreen extends StatelessWidget {
   }
 
   /// 🧱 Team Header
-  Widget _buildTeamHeader(TeamModel team) {
+  Widget _buildTeamHeader(TeamModel team, Color color) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: Color.fromARGB(242, 76, 66, 211),
+      decoration: BoxDecoration(
+        color: color,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(16),
           bottomRight: Radius.circular(16),

@@ -48,13 +48,7 @@ class _ProjectOverviewListScreenState extends State<ProjectOverviewListScreen> {
     final role = context.watch<AuthBloc>().userRole;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Projects Overview',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Projects Overview'), centerTitle: true),
       body: BlocProvider(
         create: (_) => _projectBloc,
         child: BlocConsumer<ProjectOverviewListBloc, ProjectOverviewListState>(
