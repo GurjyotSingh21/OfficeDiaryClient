@@ -32,6 +32,13 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
     'This Month': 'month',
   };
 
+  bool isDesktop(BuildContext context) =>
+      MediaQuery.of(context).size.width >= 900;
+
+  bool isTablet(BuildContext context) =>
+      MediaQuery.of(context).size.width >= 600 &&
+      MediaQuery.of(context).size.width < 900;
+
   @override
   void initState() {
     super.initState();
@@ -84,145 +91,166 @@ class _HoursWorkedCardState extends State<HoursWorkedCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: theme.dividerColor, width: 1),
-      ),
-      child: Column(
-        children: [
-          // Header with Title and Dropdown
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Hours Worked',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20.0),
-                  border: Border.all(color: theme.dividerColor, width: 1),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _selectedOption,
-                    dropdownColor: theme.cardColor,
-                    icon: Icon(
-                      Icons.keyboard_arrow_down,
-                      color: theme.iconTheme.color,
-                    ),
-                    items: _periodMap.keys.map((String value) {
-                      return DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(value, style: theme.textTheme.bodyMedium),
-                      );
-                    }).toList(),
-                    onChanged: (String? newValue) {
-                      if (newValue != null) {
-                        setState(() => _selectedOption = newValue);
-                        _fetchData();
-                      }
-                    },
-                  ),
-                ),
-              ),
-            ],
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 900), // desktop width cap
+        child: Container(
+          padding: EdgeInsets.all(isDesktop(context) ? 24 : 16),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(12.0),
+            border: Border.all(color: theme.dividerColor),
           ),
-          const SizedBox(height: 20),
-
-          // Body
-          if (_isLoading)
-            const Center(child: CircularProgressIndicator())
-          else if (_errorMessage != null)
-            Center(
-              child: Text(
-                _errorMessage!,
-                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.red),
-              ),
-            )
-          else if (_hoursData.isEmpty)
-            Center(
-              child: Text(
-                'No data available.',
-                style: theme.textTheme.bodyMedium,
-              ),
-            )
-          else
-            // **FIX**: Wrap ListView and Button in a Column
-            Column(
-              children: [
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  // **FIX**: Limit the item count to the visible number
-                  itemCount: math.min(_hoursData.length, _visibleItemCount),
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 16),
-                  itemBuilder: (context, index) {
-                    final data = _hoursData[index];
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 👤 Employee name
-                        Text(
-                          data.employeeName,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+          child: Column(
+            children: [
+              // Header with Title and Dropdown
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Hours Worked',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      fontSize: isDesktop(context) ? 22 : 18,
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20.0),
+                      border: Border.all(color: theme.dividerColor, width: 1),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _selectedOption,
+                        dropdownColor: theme.cardColor,
+                        icon: Icon(
+                          Icons.keyboard_arrow_down,
+                          color: theme.iconTheme.color,
                         ),
-                        const SizedBox(height: 8),
-
-                        // Progress bar + hours in a row
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CustomProgressBar(
-                                value: data.hoursWorked,
-                                maxValue:
-                                    _selectedOption == 'Today' ||
-                                        _selectedOption == 'Yesterday'
-                                    ? 8
-                                    : _selectedOption == 'This Week'
-                                    ? 48
-                                    : 170,
-                              ),
+                        items: _periodMap.keys.map((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(
+                              value,
+                              style: theme.textTheme.bodyMedium,
                             ),
-                            const SizedBox(width: 12),
-                            Text(
-                              formatDecimalHours(data.hoursWorked),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: theme.textTheme.bodyMedium?.color
-                                    ?.withValues(alpha: 0.7),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
-                ),
-
-                // **FIX**: Conditionally show the "Show More" button
-                if (_visibleItemCount < _hoursData.length)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16.0),
-                    child: Center(
-                      child: OutlinedButton(
-                        onPressed: _showMore,
-                        child: const Text('Show More'),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          if (newValue != null) {
+                            setState(() => _selectedOption = newValue);
+                            _fetchData();
+                          }
+                        },
                       ),
                     ),
                   ),
-              ],
-            ),
-        ],
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              // Body
+              if (_isLoading)
+                const Center(child: CircularProgressIndicator())
+              else if (_errorMessage != null)
+                Center(
+                  child: Text(
+                    _errorMessage!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.red,
+                    ),
+                  ),
+                )
+              else if (_hoursData.isEmpty)
+                Center(
+                  child: Text(
+                    'No data available.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                )
+              else
+                // **FIX**: Wrap ListView and Button in a Column
+                Column(
+                  children: [
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      // **FIX**: Limit the item count to the visible number
+                      itemCount: math.min(_hoursData.length, _visibleItemCount),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 16),
+                      itemBuilder: (context, index) {
+                        final data = _hoursData[index];
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // 👤 Employee name
+                            Text(
+                              data.employeeName,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                fontSize: isDesktop(context) ? 18 : 14,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+
+                            // Progress bar + hours in a row
+                            Row(
+                              children: [
+                                Expanded(
+                                  flex: isDesktop(context) ? 3 : 2,
+                                  child: CustomProgressBar(
+                                    value: data.hoursWorked,
+                                    maxValue:
+                                        _selectedOption == 'Today' ||
+                                            _selectedOption == 'Yesterday'
+                                        ? 8
+                                        : _selectedOption == 'This Week'
+                                        ? 48
+                                        : 170,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  formatDecimalHours(data.hoursWorked),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                    color: theme.textTheme.bodyMedium?.color
+                                        ?.withValues(alpha: 0.7),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+
+                    // **FIX**: Conditionally show the "Show More" button
+                    if (_visibleItemCount < _hoursData.length)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: isDesktop(context) ? 24 : 16,
+                        ),
+                        child: Center(
+                          child: OutlinedButton(
+                            onPressed: _showMore,
+                            child: Text(
+                              'Show More',
+                              style: TextStyle(
+                                fontSize: isDesktop(context) ? 18 : 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

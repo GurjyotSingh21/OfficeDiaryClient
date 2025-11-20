@@ -56,9 +56,20 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  int getCrossAxisCount(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+
+    if (width >= 1200) return 4; // Large desktop
+    if (width >= 900) return 3; // Small desktop/tablet landscape
+    if (width >= 600) return 2; // Tablet
+    return 2; // Mobile
+  }
+
   @override
   Widget build(BuildContext context) {
     final statusColors = Theme.of(context).extension<StatusColors>()!;
+    bool isDesktop(BuildContext context) =>
+        MediaQuery.of(context).size.width >= 900;
 
     return Scaffold(
       // appBar: AppBar(
@@ -96,27 +107,27 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 0,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         automaticallyImplyLeading: false,
-        titleSpacing: 0,
+        titleSpacing: isDesktop(context) ? 32 : 0,
         title: Padding(
-          padding: const EdgeInsets.only(left: 16),
+          padding: EdgeInsets.only(left: isDesktop(context) ? 32 : 16),
           child: Row(
             children: [
-              // Gradient "Office Diary" Text
               ShaderMask(
                 shaderCallback: (bounds) {
                   return const LinearGradient(
                     colors: [Color(0xFFF8A03C), Color(0xFF5F8CDD)],
                   ).createShader(bounds);
                 },
-                child: const Text(
+                child: Text(
                   "Office Diary",
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: isDesktop(context) ? 30 : 22,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white, // masked by gradient shader
+                    color: Colors.white,
                   ),
                 ),
               ),
+              if (isDesktop(context)) const Spacer(),
             ],
           ),
         ),
@@ -315,74 +326,86 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ];
                         return SingleChildScrollView(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            children: [
-                              // Status Cards Grid
-                              GridView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 2,
-                                      mainAxisSpacing: 16.0,
-                                      crossAxisSpacing: 16.0,
-                                      childAspectRatio: 1.3,
-                                    ),
-                                itemCount: statusCards.length,
-                                itemBuilder: (context, index) {
-                                  final cardData = statusCards[index];
-                                  return GestureDetector(
-                                    onTap: () {
-                                      switch (cardData.title) {
-                                        case "Not Clock In":
-                                          context.goNamed(AppPath.notClockedIn);
-                                          break;
-                                        case "Clock In":
-                                          context.goNamed(AppPath.clockIn);
-                                          break;
-                                        case "Clock Out":
-                                          context.goNamed(AppPath.clockOut);
-                                          break;
-                                        case "Leave":
-                                          context.goNamed(AppPath.leave);
-                                          break;
-                                        case "Break":
-                                          context.goNamed(AppPath.breakTime);
-                                          break;
-                                        case "Overtime In":
-                                          context.goNamed(AppPath.overtimeIn);
-                                          break;
-                                        case "Overtime Out":
-                                          context.goNamed(AppPath.overtimeOut);
-                                          break;
-                                        case "Offline Time":
-                                          context.goNamed(AppPath.offlineTime);
-                                          break;
-                                        default:
-                                          showToast(
-                                            context,
-                                            "Info",
-                                            "Page not implemented yet",
-                                            ToastificationType.info,
-                                          );
-                                      }
-                                    },
-                                    child: StatusCard(
-                                      title: cardData.title,
-                                      count: cardData.count,
-                                      color: cardData.color,
-                                      userNames: cardData.userNames,
-                                      userProfile: cardData.userProfile,
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 16),
-                              EmployeeGraph(),
-                              const SizedBox(height: 16),
-                              HoursWorkedCard(),
-                            ],
+                          // padding: const EdgeInsets.all(16.0),
+                          child: responsiveBody(
+                            Column(
+                              children: [
+                                // Status Cards Grid
+                                GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: getCrossAxisCount(
+                                          context,
+                                        ),
+                                        mainAxisSpacing: 16.0,
+                                        crossAxisSpacing: 16.0,
+                                        childAspectRatio: isDesktop(context)
+                                            ? 1.6
+                                            : 1.3,
+                                      ),
+                                  itemCount: statusCards.length,
+                                  itemBuilder: (context, index) {
+                                    final cardData = statusCards[index];
+                                    return GestureDetector(
+                                      onTap: () {
+                                        switch (cardData.title) {
+                                          case "Not Clock In":
+                                            context.goNamed(
+                                              AppPath.notClockedIn,
+                                            );
+                                            break;
+                                          case "Clock In":
+                                            context.goNamed(AppPath.clockIn);
+                                            break;
+                                          case "Clock Out":
+                                            context.goNamed(AppPath.clockOut);
+                                            break;
+                                          case "Leave":
+                                            context.goNamed(AppPath.leave);
+                                            break;
+                                          case "Break":
+                                            context.goNamed(AppPath.breakTime);
+                                            break;
+                                          case "Overtime In":
+                                            context.goNamed(AppPath.overtimeIn);
+                                            break;
+                                          case "Overtime Out":
+                                            context.goNamed(
+                                              AppPath.overtimeOut,
+                                            );
+                                            break;
+                                          case "Offline Time":
+                                            context.goNamed(
+                                              AppPath.offlineTime,
+                                            );
+                                            break;
+                                          default:
+                                            showToast(
+                                              context,
+                                              "Info",
+                                              "Page not implemented yet",
+                                              ToastificationType.info,
+                                            );
+                                        }
+                                      },
+                                      child: StatusCard(
+                                        title: cardData.title,
+                                        count: cardData.count,
+                                        color: cardData.color,
+                                        userNames: cardData.userNames,
+                                        userProfile: cardData.userProfile,
+                                      ),
+                                    );
+                                  },
+                                ),
+                                const SizedBox(height: 16),
+                                EmployeeGraph(),
+                                const SizedBox(height: 16),
+                                HoursWorkedCard(),
+                              ],
+                            ),
                           ),
                         );
                       }
@@ -395,6 +418,19 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           );
         },
+      ),
+    );
+  }
+
+  Widget responsiveBody(Widget child) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1200),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: child,
+        ),
       ),
     );
   }

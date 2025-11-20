@@ -41,22 +41,33 @@ class EmployeeGraph extends StatelessWidget {
     ),
   ];
 
+  int _getCrossAxisCount(double width) {
+    if (width >= 1200) return 4; // large desktop
+    if (width >= 900) return 4; // small desktop
+    if (width >= 600) return 2; // tablet
+    return 2; // mobile
+  }
+
+  double _getAspectRatio(double width) {
+    if (width >= 1200) return 1.6;
+    if (width >= 900) return 1.4;
+    return 1.2;
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Always show 2 cards per row (so 2 rows for 4 cards)
-        int crossAxisCount = 2;
-        // int crossAxisCount = constraints.maxWidth < 600 ? 1 : 2;
+        double width = constraints.maxWidth;
 
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            mainAxisSpacing: 12.0,
+            crossAxisCount: _getCrossAxisCount(width),
+            mainAxisSpacing: 16.0,
             crossAxisSpacing: 16.0,
-            childAspectRatio: 1.2,
+            childAspectRatio: _getAspectRatio(width),
           ),
           itemCount: _statsCards.length,
           itemBuilder: (context, index) {
