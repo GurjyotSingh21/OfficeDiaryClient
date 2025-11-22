@@ -12,6 +12,18 @@ class NotClockedInPage extends StatefulWidget {
   State<NotClockedInPage> createState() => _NotClockedInPageState();
 }
 
+class Responsive {
+  static bool isMobile(BuildContext context) =>
+      MediaQuery.of(context).size.width < 600;
+
+  static bool isTablet(BuildContext context) =>
+      MediaQuery.of(context).size.width >= 600 &&
+      MediaQuery.of(context).size.width < 1200;
+
+  static bool isDesktop(BuildContext context) =>
+      MediaQuery.of(context).size.width >= 1200;
+}
+
 class _NotClockedInPageState extends State<NotClockedInPage> {
   bool _ascending = true;
   final TextEditingController _searchController = TextEditingController();
@@ -29,10 +41,18 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
     super.dispose();
   }
 
+  int getCrossAxisCount(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+
+    if (width >= 1600) return 4; // Ultra-wide desktop
+    if (width >= 1200) return 3; // Large desktop
+    if (width >= 900) return 2; // Tablet landscape / small desktop
+    return 1; // Mobile
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -66,141 +86,194 @@ class _NotClockedInPageState extends State<NotClockedInPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Search Bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: "Search by Name or Role",
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() {});
-                        },
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+      body: _responsiveBody(
+        context,
+        Column(
+          children: [
+            // Search Bar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: "Search by Name or Role",
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {});
+                          },
+                        )
+                      : null,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),
-          ),
-          // BlocBuilder to listen for AttendanceBloc
-          Expanded(
-            child: BlocBuilder<AttendanceBloc, AttendanceState>(
-              builder: (context, state) {
-                if (state is AttendanceLoading) {
-                  return const EmployeeListSkeleton();
-                } else if (state is AttendanceError) {
-                  return Center(child: Text("Error: ${state.message}"));
-                } else if (state is NotClockedInLoaded) {
-                  List<Map<String, dynamic>> employees = state.notClockedIn;
+            // BlocBuilder to listen for AttendanceBloc
+            Expanded(
+              child: BlocBuilder<AttendanceBloc, AttendanceState>(
+                builder: (context, state) {
+                  if (state is AttendanceLoading) {
+                    return const EmployeeListSkeleton();
+                  } else if (state is AttendanceError) {
+                    return Center(child: Text("Error: ${state.message}"));
+                  } else if (state is NotClockedInLoaded) {
+                    List<Map<String, dynamic>> employees = state.notClockedIn;
 
-                  // Filter by search
-                  final query = _searchController.text.toLowerCase();
-                  employees = employees.where((employee) {
-                    final name = employee["name"].toString().toLowerCase();
-                    final role = employee["role"].toString().toLowerCase();
-                    return name.contains(query) || role.contains(query);
-                  }).toList();
+                    // Filter by search
+                    final query = _searchController.text.toLowerCase();
+                    employees = employees.where((employee) {
+                      final name = employee["name"].toString().toLowerCase();
+                      final role = employee["role"].toString().toLowerCase();
+                      return name.contains(query) || role.contains(query);
+                    }).toList();
 
-                  // Sort
-                  employees.sort(
-                    (a, b) => _ascending
-                        ? a["name"].toString().toLowerCase().compareTo(
-                            b["name"].toString().toLowerCase(),
-                          )
-                        : b["name"].toString().toLowerCase().compareTo(
-                            a["name"].toString().toLowerCase(),
-                          ),
-                  );
+                    // Sort
+                    employees.sort(
+                      (a, b) => _ascending
+                          ? a["name"].toString().toLowerCase().compareTo(
+                              b["name"].toString().toLowerCase(),
+                            )
+                          : b["name"].toString().toLowerCase().compareTo(
+                              a["name"].toString().toLowerCase(),
+                            ),
+                    );
 
-                  if (employees.isEmpty) {
-                    return const Center(
-                      child: Text("All employees have clocked in 🎉"),
+                    if (employees.isEmpty) {
+                      return const Center(
+                        child: Text("All employees have clocked in 🎉"),
+                      );
+                    }
+
+                    return RefreshIndicator(
+                      onRefresh: () async {
+                        context.read<AttendanceBloc>().add(FetchNotClockedIn());
+                      },
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1200),
+                          child: Responsive.isDesktop(context)
+                              ? GridView.builder(
+                                  padding: const EdgeInsets.all(12),
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: getCrossAxisCount(
+                                          context,
+                                        ),
+                                        mainAxisSpacing: 16,
+                                        crossAxisSpacing: 16,
+                                        childAspectRatio:
+                                            Responsive.isDesktop(context)
+                                            ? 3.8
+                                            : Responsive.isTablet(context)
+                                            ? 3.2
+                                            : 3,
+                                      ),
+                                  itemCount: employees.length,
+                                  itemBuilder: (_, index) =>
+                                      _employeeCard(context, employees[index]),
+                                )
+                              : ListView.builder(
+                                  padding: const EdgeInsets.all(12),
+                                  itemCount: employees.length,
+                                  itemBuilder: (_, index) =>
+                                      _employeeCard(context, employees[index]),
+                                ),
+                        ),
+                      ),
                     );
                   }
+                  return const EmployeeListSkeleton();
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-                  return RefreshIndicator(
-                    onRefresh: () async {
-                      context.read<AttendanceBloc>().add(FetchNotClockedIn());
-                    },
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: employees.length,
-                      itemBuilder: (context, index) {
-                        final employee = employees[index];
+  Widget _responsiveBody(BuildContext context, Widget child) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1500),
+        child: child,
+      ),
+    );
+  }
 
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: theme.cardColor,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: colorScheme.shadow.withAlpha(13),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              radius: 24,
-                              backgroundImage:
-                                  (employee["profilepic"] != null &&
-                                      employee["profilepic"]
-                                          .toString()
-                                          .isNotEmpty &&
-                                      !employee["profilepic"]
-                                          .toString()
-                                          .contains("default.jpg"))
-                                  ? CachedNetworkImageProvider(
-                                      employee["profilepic"],
-                                    )
-                                  : null,
-                              child:
-                                  (employee["profilepic"] == null ||
-                                      employee["profilepic"]!.isEmpty)
-                                  ? Text(
-                                      employee["name"]
-                                          .toString()
-                                          .substring(0, 1)
-                                          .toUpperCase(),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 25,
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                            title: Text(
-                              employee["name"] ?? "",
-                              style: TextStyle(
-                                color: colorScheme.onSurface,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              employee["role"].toString().toUpperCase(),
-                              style: TextStyle(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                }
-                return const EmployeeListSkeleton();
-              },
+  ImageProvider? _profileImage(Map emp) {
+    if (emp["profilepic"] != null &&
+        emp["profilepic"].toString().isNotEmpty &&
+        !emp["profilepic"].toString().contains("default.jpg")) {
+      return CachedNetworkImageProvider(emp["profilepic"]);
+    }
+    return null;
+  }
+
+  Widget? _profileFallback(Map emp) {
+    if (emp["profilepic"] == null || emp["profilepic"].toString().isEmpty) {
+      return Text(
+        emp["name"].toString()[0].toUpperCase(),
+        style: const TextStyle(color: Colors.white, fontSize: 22),
+      );
+    }
+    return null;
+  }
+
+  Widget _employeeCard(BuildContext context, Map<String, dynamic> employee) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Container(
+      padding: EdgeInsets.all(Responsive.isDesktop(context) ? 20 : 12),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.shadow.withOpacity(0.07),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: Responsive.isDesktop(context) ? 28 : 24,
+            backgroundImage: _profileImage(employee),
+            child: _profileFallback(employee),
+          ),
+          SizedBox(width: Responsive.isDesktop(context) ? 20 : 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  employee["name"],
+                  style: TextStyle(
+                    fontSize: Responsive.isDesktop(context) ? 18 : 16,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  employee["role"].toString().toUpperCase(),
+                  style: TextStyle(
+                    fontSize: Responsive.isDesktop(context) ? 15 : 13,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

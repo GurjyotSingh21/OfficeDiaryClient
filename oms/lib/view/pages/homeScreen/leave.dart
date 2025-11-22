@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:od_office_diary/model/leave_model.dart';
 import '/blocs/auth/auth_bloc.dart';
 import '/blocs/leave/leave_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -15,6 +16,18 @@ class LeavePage extends StatefulWidget {
 
   @override
   State<LeavePage> createState() => _LeavePageState();
+}
+
+class Responsive {
+  static bool isMobile(BuildContext context) =>
+      MediaQuery.of(context).size.width < 600;
+
+  static bool isTablet(BuildContext context) =>
+      MediaQuery.of(context).size.width >= 600 &&
+      MediaQuery.of(context).size.width < 1200;
+
+  static bool isDesktop(BuildContext context) =>
+      MediaQuery.of(context).size.width >= 1200;
 }
 
 class _LeavePageState extends State<LeavePage> {
@@ -125,105 +138,220 @@ class _LeavePageState extends State<LeavePage> {
           ),
         ],
       ),
-      body: BlocBuilder<LeaveBloc, LeaveState>(
-        builder: (context, state) {
-          if (state is LeaveLoading) {
-            return const LeaveSkeleton();
-          } else if (state is LeaveError) {
-            return Center(child: Text("Error: ${state.message}"));
-          } else if (state is LeaveLoaded) {
-            final leaves =
-                state.leaves
-                    .where(
-                      (leave) =>
-                          _selectedStatus == 'All' ||
-                          leave.status == _selectedStatus,
-                    )
-                    .toList()
-                  ..sort((a, b) {
-                    // Prioritize pending status
-                    if (a.status == 'pending' && b.status != 'pending') {
-                      return -1;
-                    } else if (a.status != 'pending' && b.status == 'pending') {
-                      return 1;
-                    }
-                    // For same status, sort by createdAt (FIFO, ascending)
-                    final dateA = a.createdAt != null
-                        ? DateTime.tryParse(a.createdAt!)
-                        : a.startDate != null
-                        ? DateTime.tryParse(a.startDate!)
-                        : null;
-                    final dateB = b.createdAt != null
-                        ? DateTime.tryParse(b.createdAt!)
-                        : b.startDate != null
-                        ? DateTime.tryParse(b.startDate!)
-                        : null;
-                    if (dateA == null && dateB == null) return 0;
-                    if (dateA == null) return 1;
-                    if (dateB == null) return -1;
-                    return dateA.compareTo(dateB);
-                  });
+      body: _responsiveBody(
+        context,
+        BlocBuilder<LeaveBloc, LeaveState>(
+          builder: (context, state) {
+            if (state is LeaveLoading) {
+              return const LeaveSkeleton();
+            } else if (state is LeaveError) {
+              return Center(child: Text("Error: ${state.message}"));
+            } else if (state is LeaveLoaded) {
+              final leaves =
+                  state.leaves
+                      .where(
+                        (leave) =>
+                            _selectedStatus == 'All' ||
+                            leave.status == _selectedStatus,
+                      )
+                      .toList()
+                    ..sort((a, b) {
+                      // Prioritize pending status
+                      if (a.status == 'pending' && b.status != 'pending') {
+                        return -1;
+                      } else if (a.status != 'pending' &&
+                          b.status == 'pending') {
+                        return 1;
+                      }
+                      // For same status, sort by createdAt (FIFO, ascending)
+                      final dateA = a.createdAt != null
+                          ? DateTime.tryParse(a.createdAt!)
+                          : a.startDate != null
+                          ? DateTime.tryParse(a.startDate!)
+                          : null;
+                      final dateB = b.createdAt != null
+                          ? DateTime.tryParse(b.createdAt!)
+                          : b.startDate != null
+                          ? DateTime.tryParse(b.startDate!)
+                          : null;
+                      if (dateA == null && dateB == null) return 0;
+                      if (dateA == null) return 1;
+                      if (dateB == null) return -1;
+                      return dateA.compareTo(dateB);
+                    });
 
-            if (leaves.isEmpty) {
-              return const Center(child: Text("No leave requests available"));
+              if (leaves.isEmpty) {
+                return const Center(child: Text("No leave requests available"));
+              }
+
+              return RefreshIndicator(
+                onRefresh: () => _onRefresh(context),
+                child: Responsive.isDesktop(context)
+                    ? GridView.builder(
+                        padding: const EdgeInsets.all(12),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3, // ← 2 cards per row on desktop
+                              mainAxisSpacing: 16,
+                              crossAxisSpacing: 16,
+                              childAspectRatio: 3.8, // ← adjust card shape
+                            ),
+                        itemCount: leaves.length,
+                        itemBuilder: (_, index) =>
+                            _leavesCard(context, leaves[index]),
+                      )
+                    : Responsive.isTablet(context)
+                    ? GridView.builder(
+                        padding: const EdgeInsets.all(12),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2, // ← 2 cards per row on Tablet
+                              mainAxisSpacing: 16,
+                              crossAxisSpacing: 16,
+                              childAspectRatio: 3.8, // ← adjust card shape
+                            ),
+                        itemCount: leaves.length,
+                        itemBuilder: (_, index) =>
+                            _leavesCard(context, leaves[index]),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(12),
+                        itemCount: leaves.length,
+                        itemBuilder: (context, index) {
+                          final leave = leaves[index];
+
+                          String formatDate(String? isoDate) {
+                            if (isoDate == null) return "-";
+                            try {
+                              final dt = DateTime.parse(isoDate).toLocal();
+                              return DateFormat('dd MMM yyyy').format(dt);
+                            } catch (_) {
+                              return isoDate;
+                            }
+                          }
+
+                          return LeaveCard(
+                            leaveId: leave.id,
+                            name: leave.userName,
+                            role: leave.role,
+                            profileImage: leave.profileImage,
+                            firstName: leave.userName.isNotEmpty
+                                ? leave.userName[0].toUpperCase()
+                                : "U",
+                            attachment: leave.documentPath,
+                            note: leave.reason,
+                            leaveType: leave.leaveType,
+                            status: leave.status,
+                            startDate: formatDate(leave.startDate),
+                            endDate: formatDate(leave.endDate),
+                            onActionCompleted: () {
+                              final authState = context.read<AuthBloc>().state;
+                              String userId = '';
+                              String email = '';
+
+                              if (authState is Authenticated) {
+                                final user = authState.user;
+                                userId = user?['id'].toString() ?? '';
+                                email = user?['email'] ?? '';
+                              }
+
+                              // Refresh data via Bloc after action
+                              context.read<LeaveBloc>().add(
+                                FetchLeaveData(userId: userId, email: email),
+                              );
+                            },
+                          );
+                        },
+                      ),
+              );
             }
 
-            return RefreshIndicator(
-              onRefresh: () => _onRefresh(context),
-              child: ListView.builder(
-                padding: const EdgeInsets.all(12),
-                itemCount: leaves.length,
-                itemBuilder: (context, index) {
-                  final leave = leaves[index];
+            return const LeaveSkeleton();
+          },
+        ),
+      ),
+    );
+  }
 
-                  String formatDate(String? isoDate) {
-                    if (isoDate == null) return "-";
-                    try {
-                      final dt = DateTime.parse(isoDate).toLocal();
-                      return DateFormat('dd MMM yyyy').format(dt);
-                    } catch (_) {
-                      return isoDate;
-                    }
-                  }
+  Widget _responsiveBody(BuildContext context, Widget child) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1500),
+        child: child,
+      ),
+    );
+  }
 
-                  return LeaveCard(
-                    leaveId: leave.id,
-                    name: leave.userName,
-                    role: leave.role,
-                    profileImage: leave.profileImage,
-                    firstName: leave.userName.isNotEmpty
-                        ? leave.userName[0].toUpperCase()
-                        : "U",
-                    attachment: leave.documentPath,
-                    note: leave.reason,
-                    leaveType: leave.leaveType,
-                    status: leave.status,
-                    startDate: formatDate(leave.startDate),
-                    endDate: formatDate(leave.endDate),
-                    onActionCompleted: () {
-                      final authState = context.read<AuthBloc>().state;
-                      String userId = '';
-                      String email = '';
+  ImageProvider? _profileImage(LeaveModel emp) {
+    if (emp.profileImage != null &&
+        emp.profileImage.toString().isNotEmpty &&
+        !emp.profileImage.toString().contains("default.jpg")) {
+      return CachedNetworkImageProvider(emp.profileImage!);
+    }
+    return null;
+  }
 
-                      if (authState is Authenticated) {
-                        final user = authState.user;
-                        userId = user?['id'].toString() ?? '';
-                        email = user?['email'] ?? '';
-                      }
+  Widget? _profileFallback(LeaveModel emp) {
+    if (emp.profileImage == null || emp.profileImage.toString().isEmpty) {
+      return Text(
+        emp.userName.toString()[0].toUpperCase(),
+        style: const TextStyle(color: Colors.white, fontSize: 22),
+      );
+    }
+    return null;
+  }
 
-                      // Refresh data via Bloc after action
-                      context.read<LeaveBloc>().add(
-                        FetchLeaveData(userId: userId, email: email),
-                      );
-                    },
-                  );
-                },
-              ),
-            );
-          }
+  Widget _leavesCard(BuildContext context, LeaveModel employee) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
-          return const LeaveSkeleton();
-        },
+    return Container(
+      padding: EdgeInsets.all(Responsive.isDesktop(context) ? 20 : 12),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.shadow.withOpacity(0.07),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: Responsive.isDesktop(context) ? 28 : 24,
+            backgroundImage: _profileImage(employee),
+            child: _profileFallback(employee),
+          ),
+          SizedBox(width: Responsive.isDesktop(context) ? 20 : 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  employee.userName,
+                  style: TextStyle(
+                    fontSize: Responsive.isDesktop(context) ? 18 : 16,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  employee.role.toString().toUpperCase(),
+                  style: TextStyle(
+                    fontSize: Responsive.isDesktop(context) ? 15 : 13,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
